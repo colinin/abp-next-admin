@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenIddict.Abstractions;
@@ -238,7 +238,8 @@ public class OpenIddictDataSeederContributor : OpenIddictDataSeedContributorBase
                 OpenIddictConstants.GrantTypes.Password,
                 OpenIddictConstants.GrantTypes.RefreshToken,
                 // TODO: 引用项目?
-                "link_user"],
+                "link_user",
+                "impersonation"],
                 [OpenIddictConstants.Scopes.OpenId,
                 OpenIddictConstants.Scopes.Email,
                 OpenIddictConstants.Scopes.Roles,
@@ -302,7 +303,8 @@ public class OpenIddictDataSeederContributor : OpenIddictDataSeedContributorBase
                 [OpenIddictConstants.GrantTypes.AuthorizationCode,
                  OpenIddictConstants.GrantTypes.RefreshToken,
                 // TODO: 引用项目?
-                "link_user"],
+                "link_user",
+                "impersonation"],
                 [OpenIddictConstants.Scopes.OpenId,
                 OpenIddictConstants.Scopes.Email,
                 OpenIddictConstants.Scopes.Roles,

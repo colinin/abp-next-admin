@@ -1,4 +1,4 @@
-﻿using Volo.Abp.Security.Claims;
+﻿using System.Security.Principal;
 
 namespace System.Security.Claims;
 
@@ -9,15 +9,15 @@ public static class ImpersonationClaimExtensions
         return principal.FindImpersonatorUserId().HasValue;
     }
 
-    public static Guid? FindImpersonatorUserId(this ClaimsPrincipal principal)
-    {
-        var value = principal.FindFirstValue(AbpClaimTypes.ImpersonatorUserId);
-        return Guid.TryParse(value, out var result) ? result : null;
-    }
+    //public static Guid? FindImpersonatorUserId(this ClaimsPrincipal principal)
+    //{
+    //    var value = principal.FindFirstValue(AbpClaimTypes.ImpersonatorUserId);
+    //    return Guid.TryParse(value, out var result) ? result : null;
+    //}
 
-    public static Guid? FindImpersonatorTenantId(this ClaimsPrincipal principal)
-    {
-        var value = principal.FindFirstValue(AbpClaimTypes.ImpersonatorTenantId);
-        return Guid.TryParse(value, out var result) ? result : null;
-    }
+    //public static Guid? FindImpersonatorTenantId(this ClaimsPrincipal principal)
+    //{
+    //    var value = principal.FindFirstValue(AbpClaimTypes.ImpersonatorTenantId);
+    //    return Guid.TryParse(value, out var result) ? result : null;
+    //}
 }

@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.Identity.WeChat;
+﻿using LINGYUN.Abp.Identity;
+using LINGYUN.Abp.Identity.WeChat;
 using LINGYUN.Abp.WeChat.MiniProgram;
 using LINGYUN.Abp.WeChat.Official;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ namespace LINGYUN.Abp.OpenIddict.WeChat;
 [DependsOn(
     typeof(AbpWeChatOfficialModule),
     typeof(AbpWeChatMiniProgramModule),
+    typeof(AbpIdentityDomainModule),
     typeof(AbpIdentityWeChatModule),
     typeof(AbpOpenIddictAspNetCoreModule))]
 public class AbpOpenIddictWeChatModule : AbpModule

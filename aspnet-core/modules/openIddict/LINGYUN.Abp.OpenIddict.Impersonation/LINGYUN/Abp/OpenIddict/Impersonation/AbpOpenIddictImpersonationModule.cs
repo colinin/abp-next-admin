@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using LINGYUN.Abp.Identity;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.OpenIddict;
@@ -9,6 +10,7 @@ using Volo.Abp.VirtualFileSystem;
 namespace LINGYUN.Abp.OpenIddict.Impersonation;
 
 [DependsOn(
+    typeof(AbpIdentityDomainModule),
     typeof(AbpOpenIddictAspNetCoreModule))]
 public class AbpOpenIddictImpersonationModule : AbpModule
 {

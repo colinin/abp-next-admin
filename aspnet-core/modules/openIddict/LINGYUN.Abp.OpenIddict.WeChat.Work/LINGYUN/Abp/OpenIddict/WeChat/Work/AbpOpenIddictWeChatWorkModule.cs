@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.WeChat.Work;
+﻿using LINGYUN.Abp.Identity;
+using LINGYUN.Abp.WeChat.Work;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
@@ -11,6 +12,7 @@ namespace LINGYUN.Abp.OpenIddict.WeChat.Work;
 
 [DependsOn(
     typeof(AbpWeChatWorkModule),
+    typeof(AbpIdentityDomainModule),
     typeof(AbpOpenIddictAspNetCoreModule))]
 public class AbpOpenIddictWeChatWorkModule : AbpModule
 {
