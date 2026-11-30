@@ -71,6 +71,10 @@ const isCurrentUser = (user: IdentityUserDto) => {
   return abpStore.application?.currentUser.id === user.id;
 };
 
+const isCurrentlySimulatingUser = () => {
+  return !!abpStore.application?.currentUser.impersonatorUserId;
+};
+
 const getLockEnd = (row: IdentityUserDto) => {
   if (row.lockoutEnd) {
     const lockTime = new Date(row.lockoutEnd);
@@ -117,6 +121,7 @@ const isImpersonationEnabled = computed(() => {
   return (user: IdentityUserDto) => {
     return (
       !isCurrentUser(user) &&
+      !isCurrentlySimulatingUser() &&
       hasAccessByCodes([IdentityUserPermissions.Impersonation])
     );
   };
