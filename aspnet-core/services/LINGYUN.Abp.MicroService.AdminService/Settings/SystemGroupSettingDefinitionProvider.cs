@@ -232,6 +232,26 @@ public class SystemGroupSettingDefinitionProvider : SettingDefinitionProvider
                 ConfigurationSettingValueProvider.ProviderName,
                 GlobalSettingValueProvider.ProviderName,
                 TenantSettingValueProvider.ProviderName);
+
+        context.Add(
+            new SettingDefinition(
+                EmailTestSettingNames.SendTestEmail,
+                displayName: L("DisplayName:Emailing.SendTestEmail"),
+                description: L("Description:Emailing.SendTestEmail"),
+                isVisibleToClients: false)
+            .WithGroup(
+                "Emailing",
+                L("Settings:Emailing"),
+                order: 1,
+                requiredFeatures: [SettingManagementFeatures.Enable, SettingManagementFeatures.AllowChangingEmailSettings],
+                requiredPermissions: [Volo.Abp.SettingManagement.SettingManagementPermissions.Emailing])
+            .WithParent(
+                "Smtp",
+                L("Settings:Emailing.Smtp"),
+                order: 1,
+                requiredPermissions: [AbpSettingManagementPermissions.Settings.Manager])
+            .WithOrder(7)
+            .WithSlot("send-test-email"));
     }
 
     public static LocalizableString L(string name)
