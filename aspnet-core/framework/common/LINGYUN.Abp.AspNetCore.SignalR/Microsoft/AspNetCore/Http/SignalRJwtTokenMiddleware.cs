@@ -19,26 +19,14 @@ namespace Microsoft.AspNetCore.Http
         {
             if (Options.MapJwtTokenPaths.Any(path => context.Request.Path.StartsWithSegments(path)))
             {
-                if (context.User.Identity?.IsAuthenticated != true)
+                if (!context.Request.Headers.ContainsKey("Authorization") &&
+                    context.Request.Query.TryGetValue("access_token", out var accessToken) &&
+                    !string.IsNullOrWhiteSpace(accessToken))
                 {
-                    if (context.Request.Query.TryGetValue("access_token", out var accessToken))
-                    {
-                        context.Request.Headers.Add("Authorization", $"Bearer {accessToken}");
-                    }
-
+                    context.Request.Headers["Authorization"] = $"Bearer {accessToken}";
                 }
             }
-            //if (context.Request.Path.StartsWithSegments("/signalr-hubs/"))
-            //{
-            //    if (context.User.Identity?.IsAuthenticated != true)
-            //    {
-            //        if (context.Request.Query.TryGetValue("access_token", out var accessToken))
-            //        {
-            //            context.Request.Headers.Add("Authorization", $"Bearer {accessToken}");
-            //        }
 
-            //    }
-            //}
             await next(context);
         }
     }
