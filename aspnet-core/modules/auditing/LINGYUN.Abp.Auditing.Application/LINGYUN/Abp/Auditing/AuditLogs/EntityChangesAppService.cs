@@ -1,6 +1,7 @@
 ﻿using LINGYUN.Abp.Auditing.Features;
 using LINGYUN.Abp.Auditing.Permissions;
 using LINGYUN.Abp.AuditLogging;
+using LINGYUN.Abp.Exporter;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
@@ -12,14 +13,18 @@ namespace LINGYUN.Abp.Auditing.AuditLogs;
 
 [Authorize(AuditingPermissionNames.AuditLog.Default)]
 [RequiresFeature(AuditingFeatureNames.Logging.AuditLog)]
-public class EntityChangesAppService : AuditingApplicationServiceBase, IEntityChangesAppService
+public class EntityChangesAppService : AuditingExporterApplicationServiceBase<EntityChange, EntityChangeDto, EntityChangeGetByPagedDto>, IEntityChangesAppService
 {
     protected IEntityChangeStore EntityChangeStore { get; }
 
     public EntityChangesAppService(
-        IEntityChangeStore entityChangeStore)
+        IEntityChangeStore entityChangeStore,
+        IExcelExporterProvider exporterProvider)
+        : base(exporterProvider)
     {
         EntityChangeStore = entityChangeStore;
+
+        ExportPolicyName = AuditingPermissionNames.AuditLog.Export;
     }
 
     public async virtual Task<EntityChangeDto?> GetAsync(Guid id)
@@ -58,5 +63,23 @@ public class EntityChangesAppService : AuditingApplicationServiceBase, IEntityCh
 
         return new ListResultDto<EntityChangeWithUsernameDto>(
             ObjectMapper.Map<List<EntityChangeWithUsername>, List<EntityChangeWithUsernameDto>>(entityChangeWithUsernames));
+    }
+
+    protected override string GetExportFileName(EntityChangeGetByPagedDto input)
+    {
+        var now = Clock.Now;
+        return $"EntityChanges_{now:yyyyMMdd}_{now:HHmmss}.xlsx";
+    }
+
+    protected async override Task<List<EntityChange>> GetEntityListAsync(EntityChangeGetByPagedDto input)
+    {
+        var totalCount = await EntityChangeStore.GetCountAsync(
+            input.AuditLogId, input.StartTime, input.EndTime,
+            input.ChangeType, input.EntityId, input.EntityTypeFullName);
+
+        return await EntityChangeStore.GetListAsync(
+            input.Sorting, (int)totalCount, 0,
+            input.AuditLogId, input.StartTime, input.EndTime,
+            input.ChangeType, input.EntityId, input.EntityTypeFullName);
     }
 }

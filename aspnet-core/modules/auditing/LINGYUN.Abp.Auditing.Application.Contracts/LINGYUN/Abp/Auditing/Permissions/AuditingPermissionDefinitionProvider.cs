@@ -19,6 +19,9 @@ public class AuditingPermissionDefinitionProvider : PermissionDefinitionProvider
         auditLogPermission.AddChild(
             name: AuditingPermissionNames.AuditLog.Delete,
             displayName: L("Permissions:DeleteLog"));
+        auditLogPermission.AddChild(
+            name: AuditingPermissionNames.AuditLog.Export,
+            displayName: L("Permissions:ExportLog"));
 
         var sysLogPermission = auditingGroup.AddPermission(
             name: AuditingPermissionNames.SystemLog.Default,

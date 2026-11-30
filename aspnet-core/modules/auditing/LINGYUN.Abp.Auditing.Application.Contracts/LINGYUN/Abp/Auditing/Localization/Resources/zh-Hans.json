@@ -6,6 +6,7 @@
     "Permissions:SecurityLog": "安全日志",
     "Permissions:SystemLog": "系统日志",
     "Permissions:DeleteLog": "删除日志",
+    "Permissions:ExportLog": "导出日志",
     "Features:Auditing": "内部审计",
     "Features:AuditingDesc": "启用内部审计功能",
     "Features:DisplayName:AuditLog": "审计日志",

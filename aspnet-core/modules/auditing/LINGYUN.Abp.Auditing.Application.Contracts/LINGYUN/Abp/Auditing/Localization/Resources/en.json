@@ -6,6 +6,7 @@
     "Permissions:SecurityLog": "Security log",
     "Permissions:SystemLog": "System Log",
     "Permissions:DeleteLog": "Delete",
+    "Permissions:ExportLog": "Export",
     "Features:Auditing": "Auditing",
     "Features:AuditingDesc": "Enable the auditing function",
     "Features:DisplayName:AuditLog": "Audit log",
