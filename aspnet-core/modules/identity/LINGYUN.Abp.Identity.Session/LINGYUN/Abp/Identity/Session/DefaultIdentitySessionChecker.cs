@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.EventBus.Distributed;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.Timing;
 
 namespace LINGYUN.Abp.Identity.Session;
@@ -23,6 +24,7 @@ public class DefaultIdentitySessionChecker : IIdentitySessionChecker, ITransient
     protected IDistributedEventBus DistributedEventBus { get; }
     protected IIdentitySessionCache IdentitySessionCache { get; }
     protected IdentitySessionCheckOptions SessionCheckOptions { get; }
+    protected AbpClaimsPrincipalFactoryOptions ClaimsPrincipalFactoryOptions { get; }
 
     public DefaultIdentitySessionChecker(
         IClock clock, 
@@ -30,7 +32,8 @@ public class DefaultIdentitySessionChecker : IIdentitySessionChecker, ITransient
         IDeviceInfoProvider deviceInfoProvider,
         IDistributedEventBus distributedEventBus,
         IIdentitySessionCache identitySessionCache,
-        IOptions<IdentitySessionCheckOptions> sessionCheckOptions)
+        IOptions<IdentitySessionCheckOptions> sessionCheckOptions,
+        IOptions<AbpClaimsPrincipalFactoryOptions> claimsPrincipalFactoryOptions)
     {
         Clock = clock;
         CurrentTenant = currentTenant;
@@ -38,13 +41,19 @@ public class DefaultIdentitySessionChecker : IIdentitySessionChecker, ITransient
         DistributedEventBus = distributedEventBus;
         IdentitySessionCache = identitySessionCache;
         SessionCheckOptions = sessionCheckOptions.Value;
+        ClaimsPrincipalFactoryOptions = claimsPrincipalFactoryOptions.Value;
 
         Logger = NullLogger<DefaultIdentitySessionChecker>.Instance;
     }
 
     public async virtual Task<bool> ValidateSessionAsync(ClaimsPrincipal claimsPrincipal, CancellationToken cancellationToken = default)
     {
-        var userId = claimsPrincipal.FindImpersonatorUserId() ?? claimsPrincipal.FindUserId();
+        if (!ClaimsPrincipalFactoryOptions.IsDynamicClaimsEnabled)
+        {
+            Logger.LogInformation("Dynamic claims is disabled, The session will not be checked.");
+            return true;
+        }
+        var userId = claimsPrincipal.FindUserId();
         var sessionId = claimsPrincipal.FindSessionId();
         if (!userId.HasValue || sessionId.IsNullOrWhiteSpace())
         {
@@ -52,13 +61,24 @@ public class DefaultIdentitySessionChecker : IIdentitySessionChecker, ITransient
             return false;
         }
 
+        return await ValidateSessionAsync(sessionId, userId, cancellationToken);
+    }
+
+    protected async virtual Task<bool> ValidateSessionAsync(string sessionId, Guid? userId, CancellationToken cancellationToken = default)
+    {
+        if (!ClaimsPrincipalFactoryOptions.IsDynamicClaimsEnabled)
+        {
+            Logger.LogInformation("Dynamic claims is disabled, The session will not be checked.");
+            return true;
+        }
         var identitySessionCacheItem = await IdentitySessionCache.GetAsync(sessionId, cancellationToken);
         if (identitySessionCacheItem == null)
         {
-            Logger.LogDebug("No user session cache found for: {sessionId}.", sessionId);
+            Logger.LogDebug("No user session cache found for sessionId: {sessionId}.", sessionId);
             return false;
         }
-        if (identitySessionCacheItem.UserId != userId.Value)
+
+        if (userId.HasValue && identitySessionCacheItem.UserId != userId.Value)
         {
             Logger.LogWarning("User session does not match. There might be a forged token. User ID: {userId}, Session ID: {sessionId}",
                 userId, sessionId);
@@ -89,7 +109,7 @@ public class DefaultIdentitySessionChecker : IIdentitySessionChecker, ITransient
             //    identitySessionCacheItem.ExpiraIn = (expirainTime.Value - timestamp) * 1000;
             //}
 
-            Logger.LogDebug("Refresh the user access info in the cache from {sessionId}.", sessionId);
+            Logger.LogDebug("Refresh the user access info in the cache from sessionId: {sessionId}.", sessionId);
             await IdentitySessionCache.RefreshAsync(sessionId, identitySessionCacheItem, cancellationToken);
         }
 
@@ -97,7 +117,7 @@ public class DefaultIdentitySessionChecker : IIdentitySessionChecker, ITransient
         if (lastAccessedTime.HasValue &&
             lastAccessedTime.Value < accressedTime.Subtract(SessionCheckOptions.SessionSyncTimeSpan))
         {
-            Logger.LogDebug("Publishes the cache synchronization user session event from {sessionId}.", sessionId);
+            Logger.LogDebug("Publishes the cache synchronization user session event from sessionId: {sessionId}.", sessionId);
             // 发布事件, 使持久化设施从缓存同步
             var eventData = new IdentitySessionChangeAccessedEvent(
                 identitySessionCacheItem.SessionId,

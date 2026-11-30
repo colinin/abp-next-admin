@@ -70,7 +70,7 @@ public class IdentitySessionManager : DomainService, IIdentitySessionManager
                 var clientIpAddress = deviceInfo.ClientIpAddress;
                 var userName = claimsPrincipal.FindFirstValue(AbpClaimTypes.UserName);
 
-                Logger.LogDebug("Save user session for user: {userId}, session: {sessionId}", userId, sessionId);
+                Logger.LogDebug("Save user session for user: {userId}, sessionId: {sessionId}", userId, sessionId);
 
                 await IdentitySessionStore.CreateAsync(
                     sessionId,
@@ -111,7 +111,7 @@ public class IdentitySessionManager : DomainService, IIdentitySessionManager
         string sessionId,
         CancellationToken cancellationToken = default)
     {
-        Logger.LogDebug("Revoke user session for: {sessionId}", sessionId);
+        Logger.LogDebug("Revoke user session for sessionId: {sessionId}", sessionId);
         await IdentitySessionStore.RevokeAsync(sessionId, cancellationToken: cancellationToken);
     }
 }

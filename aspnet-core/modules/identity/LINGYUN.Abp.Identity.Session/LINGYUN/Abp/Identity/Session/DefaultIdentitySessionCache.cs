@@ -23,7 +23,7 @@ public class DefaultIdentitySessionCache : IIdentitySessionCache, ITransientDepe
 
     public async virtual Task<IdentitySessionCacheItem?> GetAsync(string sessionId, CancellationToken cancellationToken = default)
     {
-        Logger.LogDebug($"Get user session cache for: {sessionId}");
+        Logger.LogDebug("Get user session cache for sessionId:: {sessionId}", sessionId);
         var cacheKey = IdentitySessionCacheItem.CalculateCacheKey(sessionId);
 
         return await Cache.GetAsync(cacheKey, token: cancellationToken);
@@ -31,7 +31,7 @@ public class DefaultIdentitySessionCache : IIdentitySessionCache, ITransientDepe
 
     public async virtual Task RefreshAsync(string sessionId, IdentitySessionCacheItem cacheItem, CancellationToken cancellationToken = default)
     {
-        Logger.LogDebug($"Refresh user session cache for: {sessionId}");
+        Logger.LogDebug("Refresh user session cache for sessionId: {sessionId}", sessionId);
 
         var cacheKey = IdentitySessionCacheItem.CalculateCacheKey(sessionId);
         DistributedCacheEntryOptions? cacheOptions = null;
@@ -48,7 +48,7 @@ public class DefaultIdentitySessionCache : IIdentitySessionCache, ITransientDepe
 
     public async virtual Task RemoveAsync(string sessionId, CancellationToken cancellationToken = default)
     {
-        Logger.LogDebug($"Remove user session cache for: {sessionId}");
+        Logger.LogDebug("Remove user session cache for sessionId:: {sessionId}", sessionId);
 
         var cacheKey = IdentitySessionCacheItem.CalculateCacheKey(sessionId);
 
