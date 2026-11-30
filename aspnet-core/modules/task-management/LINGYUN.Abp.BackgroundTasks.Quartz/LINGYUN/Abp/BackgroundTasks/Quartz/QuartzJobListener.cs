@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Quartz;
+using Quartz.Impl.Triggers;
 using Quartz.Listener;
 using System;
 using System.Collections.Immutable;
@@ -142,7 +143,9 @@ public class QuartzJobListener : JobListenerSupport, ISingletonDependency
             {
                 jobEventData.LastRunTime = Clock.Normalize(lastRunTime.Value);
             }
-            var nextRunTime = context.NextFireTimeUtc?.LocalDateTime ?? context.Trigger.GetNextFireTimeUtc()?.LocalDateTime;
+            var nextRunTime = context.NextFireTimeUtc?.LocalDateTime 
+                ?? context.Trigger.GetNextFireTimeUtc()?.LocalDateTime
+                ?? context.Trigger.GetFireTimeAfter(Clock.ConvertToUtc(Clock.Now))?.LocalDateTime;
             if (nextRunTime.HasValue)
             {
                 jobEventData.NextRunTime = Clock.Normalize(nextRunTime.Value);
