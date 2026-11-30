@@ -116,6 +116,8 @@
     typeof(AbpOpenIddictLinkUserModule),
     // OpenIddict扩展模块 扫码登录
     typeof(AbpOpenIddictQrCodeModule),
+    // OpenIddict扩展模块 模拟用户
+    typeof(AbpOpenIddictImpersonationModule),
 
     // 对象存储模块 阿里云
     typeof(AbpBlobManagementAliyunModule),
@@ -417,11 +419,12 @@
     typeof(AbpAspNetCoreSessionModule),
     typeof(AbpAspNetCoreMvcIdempotentWrapperModule),
     typeof(AbpAspNetCoreHttpOverridesModule),
-    typeof(AbpHttpClientIdentityModelWebModule),
+    typeof(AbpAspNetCoreSignalRJwtTokenModule),
     typeof(AbpAspNetCoreMultiTenancyModule),
     typeof(AbpAspNetCoreMvcUiMultiTenancyModule),
-    typeof(AbpDynamicDefinitionsModule),
     typeof(AbpAspNetCoreAuthenticationModule),
+    typeof(AbpHttpClientIdentityModelWebModule),
+    typeof(AbpDynamicDefinitionsModule),
     typeof(AbpTelemetryOpenTelemetryModule),
     typeof(AbpSwashbuckleModule),
     typeof(AbpMailKitModule),

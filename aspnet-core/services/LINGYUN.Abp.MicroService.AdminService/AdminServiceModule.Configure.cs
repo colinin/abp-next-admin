@@ -1,7 +1,10 @@
 ﻿using DotNetCore.CAP;
+using LINGYUN.Abp.Auditing.AuditLogs;
+using LINGYUN.Abp.BlobManagement.Dtos;
 using LINGYUN.Abp.DataProtectionManagement;
 using LINGYUN.Abp.ExceptionHandling;
 using LINGYUN.Abp.ExceptionHandling.Emailing;
+using LINGYUN.Abp.Exporter.MiniSoftware;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.LocalizationManagement;
 using LINGYUN.Abp.Saas;
@@ -22,6 +25,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using MiniExcelLibs.Attributes;
 using StackExchange.Redis;
 using System;
 using System.Collections.Generic;
@@ -476,6 +480,30 @@ public partial class AdminServiceModule
                 return ConnectionMultiplexer.Connect(configuration["Redis:Configuration"]).GetDatabase();
             },
             "LINGYUN.Abp.Application:DataProtection:Protection-Keys");
+    }
+
+    private void ConfigureExporter()
+    {
+        Configure<AbpExporterMiniExcelOptions>(options =>
+        {
+            options.MapExportSetting(typeof(AuditLogDto), config =>
+            {
+                config.DynamicColumns = new[]
+                {
+                    new DynamicExcelColumn(nameof(AuditLogDto.Actions)){ Ignore = true },
+                    new DynamicExcelColumn(nameof(AuditLogDto.EntityChanges)){ Ignore = true },
+                    new DynamicExcelColumn(nameof(AuditLogDto.ExtraProperties)){ Ignore = true },
+                };
+            });
+            options.MapExportSetting(typeof(EntityChangeDto), config =>
+            {
+                config.DynamicColumns = new[]
+                {
+                    new DynamicExcelColumn(nameof(EntityChangeDto.PropertyChanges)){ Ignore = true },
+                    new DynamicExcelColumn(nameof(EntityChangeDto.ExtraProperties)){ Ignore = true },
+                };
+            });
+        });
     }
 
     private void ConfigureWrapper()

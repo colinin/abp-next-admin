@@ -1,12 +1,10 @@
-using Volo.Abp.AspNetCore.Components.Web;
-
-namespace LINGYUN.Abp.MicroService.AllInOne;
+﻿namespace LINGYUN.Abp.MicroService.AllInOne;
 
 public partial class AllInOneModule
 {
     private void PreConfigureBlazorUI()
     {
-        PreConfigure<AbpAspNetCoreComponentsWebOptions>(options =>
+        PreConfigure<Volo.Abp.AspNetCore.Components.Web.AbpAspNetCoreComponentsWebOptions>(options =>
         {
             options.IsBlazorWebApp = true;
         });

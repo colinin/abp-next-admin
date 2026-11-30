@@ -1,9 +1,5 @@
-using Elsa.Extensions;
-using Elsa.Http;
-using LINGYUN.Abp.MicroService.AllInOne;
+﻿using LINGYUN.Abp.MicroService.AllInOne;
 using LINGYUN.Abp.MicroService.AllInOne.Components;
-using Microsoft.Extensions.Options;
-using Volo.Abp.AspNetCore.Components.Web.Theming.MudBlazor.Routing;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseStaticWebAssets();
@@ -57,6 +53,7 @@ app.UseCorrelationId();
 app.MapAbpStaticAssets();
 app.UseRouting();
 app.UseCors();
+app.UseSignalRJwtToken();
 app.UseAuthentication();
 app.UseAbpOpenIddictValidation();
 app.UseMultiTenancy();

@@ -1,6 +1,4 @@
-﻿using Elsa.Extensions;
-using Savorboard.CAP.InMemoryMessageQueue;
-using VoloAbpExceptionHandlingOptions = Volo.Abp.AspNetCore.ExceptionHandling.AbpExceptionHandlingOptions;
+﻿using VoloAbpExceptionHandlingOptions = Volo.Abp.AspNetCore.ExceptionHandling.AbpExceptionHandlingOptions;
 
 namespace LINGYUN.Abp.MicroService.AllInOne;
 
@@ -348,13 +346,29 @@ public partial class AllInOneModule
             {
                 config.DynamicColumns = new[]
                 {
-                    // 忽略某些字段
                     new DynamicExcelColumn(nameof(BookDto.AuthorId)){ Ignore = true },
                     new DynamicExcelColumn(nameof(BookDto.LastModificationTime)){ Ignore = true },
                     new DynamicExcelColumn(nameof(BookDto.LastModifierId)){ Ignore = true },
                     new DynamicExcelColumn(nameof(BookDto.CreationTime)){ Ignore = true },
                     new DynamicExcelColumn(nameof(BookDto.CreatorId)){ Ignore = true },
                     new DynamicExcelColumn(nameof(BookDto.Id)){ Ignore = true },
+                };
+            });
+            options.MapExportSetting(typeof(AuditLogDto), config =>
+            {
+                config.DynamicColumns = new[]
+                {
+                    new DynamicExcelColumn(nameof(AuditLogDto.Actions)){ Ignore = true },
+                    new DynamicExcelColumn(nameof(AuditLogDto.EntityChanges)){ Ignore = true },
+                    new DynamicExcelColumn(nameof(AuditLogDto.ExtraProperties)){ Ignore = true },
+                };
+            });
+            options.MapExportSetting(typeof(EntityChangeDto), config =>
+            {
+                config.DynamicColumns = new[]
+                {
+                    new DynamicExcelColumn(nameof(EntityChangeDto.PropertyChanges)){ Ignore = true },
+                    new DynamicExcelColumn(nameof(EntityChangeDto.ExtraProperties)){ Ignore = true },
                 };
             });
         });
@@ -854,12 +868,13 @@ public partial class AllInOneModule
                 options.Events ??= new JwtBearerEvents();
                 options.Events.OnMessageReceived = context =>
                 {
-                    var accessToken = context.Request.Query["access_token"];
-                    var path = context.HttpContext.Request.Path;
-                    if (!string.IsNullOrEmpty(accessToken) &&
-                        (path.StartsWithSegments("/api/files")))
+                    if (context.Token.IsNullOrWhiteSpace())
                     {
-                        context.Token = accessToken;
+                        var accessToken = context.Request.Query["access_token"];
+                        if (!accessToken.IsNullOrEmpty())
+                        {
+                            context.Token = accessToken;
+                        }
                     }
                     return Task.CompletedTask;
                 };

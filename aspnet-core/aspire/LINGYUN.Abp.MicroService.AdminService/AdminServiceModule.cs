@@ -15,6 +15,7 @@ using LINGYUN.Abp.Dynamic.Definitions;
 using LINGYUN.Abp.Emailing.Platform;
 using LINGYUN.Abp.EventBus.CAP;
 using LINGYUN.Abp.ExceptionHandling.Emailing;
+using LINGYUN.Abp.Exporter.MiniSoftware;
 using LINGYUN.Abp.FeatureManagement;
 using LINGYUN.Abp.FeatureManagement.HttpApi;
 using LINGYUN.Abp.IP2Region;
@@ -100,6 +101,7 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpHttpClientIdentityModelWebModule),
     typeof(AbpSmsPlatformModule),
     typeof(AbpEmailingPlatformModule),
+    typeof(AbpExporterMiniSoftwareModule),
     typeof(AbpCachingStackExchangeRedisModule),
     typeof(AbpLocalizationCultureMapModule),
     typeof(AbpAspNetCoreSessionModule),
@@ -128,6 +130,7 @@ public partial class AdminServiceModule : AbpModule
         var configuration = context.Services.GetConfiguration();
 
         ConfigureWrapper();
+        ConfigureExporter();
         ConfigureLocalization();
         ConfigureVirtualFileSystem();
         ConfigureTextTemplating();
