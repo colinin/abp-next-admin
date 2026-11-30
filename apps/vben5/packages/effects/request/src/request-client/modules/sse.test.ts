@@ -93,6 +93,119 @@ describe('sSE', () => {
     expect(onEnd).toHaveBeenCalled();
   });
 
+  it('cancels the response stream when onMessage throws', async () => {
+    const error = new Error('Cannot process message');
+    const cancel = vi.fn();
+    const stream = new ReadableStream({
+      cancel,
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: hello'));
+      },
+    });
+    const onEnd = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ body: stream, ok: true }),
+    );
+
+    await expect(
+      sse.requestSSE('/sse', undefined, {
+        onEnd,
+        onMessage() {
+          throw error;
+        },
+      }),
+    ).rejects.toBe(error);
+
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(stream.locked).toBe(false);
+    expect(onEnd).not.toHaveBeenCalled();
+  });
+
+  it('releases the reader when reading the response fails', async () => {
+    const error = new Error('Stream failed');
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.error(error);
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ body: stream, ok: true }),
+    );
+
+    await expect(sse.requestSSE('/sse')).rejects.toBe(error);
+
+    expect(stream.locked).toBe(false);
+  });
+
+  it('releases the reader when onEnd throws', async () => {
+    const error = new Error('Cannot finish message');
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.close();
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ body: stream, ok: true }),
+    );
+
+    await expect(
+      sse.requestSSE('/sse', undefined, {
+        onEnd() {
+          throw error;
+        },
+      }),
+    ).rejects.toBe(error);
+
+    expect(stream.locked).toBe(false);
+  });
+
+  it('preserves the callback error when stream cancellation also fails', async () => {
+    const error = new Error('Cannot process message');
+    const stream = new ReadableStream({
+      cancel() {
+        throw new Error('Cannot cancel stream');
+      },
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: hello'));
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ body: stream, ok: true }),
+    );
+
+    await expect(
+      sse.requestSSE('/sse', undefined, {
+        onMessage() {
+          throw error;
+        },
+      }),
+    ).rejects.toBe(error);
+
+    expect(stream.locked).toBe(false);
+  });
+
+  it('releases a completed response stream and calls onEnd once', async () => {
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.close();
+      },
+    });
+    const onEnd = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ body: stream, ok: true }),
+    );
+
+    await sse.requestSSE('/sse', undefined, { onEnd });
+
+    expect(stream.locked).toBe(false);
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+  
   it('should apply request interceptors', async () => {
     const interceptor = vi.fn(async (config) => {
       config.headers['x-test'] = 'intercepted';
@@ -138,5 +251,80 @@ describe('sSE', () => {
       }),
     );
     await expect(sse.requestSSE('/sse')).rejects.toThrow('No reader');
+  });
+
+  it('keeps the baseURL path when joining the request url', async () => {
+    client = {
+      getBaseUrl: () => 'http://localhost/api',
+      instance: {
+        interceptors: {
+          request: {
+            handlers: [],
+          },
+        },
+      },
+    } as unknown as RequestClient;
+    sse = new SSE(client);
+    const fetchMock = createFetchMock(['data']);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.requestSSE('/chat/stream', undefined, {});
+    await sse.requestSSE('chat/summary', undefined, {});
+
+    // Same joining rule axios applies to `client.post('/chat/stream')`.
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      'http://localhost/api/chat/stream',
+    );
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(
+      'http://localhost/api/chat/summary',
+    );
+  });
+
+  it('keeps the baseURL untouched for an empty request url', async () => {
+    client = {
+      getBaseUrl: () => 'http://localhost/api',
+      instance: {
+        interceptors: {
+          request: {
+            handlers: [],
+          },
+        },
+      },
+    } as unknown as RequestClient;
+    sse = new SSE(client);
+    const fetchMock = createFetchMock(['data']);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.requestSSE('', undefined, {});
+    await sse.requestSSE('/', undefined, {});
+
+    // axios returns `baseURL` itself for an empty relative url, and appends a
+    // single slash for '/'; both rules must keep matching after the join.
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://localhost/api');
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('http://localhost/api/');
+  });
+
+  it('keeps a protocol-relative request url untouched', async () => {
+    client = {
+      getBaseUrl: () => 'http://localhost/api',
+      instance: {
+        interceptors: {
+          request: {
+            handlers: [],
+          },
+        },
+      },
+    } as unknown as RequestClient;
+    sse = new SSE(client);
+    const fetchMock = createFetchMock(['data']);
+    vi.stubGlobal('fetch', fetchMock);
+
+    await sse.requestSSE('//other.example/stream', undefined, {});
+    await sse.requestSSE('ftp://other.example/stream', undefined, {});
+
+    // axios classifies `<scheme>://…` and `//…` as absolute, so neither may be
+    // joined onto the base url.
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('//other.example/stream');
+    expect(fetchMock.mock.calls[1]?.[0]).toBe('ftp://other.example/stream');
   });
 });
