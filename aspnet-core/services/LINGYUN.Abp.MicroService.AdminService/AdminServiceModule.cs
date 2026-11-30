@@ -15,6 +15,7 @@ using LINGYUN.Abp.Dynamic.Definitions;
 using LINGYUN.Abp.Emailing.Platform;
 using LINGYUN.Abp.EventBus.CAP;
 using LINGYUN.Abp.ExceptionHandling.Emailing;
+using LINGYUN.Abp.Exporter.MiniSoftware;
 using LINGYUN.Abp.FeatureManagement;
 using LINGYUN.Abp.FeatureManagement.HttpApi;
 using LINGYUN.Abp.Identity.EntityFrameworkCore;
@@ -122,6 +123,7 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpEmailingExceptionHandlingModule),
     typeof(AbpTelemetryOpenTelemetryModule),
     typeof(AbpTelemetrySkyWalkingModule),
+    typeof(AbpExporterMiniSoftwareModule),
     typeof(AbpHttpClientModule),
     typeof(AbpSmsPlatformModule),
     typeof(AbpEmailingPlatformModule),
@@ -153,6 +155,7 @@ public partial class AdminServiceModule : AbpModule
         var configuration = context.Services.GetConfiguration();
 
         ConfigureWrapper();
+        ConfigureExporter();
         ConfigureLocalization();
         ConfigureBackgroundWorker();
         ConfigureExceptionHandling();

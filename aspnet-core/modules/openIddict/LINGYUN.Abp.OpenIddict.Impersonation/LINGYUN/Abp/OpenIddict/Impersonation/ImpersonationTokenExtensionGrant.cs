@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using LINGYUN.Abp.Identity.Session;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Principal;
 using System.Threading.Tasks;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Identity;
@@ -316,11 +318,11 @@ public class ImpersonationTokenExtensionGrant : ITokenExtensionGrant
         string? tenantName,
         string action = "ImpersonateUser")
     {
-        var userClaimsPrincipalFactory = GetRequiredService<IUserClaimsPrincipalFactory<IdentityUser>>(context);
         var currentUser = GetRequiredService<ICurrentUser>(context);
+        var signInManager = GetRequiredService<SignInManager<IdentityUser>>(context);
         var currentPrincipalAccessor = GetRequiredService<ICurrentPrincipalAccessor>(context);
 
-        var principal = await userClaimsPrincipalFactory.CreateAsync(targetUser);
+        var principal = await signInManager.CreateUserPrincipalAsync(targetUser);
         var claims = new List<Claim>();
 
         if (currentUser.Id.HasValue && currentUser.Id?.ToString() != currentPrincipalAccessor.Principal.FindImpersonatorUserId()?.ToString())
@@ -350,7 +352,10 @@ public class ImpersonationTokenExtensionGrant : ITokenExtensionGrant
             identity.AddClaims(claims);
         }
 
-        return await FinalizeSignInAsync(context, principal, currentPrincipal.GetScopes(), action);
+        using (currentPrincipalAccessor.Change(principal))
+        {
+            return await FinalizeSignInAsync(context, principal, currentPrincipal.GetScopes(), action);
+        }
     }
 
     protected async Task<IActionResult> CreateAuthenticatedSignInResult(
@@ -358,8 +363,9 @@ public class ImpersonationTokenExtensionGrant : ITokenExtensionGrant
         ClaimsPrincipal currentPrincipal,
         IdentityUser targetUser)
     {
-        var userClaimsPrincipalFactory = GetRequiredService<IUserClaimsPrincipalFactory<IdentityUser>>(context);
-        var principal = await userClaimsPrincipalFactory.CreateAsync(targetUser);
+        var signInManager = GetRequiredService<SignInManager<IdentityUser>>(context);
+
+        var principal = await signInManager.CreateUserPrincipalAsync(targetUser);
 
         return await FinalizeSignInAsync(context, principal, currentPrincipal.GetScopes(), "RevertImpersonation");
     }
@@ -370,19 +376,29 @@ public class ImpersonationTokenExtensionGrant : ITokenExtensionGrant
         IEnumerable<string> scopes,
         string action)
     {
-        var currentPrincipalAccessor = GetRequiredService<ICurrentPrincipalAccessor>(context);
-
-        using (currentPrincipalAccessor.Change(principal))
-        {
-            await SaveSecurityLogAsync(context, principal, action);
-        }
-
         principal.SetScopes(scopes);
         principal.SetResources(await GetResourcesAsync(context, scopes));
 
+        await SaveSessionAsync(context, principal);
         await SetClaimsDestinationsAsync(context, principal);
 
+        await SaveSecurityLogAsync(context, principal, action);
+
         return new SignInResult(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme, principal);
+    }
+
+    protected async virtual Task SaveSessionAsync(
+        ExtensionGrantContext context,
+        ClaimsPrincipal principal)
+    {
+        if (principal.FindSessionId().IsNullOrWhiteSpace())
+        {
+            var claimsIdentity = principal.Identities.FirstOrDefault();
+            claimsIdentity?.AddClaim(new Claim(AbpClaimTypes.SessionId, Guid.NewGuid().ToString()));
+
+            var identitySessionManager = GetRequiredService<IIdentitySessionManager>(context);
+            await identitySessionManager.SaveSessionAsync(principal, context.HttpContext.RequestAborted);
+        }
     }
 
     protected async virtual Task SaveSecurityLogAsync(

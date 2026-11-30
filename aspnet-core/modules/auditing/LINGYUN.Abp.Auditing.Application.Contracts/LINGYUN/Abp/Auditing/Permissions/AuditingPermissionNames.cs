@@ -7,6 +7,7 @@ public class AuditingPermissionNames
     {
         public const string Default = GroupName + ".AuditLog";
         public const string Delete = Default + ".Delete";
+        public const string Export = Default + ".Export";
     }
 
     public class SecurityLog

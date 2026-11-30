@@ -1,5 +1,6 @@
 ﻿using LINGYUN.Abp.Identity;
 using LINGYUN.Abp.Identity.QrCode;
+using LINGYUN.Abp.Identity.Session;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -11,11 +12,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Principal;
 using System.Threading.Tasks;
 using Volo.Abp.Identity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.OpenIddict;
 using Volo.Abp.OpenIddict.ExtensionGrantTypes;
+using Volo.Abp.Security.Claims;
+using static System.Collections.Specialized.BitVector32;
 using IdentityUser = Volo.Abp.Identity.IdentityUser;
 using SignInResult = Microsoft.AspNetCore.Mvc.SignInResult;
 
@@ -138,14 +142,33 @@ public class QrCodeTokenExtensionGrant : ITokenExtensionGrant
         principal.SetScopes(context.Request.GetScopes());
         principal.SetResources(await GetResourcesAsync(context));
 
+        await SaveSessionAsync(context, principal);
         await SetClaimsDestinationsAsync(context, principal);
 
-        await SaveSecurityLogAsync(
-            context,
-            user,
-            IdentitySecurityLogExtendActionConsts.QrCodeLoginSucceeded);
+        var currentPrincipalAccessor = GetRequiredService<ICurrentPrincipalAccessor>(context);
+        using (currentPrincipalAccessor.Change(principal))
+        {
+            await SaveSecurityLogAsync(
+                context,
+                user,
+                IdentitySecurityLogExtendActionConsts.QrCodeLoginSucceeded);
+        }
 
         return new SignInResult(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme, principal);
+    }
+
+    protected async virtual Task SaveSessionAsync(
+        ExtensionGrantContext context,
+        ClaimsPrincipal principal)
+    {
+        if (principal.FindSessionId().IsNullOrWhiteSpace())
+        {
+            var claimsIdentity = principal.Identities.FirstOrDefault();
+            claimsIdentity?.AddClaim(new Claim(AbpClaimTypes.SessionId, Guid.NewGuid().ToString()));
+
+            var identitySessionManager = GetRequiredService<IIdentitySessionManager>(context);
+            await identitySessionManager.SaveSessionAsync(principal, context.HttpContext.RequestAborted);
+        }
     }
 
     protected async virtual Task SaveSecurityLogAsync(ExtensionGrantContext context, IdentityUser user, string action)

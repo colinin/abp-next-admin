@@ -1,4 +1,5 @@
 ﻿using LINGYUN.Abp.AuditLogging;
+using LINGYUN.Abp.Exporter;
 using LINGYUN.Abp.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.Mapperly;
@@ -10,6 +11,7 @@ namespace LINGYUN.Abp.Auditing;
     typeof(AbpMapperlyModule),
     typeof(AbpLoggingModule),
     typeof(AbpAuditLoggingModule),
+    typeof(AbpExporterApplicationModule),
     typeof(AbpAuditingApplicationContractsModule))]
 public class AbpAuditingApplicationModule : AbpModule
 {

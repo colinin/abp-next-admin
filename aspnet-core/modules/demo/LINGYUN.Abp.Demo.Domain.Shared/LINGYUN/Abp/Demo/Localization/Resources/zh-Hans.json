@@ -23,6 +23,15 @@
     "DisplayName:AuthorId": "作者",
     "DisplayName:BirthDate": "生日",
     "DisplayName:ShortBio": "简介",
-    "Print": "打印"
+    "Print": "打印",
+    "BookType:Undefined": "未定义",
+    "BookType:Adventure": "冒险",
+    "BookType:Biography": "传记",
+    "BookType:Dystopia": "反乌托邦",
+    "BookType:Fantastic": "奇幻",
+    "BookType:Horror": "恐怖",
+    "BookType:Science": "科学",
+    "BookType:ScienceFiction": "科幻",
+    "BookType:Poetry": "诗歌"
   }
 }

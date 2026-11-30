@@ -1,4 +1,5 @@
-﻿using Volo.Abp.Application;
+﻿using LINGYUN.Abp.Exporter;
+using Volo.Abp.Application;
 using Volo.Abp.AuditLogging;
 using Volo.Abp.AuditLogging.Localization;
 using Volo.Abp.Authorization;
@@ -13,6 +14,7 @@ namespace LINGYUN.Abp.Auditing;
     typeof(AbpFeaturesModule),
     typeof(AbpAuthorizationModule),
     typeof(AbpAuditLoggingDomainSharedModule),
+    typeof(AbpExporterApplicationContractsModule),
     typeof(AbpDddApplicationContractsModule))]
 public class AbpAuditingApplicationContractsModule : AbpModule
 {

@@ -15,4 +15,7 @@ public class IdentitySecurityLogExtendActionConsts
     public static string VerifyAuthenticator { get; set; } = "VerifyAuthenticator";
     public static string ChangeProfilePicture { get; set; } = "ChangeProfilePicture";
     public static string RevokeSession { get; set; } = "RevokeSession";
+    public static string SmsLoginSucceeded { get; set; } = "SmsLoginSucceeded";
+    public static string WeChatLoginSucceeded { get; set; } = "WeChatLoginSucceeded";
+    public static string WeChatWorkLoginSucceeded { get; set; } = "WeChatWorkLoginSucceeded";
 }

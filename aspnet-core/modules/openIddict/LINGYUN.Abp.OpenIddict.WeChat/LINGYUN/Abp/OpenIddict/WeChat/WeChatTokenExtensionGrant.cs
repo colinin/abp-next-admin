@@ -1,4 +1,6 @@
-﻿using LINGYUN.Abp.WeChat;
+﻿using LINGYUN.Abp.Identity;
+using LINGYUN.Abp.Identity.Session;
+using LINGYUN.Abp.WeChat;
 using LINGYUN.Abp.WeChat.Common;
 using LINGYUN.Abp.WeChat.Common.Security.Claims;
 using LINGYUN.Abp.WeChat.OpenId;
@@ -15,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Principal;
 using System.Threading.Tasks;
 using Volo.Abp.Guids;
 using Volo.Abp.Identity;
@@ -23,6 +26,7 @@ using Volo.Abp.MultiTenancy;
 using Volo.Abp.OpenIddict;
 using Volo.Abp.OpenIddict.ExtensionGrantTypes;
 using Volo.Abp.OpenIddict.Localization;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.Settings;
 using IdentityUser = Volo.Abp.Identity.IdentityUser;
 using SignInResult = Microsoft.AspNetCore.Mvc.SignInResult;
@@ -183,15 +187,34 @@ public abstract class WeChatTokenExtensionGrant : ITokenExtensionGrant
             principal.AddClaim(AbpWeChatClaimTypes.UnionId, wechatOpenId.UnionId);
         }
 
+        await SaveSessionAsync(context, principal);
         await SetClaimsDestinationsAsync(context, principal);
 
-        await SaveSecurityLogAsync(
-            context,
-            user,
-            wechatOpenId,
-            OpenIddictSecurityLogActionConsts.LoginSucceeded);
+        var currentPrincipalAccessor = GetRequiredService<ICurrentPrincipalAccessor>(context);
+        using (currentPrincipalAccessor.Change(principal))
+        {
+            await SaveSecurityLogAsync(
+                context,
+                user,
+                wechatOpenId,
+                IdentitySecurityLogExtendActionConsts.WeChatLoginSucceeded);
+        }
 
         return new SignInResult(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme, principal);
+    }
+
+    protected async virtual Task SaveSessionAsync(
+        ExtensionGrantContext context,
+        ClaimsPrincipal principal)
+    {
+        if (principal.FindSessionId().IsNullOrWhiteSpace())
+        {
+            var claimsIdentity = principal.Identities.FirstOrDefault();
+            claimsIdentity?.AddClaim(new Claim(AbpClaimTypes.SessionId, Guid.NewGuid().ToString()));
+
+            var identitySessionManager = GetRequiredService<IIdentitySessionManager>(context);
+            await identitySessionManager.SaveSessionAsync(principal, context.HttpContext.RequestAborted);
+        }
     }
 
     protected async virtual Task SaveSecurityLogAsync(

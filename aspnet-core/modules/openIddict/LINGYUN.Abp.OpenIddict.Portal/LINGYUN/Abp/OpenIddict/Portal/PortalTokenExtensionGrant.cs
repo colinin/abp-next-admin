@@ -1,4 +1,5 @@
-﻿using LINGYUN.Platform.Portal;
+﻿using LINGYUN.Abp.Identity.Session;
+using LINGYUN.Platform.Portal;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Principal;
 using System.Threading.Tasks;
 using Volo.Abp.AspNetCore.MultiTenancy;
 using Volo.Abp.DependencyInjection;
@@ -21,6 +23,7 @@ using Volo.Abp.Identity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.OpenIddict;
 using Volo.Abp.OpenIddict.ExtensionGrantTypes;
+using Volo.Abp.Security.Claims;
 using Volo.Abp.Uow;
 using Volo.Abp.Validation;
 using static Volo.Abp.OpenIddict.Controllers.TokenController;
@@ -148,13 +151,10 @@ public class PortalTokenExtensionGrant : ITokenExtensionGrant
         var result = await SignInManager.CheckPasswordSignInAsync(user, context.Request.Password!, true);
         if (!result.Succeeded)
         {
-            await IdentitySecurityLogManager.SaveAsync(new IdentitySecurityLogContext
-            {
-                Identity = OpenIddictSecurityLogIdentityConsts.OpenIddict,
-                Action = result.ToIdentitySecurityLogAction(),
-                UserName = context.Request.Username,
-                ClientId = context.Request.ClientId
-            });
+            await SaveSecurityLogAsync(
+                context,
+                user,
+                result.ToIdentitySecurityLogAction());
 
             string errorDescription;
             if (result.IsLockedOut)
@@ -250,13 +250,10 @@ public class PortalTokenExtensionGrant : ITokenExtensionGrant
             Logger.LogInformation("Authentication failed for username: {username}, reason: RequiresTwoFactor", context.Request.Username);
             var twoFactorToken = await UserManager.GenerateUserTokenAsync(user, TokenOptions.DefaultProvider, nameof(SignInResult.RequiresTwoFactor));
 
-            await IdentitySecurityLogManager.SaveAsync(new IdentitySecurityLogContext
-            {
-                Identity = OpenIddictSecurityLogIdentityConsts.OpenIddict,
-                Action = OpenIddictSecurityLogActionConsts.LoginRequiresTwoFactor,
-                UserName = context.Request.Username,
-                ClientId = context.Request.ClientId
-            });
+            await SaveSecurityLogAsync(
+                context,
+                user,
+                OpenIddictSecurityLogActionConsts.LoginRequiresTwoFactor);
 
             var properties = new AuthenticationProperties(
                 items: new Dictionary<string, string?>
@@ -296,13 +293,10 @@ public class PortalTokenExtensionGrant : ITokenExtensionGrant
                 var changePasswordResult = await UserManager.ChangePasswordAsync(user, currentPassword, newPassword);
                 if (changePasswordResult.Succeeded)
                 {
-                    await IdentitySecurityLogManager.SaveAsync(new IdentitySecurityLogContext
-                    {
-                        Identity = OpenIddictSecurityLogIdentityConsts.OpenIddict,
-                        Action = IdentitySecurityLogActionConsts.ChangePassword,
-                        UserName = context.Request.Username,
-                        ClientId = context.Request.ClientId
-                    });
+                    await SaveSecurityLogAsync(
+                        context,
+                        user,
+                        IdentitySecurityLogActionConsts.ChangePassword);
 
                     if (changePasswordType == ChangePasswordType.ShouldChangePasswordOnNextLogin)
                     {
@@ -341,13 +335,10 @@ public class PortalTokenExtensionGrant : ITokenExtensionGrant
         {
             Logger.LogInformation($"Authentication failed for username: {{{context.Request.Username}}}, reason: {{{changePasswordType.ToString()}}}");
 
-            await IdentitySecurityLogManager.SaveAsync(new IdentitySecurityLogContext
-            {
-                Identity = OpenIddictSecurityLogIdentityConsts.OpenIddict,
-                Action = OpenIddictSecurityLogActionConsts.LoginNotAllowed,
-                UserName = context.Request.Username,
-                ClientId = context.Request.ClientId
-            });
+            await SaveSecurityLogAsync(
+                context,
+                user,
+                OpenIddictSecurityLogActionConsts.LoginNotAllowed);
 
             var properties = new AuthenticationProperties(
                 items: new Dictionary<string, string?>
@@ -374,19 +365,57 @@ public class PortalTokenExtensionGrant : ITokenExtensionGrant
         principal.SetScopes(context.Request.GetScopes());
         principal.SetResources(await GetResourcesAsync(context.Request.GetScopes()));
 
+        await SaveSessionAsync(context, principal);
         await SetClaimsDestinationsAsync(context, principal);
 
-        await IdentitySecurityLogManager.SaveAsync(
-            new IdentitySecurityLogContext
-            {
-                Identity = OpenIddictSecurityLogIdentityConsts.OpenIddict,
-                Action = OpenIddictSecurityLogActionConsts.LoginSucceeded,
-                UserName = context.Request.Username,
-                ClientId = context.Request.ClientId
-            }
-        );
+        var currentPrincipalAccessor = context.HttpContext.RequestServices.GetRequiredService<ICurrentPrincipalAccessor>();
+        using (currentPrincipalAccessor.Change(principal))
+        {
+            await SaveSecurityLogAsync(
+                context,
+                user,
+                OpenIddictSecurityLogActionConsts.LoginSucceeded);
+        }
 
         return new Microsoft.AspNetCore.Mvc.SignInResult(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme, principal);
+    }
+
+    protected async virtual Task SaveSessionAsync(
+        ExtensionGrantContext context,
+        ClaimsPrincipal principal)
+    {
+        if (principal.FindSessionId().IsNullOrWhiteSpace())
+        {
+            var claimsIdentity = principal.Identities.FirstOrDefault();
+            claimsIdentity?.AddClaim(new Claim(AbpClaimTypes.SessionId, Guid.NewGuid().ToString()));
+
+            var identitySessionManager = context.HttpContext.RequestServices.GetRequiredService<IIdentitySessionManager>();
+            await identitySessionManager.SaveSessionAsync(principal, context.HttpContext.RequestAborted);
+        }
+    }
+
+    protected async virtual Task SaveSecurityLogAsync(
+        ExtensionGrantContext context,
+        IdentityUser user,
+        string action)
+    {
+        var logContext = new IdentitySecurityLogContext
+        {
+            Identity = OpenIddictSecurityLogIdentityConsts.OpenIddict,
+            Action = action,
+            UserName = user.UserName,
+            ClientId = await FindClientIdAsync(context)
+        };
+        logContext.WithProperty("GrantType", Name);
+
+        var identitySecurityLogManager = context.HttpContext.RequestServices.GetRequiredService<IdentitySecurityLogManager>();
+
+        await identitySecurityLogManager.SaveAsync(logContext);
+    }
+
+    protected virtual Task<string?> FindClientIdAsync(ExtensionGrantContext context)
+    {
+        return Task.FromResult(context.Request.ClientId);
     }
 
     protected virtual async Task<bool> IsTfaEnabledAsync(IdentityUser user)

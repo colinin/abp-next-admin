@@ -23,6 +23,15 @@
     "DisplayName:AuthorId": "Author Id",
     "DisplayName:BirthDate": "Birth Date",
     "DisplayName:ShortBio": "Short Bio",
-    "Print": "Print"
+    "Print": "Print",
+    "BookType:Undefined": "Undefined",
+    "BookType:Adventure": "Adventure",
+    "BookType:Biography": "Biography",
+    "BookType:Dystopia": "Dystopia",
+    "BookType:Fantastic": "Fantastic",
+    "BookType:Horror": "Horror",
+    "BookType:Science": "Science",
+    "BookType:ScienceFiction": "ScienceFiction",
+    "BookType:Poetry": "Poetry"
   }
 }

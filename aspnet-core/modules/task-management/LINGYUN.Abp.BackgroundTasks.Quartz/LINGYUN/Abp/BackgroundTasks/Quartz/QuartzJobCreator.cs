@@ -96,13 +96,16 @@ public class QuartzJobCreator : IQuartzJobCreator, ISingletonDependency
                 triggerBuilder
                     .WithIdentity(KeyBuilder.CreateTriggerKey(job))
                     .WithDescription(job.Description)
-                    .EndAt(job.EndTime)
                     .ForJob(KeyBuilder.CreateJobKey(job))
                     .WithPriority((int)job.Priority)
                     .WithCronSchedule(job.Cron);
                 if (job.BeginTime > Clock.Now)
                 {
                     triggerBuilder = triggerBuilder.StartAt(job.BeginTime);
+                }
+                if (job.EndTime.HasValue && job.EndTime.Value > Clock.Now)
+                {
+                    triggerBuilder.EndAt(job.EndTime);
                 }
                 break;
             case JobType.Once:
@@ -125,7 +128,6 @@ public class QuartzJobCreator : IQuartzJobCreator, ISingletonDependency
                 triggerBuilder
                     .WithIdentity(KeyBuilder.CreateTriggerKey(job))
                     .WithDescription(job.Description)
-                    .EndAt(job.EndTime)
                     .ForJob(KeyBuilder.CreateJobKey(job))
                     .WithPriority((int)job.Priority);
                     
@@ -139,7 +141,11 @@ public class QuartzJobCreator : IQuartzJobCreator, ISingletonDependency
                 {
                     triggerBuilder.StartNow();
                 }
-                
+                if (job.EndTime.HasValue && job.EndTime.Value > Clock.Now)
+                {
+                    triggerBuilder.EndAt(job.EndTime);
+                }
+
                 // Quartz约定. 重复间隔不能为0
                 // fix throw Quartz.SchedulerException: Repeat Interval cannot be zero.
                 var scheduleBuilder = SimpleScheduleBuilder.Create();

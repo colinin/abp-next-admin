@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using LINGYUN.Abp.Identity.Session;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ using Volo.Abp.OpenIddict;
 using Volo.Abp.OpenIddict.ExtensionGrantTypes;
 using Volo.Abp.OpenIddict.Localization;
 using Volo.Abp.Security.Claims;
+using static System.Collections.Specialized.BitVector32;
 using IdentityUser = Volo.Abp.Identity.IdentityUser;
 using SignInResult = Microsoft.AspNetCore.Mvc.SignInResult;
 
@@ -167,14 +169,33 @@ public class LinkUserTokenExtensionGrant : ITokenExtensionGrant
         principal.SetScopes(context.Request.GetScopes());
         principal.SetResources(await GetResourcesAsync(context));
 
+        await SaveSessionAsync(context, principal);
         await SetClaimsDestinationsAsync(context, principal);
 
-        await SaveSecurityLogAsync(
-            context,
-            user,
-            OpenIddictSecurityLogActionConsts.LoginSucceeded);
+        var currentPrincipalAccessor = GetRequiredService<ICurrentPrincipalAccessor>(context);
+        using (currentPrincipalAccessor.Change(principal))
+        {
+            await SaveSecurityLogAsync(
+                context,
+                user,
+                OpenIddictSecurityLogActionConsts.LoginSucceeded);
+        }
 
         return new SignInResult(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme, principal);
+    }
+
+    protected async virtual Task SaveSessionAsync(
+        ExtensionGrantContext context,
+        ClaimsPrincipal principal)
+    {
+        if (principal.FindSessionId().IsNullOrWhiteSpace())
+        {
+            var claimsIdentity = principal.Identities.FirstOrDefault();
+            claimsIdentity?.AddClaim(new Claim(AbpClaimTypes.SessionId, Guid.NewGuid().ToString()));
+
+            var identitySessionManager = GetRequiredService<IIdentitySessionManager>(context);
+            await identitySessionManager.SaveSessionAsync(principal, context.HttpContext.RequestAborted);
+        }
     }
 
     protected async virtual Task SaveSecurityLogAsync(

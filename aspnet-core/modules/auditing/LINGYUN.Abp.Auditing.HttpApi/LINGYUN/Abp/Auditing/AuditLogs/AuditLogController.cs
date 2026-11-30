@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.AspNetCore.Mvc;
+using Volo.Abp.Content;
 
 namespace LINGYUN.Abp.Auditing.AuditLogs;
 
@@ -51,5 +52,12 @@ public class AuditLogController : AbpControllerBase, IAuditLogAppService
     public async virtual Task<PagedResultDto<AuditLogDto>> GetListAsync(AuditLogGetByPagedDto input)
     {
         return await AuditLogAppService.GetListAsync(input);
+    }
+
+    [HttpGet("export")]
+    [Authorize(AuditingPermissionNames.AuditLog.Export)]
+    public async virtual Task<IRemoteStreamContent> ExportAsync(AuditLogGetByPagedDto input)
+    {
+        return await AuditLogAppService.ExportAsync(input);
     }
 }

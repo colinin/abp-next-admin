@@ -19,6 +19,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <ProjectReference Include="..\..\identity\LINGYUN.Abp.Identity.Domain\LINGYUN.Abp.Identity.Domain.csproj" />
 	  <ProjectReference Include="..\..\platform\LINGYUN.Platform.Domain\LINGYUN.Platform.Domain.csproj" />
 	</ItemGroup>
 
