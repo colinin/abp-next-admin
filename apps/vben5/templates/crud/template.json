@@ -1,0 +1,120 @@
+{
+  "name": "crud",
+  "displayName": "Vben5 CRUD Module",
+  "description": "生成 vben5 标准 CRUD 模块，包含 packages 下的 npm 包与 app-antd 的页面、路由和多语言资源",
+  "version": "1.0.0",
+  "content": "content",
+  "locales": "locales",
+  "placeholders": [
+    {
+      "token": "__Module__",
+      "value": "modulePascal",
+      "description": "模块名称(Pascal), 例如 Demo"
+    },
+    {
+      "token": "__module__",
+      "value": "moduleKebab",
+      "description": "模块名称(kebab), 例如 demo, 同时作为 npm 包名后缀与路由前缀"
+    },
+    {
+      "token": "__Entity__",
+      "value": "entityPascal",
+      "description": "实体名称(Pascal 单数), 例如 Book"
+    },
+    {
+      "token": "__entity__",
+      "value": "entityCamel",
+      "description": "实体名称(camel 单数), 例如 book"
+    },
+    {
+      "token": "__Entities__",
+      "value": "entitiesPascal",
+      "description": "实体名称(Pascal 复数), 例如 Books"
+    },
+    {
+      "token": "__entities__",
+      "value": "entitiesKebab",
+      "description": "实体名称(kebab 复数), 例如 books, 同时作为 API 路径与页面路由"
+    },
+    {
+      "token": "__ModuleTitle__",
+      "value": "moduleTitle",
+      "description": "模块中文标题"
+    },
+    {
+      "token": "__ModuleTitleEn__",
+      "value": "moduleTitleEn",
+      "description": "模块英文标题"
+    },
+    {
+      "token": "__EntityTitle__",
+      "value": "entityTitle",
+      "description": "实体中文标题"
+    },
+    {
+      "token": "__EntityTitleEn__",
+      "value": "entityTitleEn",
+      "description": "实体英文标题"
+    },
+    {
+      "token": "__EntitiesTitleEn__",
+      "value": "entitiesTitleEn",
+      "description": "实体列表英文标题, 默认为实体英文复数"
+    }
+  ],
+  "arguments": [
+    {
+      "name": "module",
+      "short": "m",
+      "required": false,
+      "description": "模块名称, 默认取 --module 或项目名称"
+    },
+    {
+      "name": "entity",
+      "short": "e",
+      "required": false,
+      "description": "实体名称(单数), 默认取模块名称"
+    },
+    {
+      "name": "module-title",
+      "required": false,
+      "description": "模块中文标题"
+    },
+    {
+      "name": "module-title-en",
+      "required": false,
+      "description": "模块英文标题"
+    },
+    {
+      "name": "entity-title",
+      "required": false,
+      "description": "实体中文标题"
+    },
+    {
+      "name": "entity-title-en",
+      "required": false,
+      "description": "实体英文标题"
+    },
+    {
+      "name": "force",
+      "short": "f",
+      "required": false,
+      "description": "覆盖已存在的文件"
+    }
+  ],
+  "patches": [
+    {
+      "file": "apps/app-antd/package.json",
+      "type": "json:dependencies",
+      "add": {
+        "@abp/__module__": "workspace:*"
+      }
+    },
+    {
+      "file": "apps/app-antd/src/locales/langs/{locale}/abp.json",
+      "type": "json:namespace",
+      "namespace": "__module__",
+      "source": "locales/{locale}.json"
+    }
+  ]
+}

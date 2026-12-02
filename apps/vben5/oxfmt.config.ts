@@ -25,5 +25,7 @@ export default defineConfig({
     '.npmrc',
     '*-lock.yaml',
     'skills-lock.json',
+    // 模板文件包含占位符, 生成后才能格式化
+    'templates',
   ],
 });
