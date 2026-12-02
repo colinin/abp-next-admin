@@ -51,6 +51,11 @@ public class Template : AuditedAggregateRoot<Guid>, IMultiTenant
     public virtual int Sort { get; protected set; }
 
     /// <summary>
+    /// 自定义模板包路径(相对于模板目录), 为空时使用 dotnet new 安装的模板
+    /// </summary>
+    public virtual string? PackagePath { get; protected set; }
+
+    /// <summary>
     /// 模板参数
     /// </summary>
     public virtual ICollection<TemplateOption> Options { get; protected set; }
@@ -117,6 +122,11 @@ public class Template : AuditedAggregateRoot<Guid>, IMultiTenant
     public virtual void SetSort(int sort)
     {
         Sort = sort;
+    }
+
+    public virtual void SetPackagePath(string? packagePath)
+    {
+        PackagePath = Check.Length(packagePath, nameof(packagePath), TemplateConsts.MaxPackagePathLength);
     }
 
     public virtual TemplateOption AddOption(

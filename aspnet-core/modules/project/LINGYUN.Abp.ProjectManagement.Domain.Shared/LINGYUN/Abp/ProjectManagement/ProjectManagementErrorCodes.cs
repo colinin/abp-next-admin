@@ -16,6 +16,11 @@ public static class AbpProjectManagementErrorCodes
         /// 模板不存在
         /// </summary>
         public const string NotFound = "ProjectManagement:001404";
+
+        /// <summary>
+        /// 无效的模板包文件
+        /// </summary>
+        public const string InvalidPackageFile = "ProjectManagement:001101";
     }
 
     public static class Project

@@ -795,6 +795,11 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                         .HasColumnType("varchar(64)")
                         .HasColumnName("Name");
 
+                    b.Property<string>("PackagePath")
+                        .HasMaxLength(1024)
+                        .HasColumnType("varchar(1024)")
+                        .HasColumnName("PackagePath");
+
                     b.Property<int>("Sort")
                         .HasColumnType("int");
 

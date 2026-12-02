@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp;
@@ -85,11 +86,11 @@ public class ProjectManager : DomainService
     }
 
     /// <summary>
-    /// 构建项目
+    /// 构建项目, 实时返回命令执行输出
     /// </summary>
-    public async virtual Task<ProjectBuildResult> BuildAsync(
+    public async virtual IAsyncEnumerable<string> BuildAsync(
         Project project,
-        CancellationToken cancellationToken = default)
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         if (project.Status == BuildStatus.Building)
         {
@@ -109,24 +110,60 @@ public class ProjectManager : DomainService
 
         var outputDirectory = ProjectBuilder.GetOutputDirectory(project);
 
-        var result = await ProjectBuilder.BuildAsync(
-            new ProjectBuildContext(project, template, outputDirectory, options),
-            cancellationToken);
+        var logs = new List<string>();
+        string? errorMessage = null;
 
-        if (result.Success)
+        var enumerator = ProjectBuilder
+            .BuildAsync(
+                new ProjectBuildContext(project, template, outputDirectory, options),
+                cancellationToken)
+            .GetAsyncEnumerator(cancellationToken);
+
+        try
         {
-            project.BuildSuccess(Clock);
+            while (true)
+            {
+                bool hasNext;
+                try
+                {
+                    hasNext = await enumerator.MoveNextAsync();
+                }
+                catch (Exception ex)
+                {
+                    errorMessage = GetExceptionMessage(ex);
+                    break;
+                }
+
+                if (!hasNext)
+                {
+                    break;
+                }
+
+                logs.Add(enumerator.Current);
+                yield return enumerator.Current;
+            }
         }
-        else
+        finally
         {
-            project.BuildFailed(Clock, result.ErrorMessage ?? $"Failed to build the project '{project.Name}'.");
+            await enumerator.DisposeAsync();
+
+            if (errorMessage.IsNullOrWhiteSpace())
+            {
+                project.BuildSuccess(Clock);
+            }
+            else
+            {
+                project.BuildFailed(Clock, errorMessage);
+            }
+
+            await ProjectRepository.UpdateAsync(project, cancellationToken: CancellationToken.None);
+            await SaveBuildLogsAsync(project, logs, errorMessage, CancellationToken.None);
         }
 
-        await ProjectRepository.UpdateAsync(project, cancellationToken: cancellationToken);
-
-        await SaveBuildLogsAsync(project, result.Logs, cancellationToken);
-
-        return result;
+        if (!errorMessage.IsNullOrWhiteSpace())
+        {
+            yield return errorMessage!;
+        }
     }
 
     /// <summary>
@@ -239,7 +276,8 @@ public class ProjectManager : DomainService
 
     protected async virtual Task SaveBuildLogsAsync(
         Project project,
-        IReadOnlyList<ProjectBuildLogEntry> logs,
+        IReadOnlyList<string> logs,
+        string? errorMessage,
         CancellationToken cancellationToken = default)
     {
         await ProjectLogRepository.DeleteByProjectIdAsync(project.Id, cancellationToken);
@@ -247,8 +285,32 @@ public class ProjectManager : DomainService
         foreach (var log in logs)
         {
             await ProjectLogRepository.InsertAsync(
-                new ProductBuildLog(project.Id, log.Message, log.Level, log.CreationTime),
+                new ProductBuildLog(project.Id, log, Microsoft.Extensions.Logging.LogLevel.Information, Clock.Now),
                 cancellationToken: cancellationToken);
         }
+
+        if (!errorMessage.IsNullOrWhiteSpace())
+        {
+            await ProjectLogRepository.InsertAsync(
+                new ProductBuildLog(project.Id, errorMessage!, Microsoft.Extensions.Logging.LogLevel.Error, Clock.Now),
+                cancellationToken: cancellationToken);
+        }
+    }
+
+    protected static string GetExceptionMessage(Exception exception)
+    {
+        var messages = new List<string>();
+
+        var current = exception;
+        while (current != null)
+        {
+            if (!current.Message.IsNullOrWhiteSpace())
+            {
+                messages.Add(current.Message);
+            }
+            current = current.InnerException;
+        }
+
+        return messages.JoinAsString(Environment.NewLine);
     }
 }

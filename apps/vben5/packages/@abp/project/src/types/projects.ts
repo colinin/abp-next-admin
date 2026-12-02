@@ -126,6 +126,24 @@ interface ProjectBuildLogDto {
   projectId: string;
 }
 
+interface ProjectViewGenerateDto {
+  /** 实体名称 */
+  entity: string;
+  /** 是否覆盖已存在的文件 */
+  force: boolean;
+  /** 模块名称 */
+  module: string;
+  /** vben5 根目录 */
+  outputPath: string;
+  /** 远程接口地址 */
+  url: string;
+}
+
+interface ProjectViewGenerateResultDto {
+  /** 命令输出 */
+  logs: string[];
+}
+
 interface ProjectItemDto {
   /** 是否为文件夹 */
   isFolder: boolean;
@@ -145,5 +163,7 @@ export type {
   ProjectDto,
   ProjectItemDto,
   ProjectOptionDto,
+  ProjectViewGenerateDto,
+  ProjectViewGenerateResultDto,
   UpdateProjectDto,
 };

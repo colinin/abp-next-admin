@@ -13,9 +13,24 @@ public class AbpProjectManagementOptions
     public string WorkingDirectory { get; set; } = Path.Combine(Directory.GetCurrentDirectory(), "Projects");
 
     /// <summary>
+    /// 自定义模板文件存储目录
+    /// </summary>
+    public string TemplatesDirectory { get; set; } = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+
+    /// <summary>
     /// dotnet 命令行可执行文件
     /// </summary>
     public string DotnetCommand { get; set; } = "dotnet";
+
+    /// <summary>
+    /// 前端代码生成使用的 cli 命令行可执行文件
+    /// </summary>
+    public string CliCommand { get; set; } = "labp";
+
+    /// <summary>
+    /// 允许上传的模板包扩展名
+    /// </summary>
+    public string[] AllowedTemplatePackageExtensions { get; set; } = { ".nupkg" };
 
     /// <summary>
     /// 构建超时时间(秒)

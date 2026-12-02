@@ -5,11 +5,13 @@
 参考 `LINGYUN.Abp.Cli` 的 `create` 命令实现，支持：
 
 - 维护项目模板（模板短名称、显示名称、图标、排序、启用状态）
+- 支持上传自定义模板包（存储在应用 Templates 目录，数据库保存引用路径）
 - 维护模板参数（参数键、命令行参数、是否必填、参数类型、默认值、可选值）
 - 基于模板创建项目、修改项目参数
 - 调用 `dotnet new <template>` 生成项目
 - 按模板参数中的占位符替换文件内容以及文件/目录名称
-- 记录构建状态与构建日志
+- 以 SSE 实时输出构建命令结果，并记录构建状态与构建日志
+- 调用 `labp generate-view` 生成 vben5 前端代码
 - 将生成结果打包为 zip 下载
 
 ## 工作原理
@@ -38,8 +40,14 @@ Configure<AbpProjectManagementOptions>(options =>
 {
     // 生成项目的根目录, 每个项目以项目 Id 为子目录
     options.WorkingDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Projects");
+    // 自定义模板包存储目录
+    options.TemplatesDirectory = Path.Combine(Directory.GetCurrentDirectory(), "Templates");
+    // 允许上传的模板包扩展名
+    options.AllowedTemplatePackageExtensions = new[] { ".nupkg" };
     // dotnet 命令行
     options.DotnetCommand = "dotnet";
+    // 前端代码生成使用的 cli 命令行
+    options.CliCommand = "labp";
     // 构建超时时间(秒)
     options.BuildTimeoutSeconds = 600;
     // 构建前是否删除已存在的输出目录
@@ -48,6 +56,11 @@ Configure<AbpProjectManagementOptions>(options =>
     options.SeedDefaultTemplates = true;
 });
 ```
+
+## 自定义模板
+
+上传的模板包保存在 `TemplatesDirectory/<templateId>/` 目录下，数据库 `PackagePath` 字段保存相对路径。
+构建时先执行 `dotnet new install <PackagePath> --force`，再执行 `dotnet new <TemplateName>`。
 
 ## 权限
 
@@ -63,6 +76,7 @@ Configure<AbpProjectManagementOptions>(options =>
 | `AbpProjectManagement.Projects.Delete`      | 删除项目       |
 | `AbpProjectManagement.Projects.Build`       | 构建项目       |
 | `AbpProjectManagement.Projects.Download`    | 下载项目产物   |
+| `AbpProjectManagement.Projects.GenerateView`| 生成前端代码   |
 
 拥有项目管理权限的用户可以读取模板列表，用于创建项目时选择模板。
 
@@ -75,6 +89,7 @@ Configure<AbpProjectManagementOptions>(options =>
 - `POST   /api/project-management/templates`
 - `PUT    /api/project-management/templates/{id}`
 - `DELETE /api/project-management/templates/{id}`
+- `POST   /api/project-management/templates/{id}/package`（上传自定义模板包）
 
 项目管理：
 
@@ -83,7 +98,8 @@ Configure<AbpProjectManagementOptions>(options =>
 - `POST   /api/project-management/projects`
 - `PUT    /api/project-management/projects/{id}`
 - `DELETE /api/project-management/projects/{id}`
-- `POST   /api/project-management/projects/{id}/build`
+- `POST   /api/project-management/projects/{id}/build`（SSE 实时输出构建结果）
+- `POST   /api/project-management/projects/{id}/generate-view`（调用 cli 生成前端代码）
 - `GET    /api/project-management/projects/{id}/logs`
 - `GET    /api/project-management/projects/{id}/items`
 - `GET    /api/project-management/projects/{id}/download`

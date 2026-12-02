@@ -27,6 +27,7 @@ public class AbpProjectManagementPermissionDefinitionProvider : PermissionDefini
         projects.AddChild(AbpProjectManagementPermissions.Projects.Delete, L("Permission:Delete"));
         projects.AddChild(AbpProjectManagementPermissions.Projects.Build, L("Permission:Build"));
         projects.AddChild(AbpProjectManagementPermissions.Projects.Download, L("Permission:Download"));
+        projects.AddChild(AbpProjectManagementPermissions.Projects.GenerateView, L("Permission:GenerateView"));
     }
 
     private static LocalizableString L(string name)

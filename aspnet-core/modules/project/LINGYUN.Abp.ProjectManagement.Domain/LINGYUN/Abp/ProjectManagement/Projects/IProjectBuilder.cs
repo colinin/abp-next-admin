@@ -1,5 +1,6 @@
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace LINGYUN.Abp.ProjectManagement.Projects;
 
@@ -8,7 +9,10 @@ namespace LINGYUN.Abp.ProjectManagement.Projects;
 /// </summary>
 public interface IProjectBuilder
 {
-    Task<ProjectBuildResult> BuildAsync(
+    /// <summary>
+    /// 构建项目, 实时返回命令执行输出
+    /// </summary>
+    IAsyncEnumerable<string> BuildAsync(
         ProjectBuildContext context,
         CancellationToken cancellationToken = default);
 

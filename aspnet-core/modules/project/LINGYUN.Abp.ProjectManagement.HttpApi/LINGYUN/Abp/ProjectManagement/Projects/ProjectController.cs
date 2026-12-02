@@ -1,8 +1,12 @@
 using LINGYUN.Abp.ProjectManagement.Permissions;
 using LINGYUN.Abp.ProjectManagement.Projects;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
@@ -63,9 +67,56 @@ public class ProjectController : AbpProjectManagementControllerBase, IProjectApp
     [Authorize(AbpProjectManagementPermissions.Projects.Build)]
     [HttpPost]
     [Route("{id}/build")]
-    public virtual Task<ProjectBuildResultDto> BuildAsync(Guid id)
+    [Produces("text/event-stream")]
+    public virtual async Task BuildAsync(Guid id)
     {
-        return ProjectAppService.BuildAsync(id);
+        Response.ContentType = "text/event-stream";
+        Response.Headers.CacheControl = "no-cache";
+
+        try
+        {
+            await foreach (var message in ProjectAppService.BuildAsync(id, HttpContext.RequestAborted))
+            {
+                await WriteServerSentEventAsync("message", message);
+            }
+
+            var project = await ProjectAppService.GetAsync(id);
+            await WriteServerSentEventAsync("complete", ((int)project.Status).ToString());
+        }
+        catch (OperationCanceledException)
+        {
+            // 客户端已断开
+        }
+        finally
+        {
+            await Response.CompleteAsync();
+        }
+    }
+
+    [Authorize(AbpProjectManagementPermissions.Projects.GenerateView)]
+    [HttpPost]
+    [Route("{id}/generate-view")]
+    public virtual Task<ProjectViewGenerateResultDto> GenerateViewAsync(Guid id, ProjectViewGenerateDto input)
+    {
+        return ProjectAppService.GenerateViewAsync(id, input);
+    }
+
+    protected async virtual Task WriteServerSentEventAsync(string eventName, string message)
+    {
+        var data = message.Replace("\r", string.Empty).Replace("\n", " ");
+
+        await Response.WriteAsync($"event: {eventName}\ndata: {data}\n\n");
+        await Response.Body.FlushAsync();
+    }
+
+    async IAsyncEnumerable<string> IProjectAppService.BuildAsync(
+        Guid id,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await foreach (var message in ProjectAppService.BuildAsync(id, cancellationToken))
+        {
+            yield return message;
+        }
     }
 
     [HttpGet]

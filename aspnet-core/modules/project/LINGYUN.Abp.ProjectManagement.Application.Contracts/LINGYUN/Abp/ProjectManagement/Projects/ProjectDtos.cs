@@ -45,6 +45,30 @@ public class ProjectBuildResultDto
     public string? BuildError { get; set; }
 }
 
+public class ProjectViewGenerateDto
+{
+    [Required]
+    [DynamicStringLength(typeof(TemplateConsts), nameof(TemplateConsts.MaxPackagePathLength))]
+    public string Url { get; set; } = default!;
+
+    [Required]
+    public string Module { get; set; } = default!;
+
+    [Required]
+    public string Entity { get; set; } = default!;
+
+    [Required]
+    [DynamicStringLength(typeof(TemplateConsts), nameof(TemplateConsts.MaxPackagePathLength))]
+    public string OutputPath { get; set; } = default!;
+
+    public bool Force { get; set; }
+}
+
+public class ProjectViewGenerateResultDto
+{
+    public string[] Logs { get; set; } = Array.Empty<string>();
+}
+
 public class ProjectDto : AuditedEntityDto<Guid>, IHasConcurrencyStamp
 {
     public string Name { get; set; } = default!;

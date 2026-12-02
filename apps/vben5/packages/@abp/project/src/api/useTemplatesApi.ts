@@ -52,6 +52,20 @@ export function useTemplatesApi() {
     });
   }
 
+  function uploadPackageApi(id: string, file: File): Promise<TemplateDto> {
+    const data = new FormData();
+    data.append('file', file);
+
+    return request<TemplateDto>(
+      `/api/project-management/templates/${id}/package`,
+      {
+        data,
+        method: 'POST',
+        timeout: 120_000,
+      },
+    );
+  }
+
   return {
     cancel,
     createApi,
@@ -59,5 +73,6 @@ export function useTemplatesApi() {
     getApi,
     getPagedListApi,
     updateApi,
+    uploadPackageApi,
   };
 }

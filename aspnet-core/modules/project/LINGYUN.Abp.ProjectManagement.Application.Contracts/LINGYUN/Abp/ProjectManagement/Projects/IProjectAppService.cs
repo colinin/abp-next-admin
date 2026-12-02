@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
@@ -19,9 +21,14 @@ public interface IProjectAppService : IApplicationService
     Task DeleteAsync(Guid id);
 
     /// <summary>
-    /// 构建项目
+    /// 构建项目, 实时返回命令执行输出
     /// </summary>
-    Task<ProjectBuildResultDto> BuildAsync(Guid id);
+    IAsyncEnumerable<string> BuildAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 勾用 cli 生成前端代码
+    /// </summary>
+    Task<ProjectViewGenerateResultDto> GenerateViewAsync(Guid id, ProjectViewGenerateDto input);
 
     /// <summary>
     /// 获取项目构建日志

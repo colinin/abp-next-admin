@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { VxeGridPropTypes } from '@abp/ui';
 
-import type { VbenFormProps } from '@vben/common-ui';
+import type { ActionItem, VbenFormProps } from '@vben/common-ui';
 
 import type { TemplateDto } from '../../types/templates';
 
 import { computed, reactive, useTemplateRef } from 'vue';
 
-import { globalShareState } from '@vben/common-ui';
+import { globalShareState, useVbenModal } from '@vben/common-ui';
 import { createIconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
@@ -17,6 +17,7 @@ import { Switch } from 'ant-design-vue';
 import { useTemplatesApi } from '../../api/useTemplatesApi';
 import { AbpProjectManagementPermissions } from '../../constants/permissions';
 import TemplateEditorModal from './TemplateEditorModal.vue';
+import TemplatePackageModal from './TemplatePackageModal.vue';
 
 defineOptions({
   name: 'TemplateTable',
@@ -28,6 +29,7 @@ interface TemplateEditorApi {
 }
 
 const PlusOutlined = createIconifyIcon('ant-design:plus-outlined');
+const UploadOutlined = createIconifyIcon('ant-design:upload-outlined');
 const ButtonComponent = computed(
   () => globalShareState.getComponents()?.Button,
 );
@@ -103,7 +105,37 @@ const columns = reactive<VxeGridPropTypes.Columns<TemplateDto>>([
     title: $t('AbpProjectManagement.DisplayName:Options'),
     width: 120,
   },
+  {
+    align: 'left',
+    field: 'packagePath',
+    slots: { default: 'packagePath' },
+    title: $t('AbpProjectManagement.TemplatePackage'),
+    width: 200,
+  },
 ]);
+
+const [TemplatePackageModalWrapper, templatePackageApi] = useVbenModal<
+  Partial<TemplateDto>
+>({
+  connectedComponent: TemplatePackageModal,
+});
+
+function onUploadPackage(row: TemplateDto) {
+  templatePackageApi.setData(row);
+  templatePackageApi.open();
+}
+
+function getDropdownActions(row: TemplateDto): ActionItem[] {
+  return [
+    {
+      auth: AbpProjectManagementPermissions.Templates.Update,
+      icon: UploadOutlined,
+      key: 'upload-package',
+      onClick: () => onUploadPackage(row),
+      text: $t('AbpProjectManagement.UploadTemplatePackage'),
+    },
+  ];
+}
 
 const [Table, tableApi] = useAbpDataTable<TemplateDto>({
   actionColumn: {
@@ -116,6 +148,7 @@ const [Table, tableApi] = useAbpDataTable<TemplateDto>({
     $t('AbpUi.ItemWillBeDeletedMessageWithFormat', [
       row.displayName || row.name,
     ]),
+  dropdownActions: getDropdownActions,
   edit: (row) => editorRef.value?.update(row),
   editAuth: AbpProjectManagementPermissions.Templates.Update,
   formOptions,
@@ -165,8 +198,10 @@ async function onSaved() {
       <Switch :checked="row.enabled" disabled size="small" />
     </template>
     <template #options="{ row }">{{ row.options?.length ?? 0 }}</template>
+    <template #packagePath="{ row }">{{ row.packagePath ?? '' }}</template>
   </Table>
   <TemplateEditorModal ref="template-editor" @saved="onSaved" />
+  <TemplatePackageModalWrapper @change="onSaved" />
 </template>
 
 <style scoped></style>

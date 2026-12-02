@@ -1,12 +1,16 @@
 using LINGYUN.Abp.ProjectManagement.Permissions;
 using LINGYUN.Abp.ProjectManagement.Templates;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Authorization;
+using Volo.Abp.Content;
 
 namespace LINGYUN.Abp.ProjectManagement.Templates;
 
@@ -17,12 +21,16 @@ public class TemplateAppService : AbpProjectManagementAppServiceBase, ITemplateA
 
     protected TemplateManager TemplateManager { get; }
 
+    protected AbpProjectManagementOptions Options { get; }
+
     public TemplateAppService(
         ITemplateRepository templateRepository,
-        TemplateManager templateManager)
+        TemplateManager templateManager,
+        IOptions<AbpProjectManagementOptions> options)
     {
         TemplateRepository = templateRepository;
         TemplateManager = templateManager;
+        Options = options.Value;
     }
 
     public async virtual Task<TemplateDto> GetAsync(Guid id)
@@ -107,6 +115,52 @@ public class TemplateAppService : AbpProjectManagementAppServiceBase, ITemplateA
     }
 
     /// <summary>
+    /// 上传自定义模板包, 文件保存在应用模板目录中, 数据库存储相对路径
+    /// </summary>
+    [Authorize(AbpProjectManagementPermissions.Templates.Update)]
+    public async virtual Task<TemplateDto> UploadPackageAsync(Guid id, IRemoteStreamContent file)
+    {
+        var template = await TemplateRepository.GetAsync(id);
+
+        if (file == null || file.FileName.IsNullOrWhiteSpace())
+        {
+            throw new BusinessException(AbpProjectManagementErrorCodes.Template.InvalidPackageFile);
+        }
+
+        var fileName = Path.GetFileName(file.FileName);
+        if (fileName.IsNullOrWhiteSpace())
+        {
+            throw new BusinessException(AbpProjectManagementErrorCodes.Template.InvalidPackageFile)
+                .WithData("FileName", file.FileName);
+        }
+
+        var extension = Path.GetExtension(fileName);
+        if (!Options.AllowedTemplatePackageExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new BusinessException(AbpProjectManagementErrorCodes.Template.InvalidPackageFile)
+                .WithData("FileName", file.FileName);
+        }
+
+        var directory = Path.Combine(Options.TemplatesDirectory, template.Id.ToString());
+        Directory.CreateDirectory(directory);
+
+        var filePath = Path.Combine(directory, fileName);
+
+        await using (var stream = file.GetStream())
+        await using (var fileStream = File.Create(filePath))
+        {
+            await stream.CopyToAsync(fileStream);
+        }
+
+        template.SetPackagePath(
+            Path.GetRelativePath(Options.TemplatesDirectory, filePath).Replace('\\', '/'));
+
+        await TemplateManager.UpdateAsync(template);
+
+        return ObjectToDto(template);
+    }
+
+    /// <summary>
     /// 模板查询允许拥有项目权限的用户访问, 以便在创建项目时选择模板
     /// </summary>
     protected async virtual Task CheckReadPolicyAsync()
@@ -178,6 +232,7 @@ public class TemplateAppService : AbpProjectManagementAppServiceBase, ITemplateA
             DisplayName = template.DisplayName,
             Description = template.Description,
             Icon = template.Icon,
+            PackagePath = template.PackagePath,
             Version = template.Version,
             Enabled = template.Enabled,
             Sort = template.Sort,

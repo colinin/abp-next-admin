@@ -29,4 +29,9 @@ public static class TemplateConsts
     /// 模板版本最大长度
     /// </summary>
     public const int MaxVersionLength = 32;
+
+    /// <summary>
+    /// 自定义模板包路径最大长度
+    /// </summary>
+    public const int MaxPackagePathLength = 1024;
 }

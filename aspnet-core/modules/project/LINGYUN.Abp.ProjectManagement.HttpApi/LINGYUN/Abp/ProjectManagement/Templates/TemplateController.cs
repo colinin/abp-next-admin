@@ -1,11 +1,13 @@
 using LINGYUN.Abp.ProjectManagement.Permissions;
 using LINGYUN.Abp.ProjectManagement.Templates;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Content;
 
 namespace LINGYUN.Abp.ProjectManagement.Templates;
 
@@ -57,5 +59,21 @@ public class TemplateController : AbpProjectManagementControllerBase, ITemplateA
     public virtual Task DeleteAsync(Guid id)
     {
         return TemplateAppService.DeleteAsync(id);
+    }
+
+    [Authorize(AbpProjectManagementPermissions.Templates.Update)]
+    [HttpPost]
+    [Route("{id}/package")]
+    [Consumes("multipart/form-data")]
+    public virtual async Task<TemplateDto> UploadPackageAsync(Guid id, IFormFile file)
+    {
+        return await TemplateAppService.UploadPackageAsync(
+            id,
+            new RemoteStreamContent(file.OpenReadStream(), file.FileName, file.ContentType));
+    }
+
+    async Task<TemplateDto> ITemplateAppService.UploadPackageAsync(Guid id, IRemoteStreamContent file)
+    {
+        return await TemplateAppService.UploadPackageAsync(id, file);
     }
 }

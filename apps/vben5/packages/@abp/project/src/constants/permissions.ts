@@ -10,6 +10,8 @@ export const AbpProjectManagementPermissions = {
     Delete: 'AbpProjectManagement.Projects.Delete',
     /** 下载项目 */
     Download: 'AbpProjectManagement.Projects.Download',
+    /** 生成前端代码 */
+    GenerateView: 'AbpProjectManagement.Projects.GenerateView',
     /** 编辑项目 */
     Update: 'AbpProjectManagement.Projects.Update',
   },

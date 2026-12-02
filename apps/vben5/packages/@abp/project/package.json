@@ -26,8 +26,10 @@
     "@abp/ui": "workspace:*",
     "@vben/access": "workspace:*",
     "@vben/common-ui": "workspace:*",
+    "@vben/hooks": "workspace:*",
     "@vben/icons": "workspace:*",
     "@vben/locales": "workspace:*",
+    "@vben/stores": "workspace:*",
     "ant-design-vue": "catalog:",
     "vue": "catalog:"
   }

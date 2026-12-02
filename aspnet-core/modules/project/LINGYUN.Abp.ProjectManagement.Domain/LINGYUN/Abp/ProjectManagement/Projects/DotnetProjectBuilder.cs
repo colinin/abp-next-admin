@@ -1,14 +1,17 @@
+using LINGYUN.Abp.ProjectManagement.Templates;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using System;using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading;
+using System.Threading.Channels;
 using System.Threading.Tasks;
-using LINGYUN.Abp.ProjectManagement.Templates;
 using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Timing;
@@ -37,50 +40,54 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
         Logger = NullLogger<DotnetProjectBuilder>.Instance;
     }
 
-    public async virtual Task<ProjectBuildResult> BuildAsync(
+    public virtual async IAsyncEnumerable<string> BuildAsync(
         ProjectBuildContext context,
-        CancellationToken cancellationToken = default)
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var logs = new List<ProjectBuildLogEntry>();
+        yield return $"Preparing output directory '{context.OutputDirectory}'.";
 
-        try
+        var prepareMessage = PrepareOutputDirectory(context.OutputDirectory);
+        if (!prepareMessage.IsNullOrWhiteSpace())
         {
-            PrepareOutputDirectory(context.OutputDirectory, logs);
+            yield return prepareMessage!;
+        }
 
-            var arguments = BuildArguments(context, logs);
-
-            var exitCode = await ExecuteAsync(
-                Options.DotnetCommand,
-                arguments,
-                logs,
-                cancellationToken);
-
-            if (exitCode != 0)
+        if (!context.Template.PackagePath.IsNullOrWhiteSpace())
+        {
+            var packagePath = Path.Combine(Options.TemplatesDirectory, context.Template.PackagePath!);
+            if (!File.Exists(packagePath))
             {
-                var error = $"The 'dotnet new {context.Template.Name}' command exited with code {exitCode}.";
-                logs.Add(new ProjectBuildLogEntry(error, LogLevel.Error, Clock.Now));
-
-                return ProjectBuildResult.Failed(error, logs);
+                throw new BusinessException(AbpProjectManagementErrorCodes.Project.BuildFailed)
+                    .WithData("Name", context.Template.Name)
+                    .WithData("Message", $"The template package '{packagePath}' was not found.");
             }
 
-            await ReplaceTokensAsync(context, logs, cancellationToken);
+            yield return $"Installing template package '{packagePath}'.";
 
-            logs.Add(new ProjectBuildLogEntry(
-                $"The project '{context.Project.Name}' was generated to '{context.OutputDirectory}'.",
-                LogLevel.Information,
-                Clock.Now));
-
-            return ProjectBuildResult.Successed(logs);
+            await foreach (var line in RunAsync(
+                Options.DotnetCommand,
+                new[] { "new", "install", packagePath, "--force" },
+                cancellationToken))
+            {
+                yield return line;
+            }
         }
-        catch (Exception ex)
+
+        var arguments = BuildArguments(context);
+
+        yield return $"{Options.DotnetCommand} {string.Join(" ", arguments.Select(FormatArgument))}";
+
+        await foreach (var line in RunAsync(Options.DotnetCommand, arguments, cancellationToken))
         {
-            Logger.LogException(ex);
-
-            var error = GetBaseExceptionMessage(ex);
-            logs.Add(new ProjectBuildLogEntry(error, LogLevel.Error, Clock.Now));
-
-            return ProjectBuildResult.Failed(error, logs);
+            yield return line;
         }
+
+        await foreach (var line in ReplaceTokensAsync(context, cancellationToken))
+        {
+            yield return line;
+        }
+
+        yield return $"The project '{context.Project.Name}' was generated to '{context.OutputDirectory}'.";
     }
 
     public virtual string GetOutputDirectory(Project project)
@@ -91,9 +98,7 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
     /// <summary>
     /// 构建 dotnet new 命令参数
     /// </summary>
-    protected virtual List<string> BuildArguments(
-        ProjectBuildContext context,
-        ICollection<ProjectBuildLogEntry> logs)
+    protected virtual List<string> BuildArguments(ProjectBuildContext context)
     {
         var arguments = new List<string>
         {
@@ -127,21 +132,16 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
             arguments.Add(value!);
         }
 
-        logs.Add(new ProjectBuildLogEntry(
-            $"{Options.DotnetCommand} {string.Join(" ", arguments.Select(FormatArgument))}",
-            LogLevel.Debug,
-            Clock.Now));
-
         return arguments;
     }
 
     /// <summary>
     /// 准备输出目录
     /// </summary>
-    protected virtual void PrepareOutputDirectory(
-        string outputDirectory,
-        ICollection<ProjectBuildLogEntry> logs)
+    protected virtual string? PrepareOutputDirectory(string outputDirectory)
     {
+        string? message = null;
+
         if (Directory.Exists(outputDirectory))
         {
             if (!Options.DeleteExistingOutput)
@@ -151,25 +151,23 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
                     .WithData("Message", $"The output directory '{outputDirectory}' already exists.");
             }
 
-            logs.Add(new ProjectBuildLogEntry(
-                $"Deleting the existing output directory '{outputDirectory}'.",
-                LogLevel.Warning,
-                Clock.Now));
+            message = $"Deleting the existing output directory '{outputDirectory}'.";
 
             Directory.Delete(outputDirectory, true);
         }
 
         Directory.CreateDirectory(outputDirectory);
+
+        return message;
     }
 
     /// <summary>
-    /// 执行外部命令
+    /// 执行外部命令, 实时返回输出行
     /// </summary>
-    protected virtual async Task<int> ExecuteAsync(
+    protected virtual async IAsyncEnumerable<string> RunAsync(
         string command,
         IReadOnlyList<string> arguments,
-        ICollection<ProjectBuildLogEntry> logs,
-        CancellationToken cancellationToken)
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var startInfo = new ProcessStartInfo
         {
@@ -187,23 +185,26 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
 
         using var process = new Process { StartInfo = startInfo };
 
-        void OnOutput(string? message, LogLevel level)
+        var output = Channel.CreateUnbounded<string>(new UnboundedChannelOptions
         {
-            if (message.IsNullOrWhiteSpace())
+            SingleReader = true,
+            SingleWriter = false,
+        });
+
+        process.OutputDataReceived += (_, eventArgs) =>
+        {
+            if (!eventArgs.Data.IsNullOrWhiteSpace())
             {
-                return;
+                output.Writer.TryWrite(eventArgs.Data!);
             }
-
-            lock (logs)
+        };
+        process.ErrorDataReceived += (_, eventArgs) =>
+        {
+            if (!eventArgs.Data.IsNullOrWhiteSpace())
             {
-                logs.Add(new ProjectBuildLogEntry(message, level, Clock.Now));
+                output.Writer.TryWrite(eventArgs.Data!);
             }
-
-            Logger.Log(level, message);
-        }
-
-        process.OutputDataReceived += (_, eventArgs) => OnOutput(eventArgs.Data, LogLevel.Information);
-        process.ErrorDataReceived += (_, eventArgs) => OnOutput(eventArgs.Data, LogLevel.Error);
+        };
 
         try
         {
@@ -227,9 +228,44 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
         using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(Options.BuildTimeoutSeconds));
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);
 
+        var exitTask = process.WaitForExitAsync(linkedCts.Token);
+
+        _ = exitTask.ContinueWith(
+            _ =>
+            {
+                try
+                {
+                    process.WaitForExit(5000);
+                }
+                catch
+                {
+                    // ignored
+                }
+
+                output.Writer.TryComplete();
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
+
         try
         {
-            await process.WaitForExitAsync(linkedCts.Token);
+            await foreach (var line in output.Reader.ReadAllAsync(cancellationToken))
+            {
+                yield return line;
+            }
+        }
+        finally
+        {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                TryKillProcess(process);
+            }
+        }
+
+        try
+        {
+            await exitTask;
         }
         catch (OperationCanceledException)
         {
@@ -245,19 +281,20 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
                 .WithData("Message", $"The process '{command}' timed out after {Options.BuildTimeoutSeconds} seconds.");
         }
 
-        // 确保异步输出流已经读取完成
-        process.WaitForExit(5000);
-
-        return process.ExitCode;
+        if (process.ExitCode != 0)
+        {
+            throw new BusinessException(AbpProjectManagementErrorCodes.Project.BuildFailed)
+                .WithData("Name", command)
+                .WithData("Message", $"The process '{command}' exited with code {process.ExitCode}.");
+        }
     }
 
     /// <summary>
     /// 对生成的文件进行文本替换以及路径重命名
     /// </summary>
-    protected virtual async Task ReplaceTokensAsync(
+    protected virtual async IAsyncEnumerable<string> ReplaceTokensAsync(
         ProjectBuildContext context,
-        ICollection<ProjectBuildLogEntry> logs,
-        CancellationToken cancellationToken = default)
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var replacements = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -285,7 +322,7 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
 
         if (replacements.Count == 0)
         {
-            return;
+            yield break;
         }
 
         var replacedFileCount = 0;
@@ -310,12 +347,9 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
             replacedFileCount++;
         }
 
-        RenamePaths(context.OutputDirectory, replacements, logs);
+        RenamePaths(context.OutputDirectory, replacements);
 
-        logs.Add(new ProjectBuildLogEntry(
-            $"Replaced tokens ({replacements.Keys.JoinAsString(", ")}) in {replacedFileCount} files.",
-            LogLevel.Information,
-            Clock.Now));
+        yield return $"Replaced tokens ({replacements.Keys.JoinAsString(", ")}) in {replacedFileCount} files.";
     }
 
     protected virtual string ReplaceTokens(string text, IReadOnlyDictionary<string, string> replacements)
@@ -340,8 +374,7 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
     /// </summary>
     protected virtual void RenamePaths(
         string root,
-        IReadOnlyDictionary<string, string> replacements,
-        ICollection<ProjectBuildLogEntry> logs)
+        IReadOnlyDictionary<string, string> replacements)
     {
         var files = Directory
             .EnumerateFiles(root, "*", SearchOption.AllDirectories)
@@ -553,23 +586,6 @@ public class DotnetProjectBuilder : IProjectBuilder, ITransientDependency
         }
 
         return builder.ToString();
-    }
-
-    protected static string GetBaseExceptionMessage(Exception exception)
-    {
-        var messages = new List<string>();
-
-        var current = exception;
-        while (current != null)
-        {
-            if (!current.Message.IsNullOrWhiteSpace())
-            {
-                messages.Add(current.Message);
-            }
-            current = current.InnerException;
-        }
-
-        return messages.JoinAsString(Environment.NewLine);
     }
 
     protected static void TryKillProcess(Process process)

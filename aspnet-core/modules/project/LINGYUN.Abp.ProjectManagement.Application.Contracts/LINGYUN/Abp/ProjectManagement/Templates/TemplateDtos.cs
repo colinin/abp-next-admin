@@ -36,6 +36,8 @@ public class TemplateDto : AuditedEntityDto<Guid>, IHasConcurrencyStamp
 
     public string? Icon { get; set; }
 
+    public string? PackagePath { get; set; }
+
     public string Version { get; set; } = default!;
 
     public bool Enabled { get; set; }

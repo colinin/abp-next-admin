@@ -169,14 +169,20 @@ async function onBuild() {
   }
   building.value = true;
   try {
-    const result = await buildApi(current.id);
-    if (result.success) {
-      toastSuccess($t('AbpProjectManagement.BuildSuccess'));
-    } else {
-      toastError(result.buildError ?? $t('AbpProjectManagement.BuildFailed'));
-    }
+    await buildApi(current.id, (message) => {
+      buildLogs.value.push({
+        creationTime: new Date().toISOString(),
+        id: buildLogs.value.length + 1,
+        level: 2,
+        message,
+        projectId: current.id,
+      });
+    });
+    toastSuccess($t('AbpProjectManagement.BuildSuccess'));
     await onRefresh();
     emit('change');
+  } catch (error) {
+    toastError($t('AbpProjectManagement.BuildFailed'));
   } finally {
     building.value = false;
   }

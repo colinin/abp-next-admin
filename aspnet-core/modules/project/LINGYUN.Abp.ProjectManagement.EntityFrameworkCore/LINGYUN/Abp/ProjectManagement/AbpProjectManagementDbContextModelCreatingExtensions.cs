@@ -32,6 +32,9 @@ public static class AbpProjectManagementDbContextModelCreatingExtensions
             b.Property(x => x.Icon)
                 .HasColumnName(nameof(Template.Icon))
                 .HasMaxLength(TemplateConsts.MaxIconLength);
+            b.Property(x => x.PackagePath)
+                .HasColumnName(nameof(Template.PackagePath))
+                .HasMaxLength(TemplateConsts.MaxPackagePathLength);
             b.Property(x => x.Version)
                 .HasColumnName(nameof(Template.Version))
                 .HasMaxLength(TemplateConsts.MaxVersionLength)

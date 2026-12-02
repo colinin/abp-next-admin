@@ -41,6 +41,8 @@ interface TemplateDto extends AuditedEntityDto<string> {
   enabled: boolean;
   /** 模板图标 */
   icon?: string;
+  /** 自定义模板包路径 */
+  packagePath?: string;
   /** 模板名称, 对应 dotnet new 的短名称 */
   name: string;
   /** 模板选项 */
@@ -79,6 +81,8 @@ interface CreateUpdateTemplateDto {
   enabled: boolean;
   /** 模板图标 */
   icon?: string;
+  /** 自定义模板包路径 */
+  packagePath?: string;
   /** 模板名称, 对应 dotnet new 的短名称 */
   name: string;
   /** 模板选项 */

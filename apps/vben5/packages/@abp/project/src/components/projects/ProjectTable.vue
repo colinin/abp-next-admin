@@ -12,7 +12,7 @@ import { createIconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { useAbpDataTable } from '@abp/components/crud/table';
-import { formatToDateTime, useNotifications } from '@abp/core';
+import { formatToDateTime } from '@abp/core';
 import { Tag } from 'ant-design-vue';
 
 import { useProjectsApi } from '../../api/useProjectsApi';
@@ -20,8 +20,10 @@ import { useTemplatesApi } from '../../api/useTemplatesApi';
 import { AbpProjectManagementPermissions } from '../../constants/permissions';
 import { BuildStatus } from '../../types/projects';
 import { saveBlob } from '../../utils/download';
+import ProjectBuildModal from './ProjectBuildModal.vue';
 import ProjectDetailDrawer from './ProjectDetailDrawer.vue';
 import ProjectEditorModal from './ProjectEditorModal.vue';
+import ProjectGenerateViewModal from './ProjectGenerateViewModal.vue';
 
 defineOptions({
   name: 'ProjectTable',
@@ -30,13 +32,13 @@ defineOptions({
 const BuildOutlined = createIconifyIcon('ant-design:build-outlined');
 const DetailsOutlined = createIconifyIcon('ant-design:file-text-outlined');
 const DownloadOutlined = createIconifyIcon('ant-design:download-outlined');
+const GenerateOutlined = createIconifyIcon('ant-design:code-outlined');
 const PlusOutlined = createIconifyIcon('ant-design:plus-outlined');
 const ButtonComponent = computed(
   () => globalShareState.getComponents()?.Button,
 );
 
-const { toastError, toastSuccess } = useNotifications();
-const { buildApi, deleteApi, downloadApi, getPagedListApi } = useProjectsApi();
+const { deleteApi, downloadApi, getPagedListApi } = useProjectsApi();
 const { getPagedListApi: getTemplatesApi } = useTemplatesApi();
 
 const formOptions: VbenFormProps = {
@@ -154,6 +156,18 @@ const [ProjectDetailDrawerWrapper, projectDetailApi] = useVbenDrawer<
   connectedComponent: ProjectDetailDrawer,
 });
 
+const [ProjectBuildModalWrapper, projectBuildApi] = useVbenModal<
+  Partial<ProjectDto>
+>({
+  connectedComponent: ProjectBuildModal,
+});
+
+const [ProjectGenerateViewModalWrapper, projectGenerateViewApi] = useVbenModal<
+  Partial<ProjectDto>
+>({
+  connectedComponent: ProjectGenerateViewModal,
+});
+
 function openEditor(row?: ProjectDto) {
   projectEditorApi.setData(row ?? {});
   projectEditorApi.open();
@@ -164,19 +178,14 @@ function onOpenDetail(row: ProjectDto) {
   projectDetailApi.open();
 }
 
-async function onBuild(row: ProjectDto) {
-  tableApi.setLoading(true);
-  try {
-    const result = await buildApi(row.id);
-    if (result.success) {
-      toastSuccess($t('AbpProjectManagement.BuildSuccess'));
-    } else {
-      toastError(result.buildError ?? $t('AbpProjectManagement.BuildFailed'));
-    }
-    await tableApi.refresh();
-  } finally {
-    tableApi.setLoading(false);
-  }
+function onOpenBuild(row: ProjectDto) {
+  projectBuildApi.setData(row);
+  projectBuildApi.open();
+}
+
+function onOpenGenerateView(row: ProjectDto) {
+  projectGenerateViewApi.setData(row);
+  projectGenerateViewApi.open();
 }
 
 async function onDownload(row: ProjectDto) {
@@ -196,7 +205,7 @@ function getActions(row: ProjectDto): ActionItem[] {
       icon: BuildOutlined,
       key: 'build',
       onClick: () => {
-        void onBuild(row);
+        void onOpenBuild(row);
       },
       text: $t('AbpProjectManagement.Build'),
     },
@@ -218,6 +227,18 @@ function getActions(row: ProjectDto): ActionItem[] {
   ];
 }
 
+function getDropdownActions(row: ProjectDto): ActionItem[] {
+  return [
+    {
+      auth: AbpProjectManagementPermissions.Projects.GenerateView,
+      icon: GenerateOutlined,
+      key: 'generate-view',
+      onClick: () => onOpenGenerateView(row),
+      text: $t('AbpProjectManagement.GenerateFrontendCode'),
+    },
+  ];
+}
+
 const [Table, tableApi] = useAbpDataTable<ProjectDto>({
   actionColumn: {
     title: $t('AbpUi.Actions'),
@@ -228,6 +249,7 @@ const [Table, tableApi] = useAbpDataTable<ProjectDto>({
   deleteAuth: AbpProjectManagementPermissions.Projects.Delete,
   deleteWarnMessage: (row) =>
     $t('AbpUi.ItemWillBeDeletedMessageWithFormat', [row.name]),
+  dropdownActions: getDropdownActions,
   edit: (row) => openEditor(row),
   editAuth: AbpProjectManagementPermissions.Projects.Update,
   formOptions,
@@ -283,6 +305,8 @@ async function onChanged() {
   </Table>
   <ProjectEditorModalWrapper @change="onChanged" />
   <ProjectDetailDrawerWrapper @change="onChanged" />
+  <ProjectBuildModalWrapper @change="onChanged" />
+  <ProjectGenerateViewModalWrapper @change="onChanged" />
 </template>
 
 <style scoped></style>

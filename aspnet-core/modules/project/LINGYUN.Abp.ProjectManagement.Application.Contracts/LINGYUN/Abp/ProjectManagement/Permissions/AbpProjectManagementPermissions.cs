@@ -22,6 +22,7 @@ public static class AbpProjectManagementPermissions
         public const string Delete = Default + ".Delete";
         public const string Build = Default + ".Build";
         public const string Download = Default + ".Download";
+        public const string GenerateView = Default + ".GenerateView";
     }
 
     public static string[] GetAll()

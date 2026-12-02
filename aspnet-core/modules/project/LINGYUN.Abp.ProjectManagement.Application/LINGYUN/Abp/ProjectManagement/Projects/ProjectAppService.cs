@@ -6,10 +6,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Content;
-using Volo.Abp.Uow;
 
 namespace LINGYUN.Abp.ProjectManagement.Projects;
 
@@ -24,16 +25,20 @@ public class ProjectAppService : AbpProjectManagementAppServiceBase, IProjectApp
 
     protected ProjectManager ProjectManager { get; }
 
+    protected IProjectViewGenerator ProjectViewGenerator { get; }
+
     public ProjectAppService(
         IProjectRepository projectRepository,
         IProjectLogRepository projectLogRepository,
         ITemplateRepository templateRepository,
-        ProjectManager projectManager)
+        ProjectManager projectManager,
+        IProjectViewGenerator projectViewGenerator)
     {
         ProjectRepository = projectRepository;
         ProjectLogRepository = projectLogRepository;
         TemplateRepository = templateRepository;
         ProjectManager = projectManager;
+        ProjectViewGenerator = projectViewGenerator;
     }
 
     public async virtual Task<ProjectDto> GetAsync(Guid id)
@@ -119,19 +124,38 @@ public class ProjectAppService : AbpProjectManagementAppServiceBase, IProjectApp
     }
 
     [Authorize(AbpProjectManagementPermissions.Projects.Build)]
-    [UnitOfWork(isTransactional: false)]
-    public async virtual Task<ProjectBuildResultDto> BuildAsync(Guid id)
+    public async virtual IAsyncEnumerable<string> BuildAsync(
+        Guid id,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var project = await ProjectRepository.GetAsync(id, includeDetails: true);
+        var project = await ProjectRepository.GetAsync(
+            id,
+            includeDetails: true,
+            cancellationToken: cancellationToken);
 
-        var result = await ProjectManager.BuildAsync(project);
-
-        return new ProjectBuildResultDto
+        await foreach (var message in ProjectManager.BuildAsync(project, cancellationToken))
         {
-            Success = result.Success,
-            Status = project.Status,
-            BuildTime = project.BuildTime,
-            BuildError = project.BuildError,
+            yield return message;
+        }
+    }
+
+    [Authorize(AbpProjectManagementPermissions.Projects.GenerateView)]
+    public async virtual Task<ProjectViewGenerateResultDto> GenerateViewAsync(Guid id, ProjectViewGenerateDto input)
+    {
+        var project = await ProjectRepository.GetAsync(id);
+
+        var logs = await ProjectViewGenerator.GenerateAsync(
+            project,
+            new ProjectViewGenerateArgs(
+                input.Url,
+                input.Module,
+                input.Entity,
+                input.OutputPath,
+                input.Force));
+
+        return new ProjectViewGenerateResultDto
+        {
+            Logs = logs.ToArray(),
         };
     }
 

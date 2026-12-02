@@ -4,23 +4,113 @@ import type {
   CreateProjectDto,
   GetProjectPagedListInput,
   ProjectBuildLogDto,
-  ProjectBuildResultDto,
   ProjectDto,
   ProjectItemDto,
+  ProjectViewGenerateDto,
+  ProjectViewGenerateResultDto,
   UpdateProjectDto,
 } from '../types/projects';
 
+import { useAppConfig } from '@vben/hooks';
+import { useAccessStore } from '@vben/stores';
+
+import { useAbpStore } from '@abp/core';
 import { useRequest } from '@abp/request';
 
 export function useProjectsApi() {
   const { cancel, request } = useRequest();
 
-  function buildApi(id: string): Promise<ProjectBuildResultDto> {
-    return request<ProjectBuildResultDto>(
-      `/api/project-management/projects/${id}/build`,
+  /**
+   * 通过 SSE 实时获取项目构建输出
+   */
+  async function buildApi(
+    id: string,
+    onMessage: (message: string) => void,
+    onComplete?: (status: string) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
+    const baseURL = apiURL.endsWith('/') ? apiURL.slice(0, -1) : apiURL;
+
+    const accessStore = useAccessStore();
+    const abpStore = useAbpStore();
+
+    const headers: Record<string, string> = {
+      Accept: 'text/event-stream',
+    };
+
+    if (accessStore.accessToken) {
+      headers.Authorization = accessStore.accessToken.startsWith('Bearer ')
+        ? accessStore.accessToken
+        : `Bearer ${accessStore.accessToken}`;
+    }
+    if (abpStore.tenantId) {
+      headers.__tenant = abpStore.tenantId;
+    }
+
+    const response = await fetch(
+      `${baseURL}/api/project-management/projects/${id}/build`,
       {
+        headers,
         method: 'POST',
-        // 构建过程需要调用 dotnet new, 可能耗时较长
+        signal,
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const reader = response.body?.getReader();
+    if (!reader) {
+      return;
+    }
+
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) {
+          break;
+        }
+
+        buffer += decoder.decode(value, { stream: true });
+
+        const events = buffer.split('\n\n');
+        buffer = events.pop() ?? '';
+
+        for (const event of events) {
+          let eventName = 'message';
+          for (const line of event.split('\n')) {
+            if (line.startsWith('event:')) {
+              eventName = line.slice(6).trim();
+            } else if (line.startsWith('data:')) {
+              const data = line.slice(5).trimStart();
+              if (eventName === 'complete') {
+                onComplete?.(data);
+              } else {
+                onMessage(data);
+              }
+            }
+          }
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
+  function generateViewApi(
+    id: string,
+    input: ProjectViewGenerateDto,
+  ): Promise<ProjectViewGenerateResultDto> {
+    return request<ProjectViewGenerateResultDto>(
+      `/api/project-management/projects/${id}/generate-view`,
+      {
+        data: input,
+        method: 'POST',
         timeout: 300_000,
       },
     );
@@ -99,6 +189,7 @@ export function useProjectsApi() {
     createApi,
     deleteApi,
     downloadApi,
+    generateViewApi,
     getApi,
     getBuildLogsApi,
     getItemsApi,
