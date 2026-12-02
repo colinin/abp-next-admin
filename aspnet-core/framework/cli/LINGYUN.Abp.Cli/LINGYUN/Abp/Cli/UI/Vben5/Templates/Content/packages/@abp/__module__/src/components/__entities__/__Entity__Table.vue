@@ -7,17 +7,16 @@ import type {
   VbenFormSchema,
 } from '@vben/common-ui';
 
-import type { __Entity__Dto, CreateUpdate__Entity__Dto } from '../../types/__entities__';
+__TableTypeImportBlock__
 
-import { computed, reactive } from 'vue';
+import { reactive } from 'vue';
 
-import { globalShareState } from '@vben/common-ui';
 import { createIconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { useAbpEditorModal } from '@abp/components/crud/modal';
 import { useAbpDataTable } from '@abp/components/crud/table';
-import { Switch } from 'ant-design-vue';
+import { Button } from 'ant-design-vue';
 
 import { use__Entities__Api } from '../../api/use__Entities__Api';
 import { __Entity__Permissions } from '../../constants/permissions';
@@ -27,9 +26,6 @@ defineOptions({
 });
 
 const PlusOutlined = createIconifyIcon('ant-design:plus-outlined');
-const ButtonComponent = computed(
-  () => globalShareState.getComponents()?.Button,
-);
 
 const { createApi, deleteApi, getApi, getPagedListApi, updateApi } =
   use__Entities__Api();
@@ -39,23 +35,7 @@ const defaultFormSchema: VbenFormSchema<
   Record<string, never>,
   CreateUpdate__Entity__Dto
 >[] = [
-  {
-    component: 'Input',
-    fieldName: 'name',
-    label: $t('__module__.name'),
-    rules: 'required',
-  },
-  {
-    component: 'Textarea',
-    fieldName: 'description',
-    label: $t('__module__.description'),
-  },
-  {
-    component: 'Switch',
-    defaultValue: true,
-    fieldName: 'enabled',
-    label: $t('__module__.enabled'),
-  },
+__FormSchema__
 ];
 
 const formOptions: VbenFormProps = {
@@ -84,35 +64,7 @@ const columns = reactive<VxeGridPropTypes.Columns<__Entity__Dto>>([
     align: 'center',
     type: 'checkbox',
   },
-  {
-    align: 'left',
-    field: 'name',
-    minWidth: 150,
-    sortable: true,
-    title: $t('__module__.name'),
-  },
-  {
-    align: 'left',
-    field: 'description',
-    minWidth: 200,
-    title: $t('__module__.description'),
-  },
-  {
-    align: 'center',
-    field: 'enabled',
-    slots: { default: 'enabled' },
-    title: $t('__module__.enabled'),
-    width: 100,
-  },
-  {
-    align: 'left',
-    cellType: 'date',
-    field: 'creationTime',
-    formatter: 'AutoFormatDate',
-    minWidth: 180,
-    sortable: true,
-    title: $t('__module__.createdAt'),
-  },
+__TableColumns__
 ]);
 
 const [Table, tableApi] = useAbpDataTable<__Entity__Dto>({
@@ -123,7 +75,9 @@ const [Table, tableApi] = useAbpDataTable<__Entity__Dto>({
   delete: (dto) => deleteApi(dto.id),
   deleteAuth: __Entity__Permissions.Delete,
   deleteWarnMessage: (row) =>
-    $t('AbpUi.ItemWillBeDeletedMessageWithFormat', [row.name]),
+    $t('AbpUi.ItemWillBeDeletedMessageWithFormat', [
+      String((row as Record<string, any>).name ?? row.id),
+    ]),
   edit: (row) => modalApi.open(row),
   editAuth: __Entity__Permissions.Update,
   formOptions,
@@ -164,7 +118,7 @@ const [__Entity__EditorModal, modalApi] = useAbpEditorModal<
   refresh: async () => {
     await tableApi.refresh();
   },
-  titleKey: (dto) => dto.name,
+  titleKey: (dto) => String((dto as Record<string, any>).name ?? dto.id),
   update: updateApi,
 });
 
@@ -174,20 +128,16 @@ function onCreate() {
 </script>
 
 <template>
-  <Table :table-title="$t('__module__.__entities__')">
+  <Table :table-title="$t('__Module__.__Entity__')">
     <template #toolbar-tools>
-      <component
+      <Button
         v-access:code="[__Entity__Permissions.Create]"
-        :is="ButtonComponent"
         type="primary"
         @click="onCreate"
       >
         <PlusOutlined />
-        {{ $t('__module__.create') }}
-      </component>
-    </template>
-    <template #enabled="{ row }">
-      <Switch :checked="row.enabled" disabled size="small" />
+        {{ $t('__Module__.Create') }}
+      </Button>
     </template>
   </Table>
   <__Entity__EditorModal />

@@ -1,7 +1,34 @@
 using System;
+using System.Collections.Generic;
 
 namespace LINGYUN.Abp.Cli.UI.Vben5
 {
+    /// <summary>
+    /// 由远程接口定义生成的实体模型
+    /// </summary>
+    public class Vben5CrudEntityModel
+    {
+        /// <summary>
+        /// 生成的 TypeScript 类型定义
+        /// </summary>
+        public string TypeDefinitions { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 生成的表格列定义
+        /// </summary>
+        public string TableColumns { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 生成的表单配置
+        /// </summary>
+        public string FormSchema { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 字段本地化标签
+        /// </summary>
+        public Dictionary<string, string> FieldLabels { get; } = new(StringComparer.OrdinalIgnoreCase);
+    }
+
     /// <summary>
     /// vben5 CRUD 模块生成参数
     /// </summary>
@@ -17,14 +44,6 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         /// </summary>
         public string Entity { get; }
 
-        public string ModuleTitle { get; }
-
-        public string ModuleTitleEn { get; }
-
-        public string EntityTitle { get; }
-
-        public string EntityTitleEn { get; }
-
         /// <summary>
         /// vben5 根目录
         /// </summary>
@@ -35,24 +54,23 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         /// </summary>
         public bool Force { get; }
 
+        /// <summary>
+        /// 远程接口解析出的实体模型
+        /// </summary>
+        public Vben5CrudEntityModel EntityModel { get; }
+
         public Vben5CrudGenerateArgs(
             string module,
             string outputFolder,
             string entity = null,
-            string moduleTitle = null,
-            string moduleTitleEn = null,
-            string entityTitle = null,
-            string entityTitleEn = null,
-            bool force = false)
+            bool force = false,
+            Vben5CrudEntityModel entityModel = null)
         {
             Module = module ?? throw new ArgumentNullException(nameof(module));
             OutputFolder = outputFolder ?? throw new ArgumentNullException(nameof(outputFolder));
             Entity = entity;
-            ModuleTitle = moduleTitle;
-            ModuleTitleEn = moduleTitleEn;
-            EntityTitle = entityTitle;
-            EntityTitleEn = entityTitleEn;
             Force = force;
+            EntityModel = entityModel ?? new Vben5CrudEntityModel();
         }
     }
 }

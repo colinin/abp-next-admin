@@ -1,17 +1,13 @@
 import type { PagedResultDto } from '@abp/core';
 
-import type {
-  __Entity__Dto,
-  CreateUpdate__Entity__Dto,
-  Get__Entity__PagedListInput,
-} from '../types/__entities__';
+__ApiTypeImportBlock__
 
 import { useRequest } from '@abp/request';
 
 export function use__Entities__Api() {
   const { cancel, request } = useRequest();
 
-  function createApi(input: CreateUpdate__Entity__Dto): Promise<__Entity__Dto> {
+__CreateApiSignature__
     return request<__Entity__Dto>('/api/__module__/__entities__', {
       data: input,
       method: 'POST',
@@ -39,7 +35,7 @@ export function use__Entities__Api() {
     });
   }
 
-  function updateApi(id: string, input: CreateUpdate__Entity__Dto): Promise<__Entity__Dto> {
+__UpdateApiSignature__
     return request<__Entity__Dto>(`/api/__module__/__entities__/${id}`, {
       data: input,
       method: 'PUT',

@@ -60,14 +60,6 @@ public class GenerateViewCommand : IConsoleCommand, ITransientDependency
         var extraProperties = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase);
         AddExtraProperty(extraProperties, Options.Entity.Long,
             commandLineArgs.Options.GetOrNull(Options.Entity.Short, Options.Entity.Long));
-        AddExtraProperty(extraProperties, Options.ModuleTitle.Long,
-            commandLineArgs.Options.GetOrNull(Options.ModuleTitle.Long));
-        AddExtraProperty(extraProperties, Options.ModuleTitleEn.Long,
-            commandLineArgs.Options.GetOrNull(Options.ModuleTitleEn.Long));
-        AddExtraProperty(extraProperties, Options.EntityTitle.Long,
-            commandLineArgs.Options.GetOrNull(Options.EntityTitle.Long));
-        AddExtraProperty(extraProperties, Options.EntityTitleEn.Long,
-            commandLineArgs.Options.GetOrNull(Options.EntityTitleEn.Long));
         AddExtraProperty(extraProperties, Options.Force.Long,
             force ? bool.TrueString.ToLowerInvariant() : null);
 
@@ -121,22 +113,19 @@ public class GenerateViewCommand : IConsoleCommand, ITransientDependency
         sb.AppendLine("         -o|--output <output-name>                         js/vue file path or folder to place generated code in.");
         sb.AppendLine("     vben5-crud");
         sb.AppendLine("         -o|--output <vben5-root>                          vben5 root directory (contains pnpm-workspace.yaml).");
-        sb.AppendLine("         -m|--module <module-name>                         (default: 'app') The module name.");
-        sb.AppendLine("         -e|--entity <entity-name>                         (default: module name) The entity name (singular).");
-        sb.AppendLine("         --module-title <title>                            zh-CN module title.");
-        sb.AppendLine("         --module-title-en <title>                         en-US module title.");
-        sb.AppendLine("         --entity-title <title>                            zh-CN entity title.");
-        sb.AppendLine("         --entity-title-en <title>                         en-US entity title.");
+        sb.AppendLine("         -m|--module <module-name>                         The remote module name.");
+        sb.AppendLine("         -e|--entity <entity-name>                         (optional when the module has one controller) The entity name.");
         sb.AppendLine("         -f|--force                                        overwrite existing files.");
+        sb.AppendLine("         The entity definition (types/fields) is read from the remote api definition via -u|--url.");
         sb.AppendLine("     flutter-view");
         sb.AppendLine("         -o|--output <output-name>                         flutter file path or folder to place generated code in.");
-        sb.AppendLine("-u|--url <url>                                    API definition URL from.");
+        sb.AppendLine("-u|--url <url>                                    API definition URL from. Required by vben-view and vben5-crud.");
         sb.AppendLine("-m|--module <module-name>                         (default: 'app') The name of the backend module you wish to generate proxies for.");
         sb.AppendLine("");
         sb.AppendLine("Examples:");
         sb.AppendLine("");
         sb.AppendLine("  labp generate-view -t vben-view -m identity -o api/identity -u https://localhost:44302/");
-        sb.AppendLine("  labp generate-view -t vben5-crud -m shop -e Product -o D:\\work\\vben5 --module-title 商城 --entity-title 商品");
+        sb.AppendLine("  labp generate-view -t vben5-crud -m shop -e Product -u https://localhost:44302 -o D:\\work\\vben5");
         sb.AppendLine("  labp generate-view -t flutter-view -m identity -o api/identity -u https://localhost:44302/");
 
         return sb.ToString();
@@ -183,26 +172,6 @@ public class GenerateViewCommand : IConsoleCommand, ITransientDependency
         {
             public const string Short = "e";
             public const string Long = "entity";
-        }
-
-        public static class ModuleTitle
-        {
-            public const string Long = "module-title";
-        }
-
-        public static class ModuleTitleEn
-        {
-            public const string Long = "module-title-en";
-        }
-
-        public static class EntityTitle
-        {
-            public const string Long = "entity-title";
-        }
-
-        public static class EntityTitleEn
-        {
-            public const string Long = "entity-title-en";
         }
 
         public static class Force

@@ -13,7 +13,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         meta: {
-          title: $t('__module__.__entities__'),
+          title: $t('__module__.__entities__.title'),
           icon: 'mdi:format-list-bulleted',
         },
         name: 'Vben5__Module____Entities__',

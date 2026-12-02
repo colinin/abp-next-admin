@@ -45,23 +45,23 @@ To get a detailed help for a command:
 ## Generate a vben5 CRUD module
 
 ```shell
-labp generate-view -t vben5-crud -m shop -e Product -o D:\work\vben5 --module-title 商城 --entity-title 商品
+labp generate-view -t vben5-crud -m shop -e Product -u https://localhost:44302 -o D:\work\vben5
 ```
 
-The `-o|--output` must point to a vben5 root directory (the directory that contains `pnpm-workspace.yaml`).
+The entity definition (types and fields) is read from the remote api definition (`-u|--url`), and the generated page
+table/form are built from the entity properties. The table title uses `$t('<Module>.<Entity>')`, and the
+column/form labels use `$t('<Module>.<Field>')` (PascalCase). The `-o|--output` must point to a vben5 root directory
+(the directory that contains `pnpm-workspace.yaml`).
 
-| Option                      | Description                                          |
-| --------------------------- | ---------------------------------------------------- |
-| `-t\|--type vben5-crud`     | Generate the vben5 frontend CRUD module              |
-| `-m\|--module <name>`       | Module name (kebab), default: `app`                  |
-| `-e\|--entity <name>`       | Entity name (singular), default: module name         |
-| `--module-title <title>`    | zh-CN module title                                   |
-| `--module-title-en <title>` | en-US module title                                   |
-| `--entity-title <title>`    | zh-CN entity title                                   |
-| `--entity-title-en <title>` | en-US entity title                                   |
-| `-f\|--force`               | Overwrite existing files                             |
+| Option                      | Description                                                    |
+| --------------------------- | -------------------------------------------------------------- |
+| `-t\|--type vben5-crud`     | Generate the vben5 frontend CRUD module                        |
+| `-u\|--url <url>`           | Remote api definition url, e.g. `https://localhost:44302`      |
+| `-m\|--module <name>`       | Module name (kebab), default: `app`                             |
+| `-e\|--entity <name>`       | Entity name; optional when the module contains one controller  |
+| `-f\|--force`               | Overwrite existing files                                       |
 
-The generated module contains the `packages/@abp/<module>` npm package, the `apps/app-antd` page/router, a dedicated `<module>.json` locale file per language and the workspace dependency. Run `pnpm install` once after generation.
+The generated module contains the `packages/@abp/<module>` npm package, the `apps/app-antd` page/router, a dedicated `<Module>.json` locale file per language and the workspace dependency. Run `pnpm install` once after generation.
 
 ## Feedback
 
