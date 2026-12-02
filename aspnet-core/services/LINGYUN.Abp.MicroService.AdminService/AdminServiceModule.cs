@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.Aliyun.SettingManagement;
+using LINGYUN.Abp.Aliyun.SettingManagement;
 using LINGYUN.Abp.AspNetCore.Authentication;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
@@ -29,6 +29,7 @@ using LINGYUN.Abp.PermissionManagement;
 using LINGYUN.Abp.PermissionManagement.HttpApi;
 using LINGYUN.Abp.PermissionManagement.OrganizationUnits;
 using LINGYUN.Abp.PrintDesigner;
+using LINGYUN.Abp.ProjectManagement;
 using LINGYUN.Abp.Saas;
 using LINGYUN.Abp.Saas.EntityFrameworkCore;
 using LINGYUN.Abp.Serilog.Enrichers.Application;
@@ -104,6 +105,8 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpCachingManagementStackExchangeRedisModule),
     typeof(AbpPrintDesignerApplicationModule),
     typeof(AbpPrintDesignerHttpApiModule),
+    typeof(AbpProjectManagementApplicationModule),
+    typeof(AbpProjectManagementHttpApiModule),
     typeof(AbpIdentityEntityFrameworkCoreModule),// 用户角色权限需要引用包
     typeof(AbpOpenIddictEntityFrameworkCoreModule), // 客户端权限需要引用包
     typeof(AbpPermissionManagementDomainOrganizationUnitsModule), // 组织机构权限管理
