@@ -1,0 +1,172 @@
+<script setup lang="ts">
+import type { VxeGridPropTypes } from '@abp/ui';
+
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { TemplateDto } from '../../types/templates';
+
+import { computed, reactive, useTemplateRef } from 'vue';
+
+import { globalShareState } from '@vben/common-ui';
+import { createIconifyIcon } from '@vben/icons';
+import { $t } from '@vben/locales';
+
+import { useAbpDataTable } from '@abp/components/crud/table';
+import { Switch } from 'ant-design-vue';
+
+import { useTemplatesApi } from '../../api/useTemplatesApi';
+import { AbpProjectManagementPermissions } from '../../constants/permissions';
+import TemplateEditorModal from './TemplateEditorModal.vue';
+
+defineOptions({
+  name: 'TemplateTable',
+});
+
+interface TemplateEditorApi {
+  create: () => Promise<void>;
+  update: (dto: TemplateDto) => Promise<void>;
+}
+
+const PlusOutlined = createIconifyIcon('ant-design:plus-outlined');
+const ButtonComponent = computed(
+  () => globalShareState.getComponents()?.Button,
+);
+
+const editorRef = useTemplateRef<TemplateEditorApi>('template-editor');
+
+const { deleteApi, getPagedListApi } = useTemplatesApi();
+
+const formOptions: VbenFormProps = {
+  collapsed: false,
+  resetButtonOptions: {
+    show: false,
+  },
+  schema: [
+    {
+      component: 'Input',
+      componentProps: {
+        allowClear: true,
+        autocomplete: 'off',
+      },
+      fieldName: 'filter',
+      formItemClass: 'col-span-2 items-baseline',
+      label: $t('AbpUi.Search'),
+    },
+    {
+      component: 'Checkbox',
+      fieldName: 'enabled',
+      label: $t('AbpProjectManagement.DisplayName:Enabled'),
+    },
+  ],
+  showCollapseButton: false,
+  submitOnEnter: true,
+};
+
+const columns = reactive<VxeGridPropTypes.Columns<TemplateDto>>([
+  {
+    align: 'left',
+    field: 'name',
+    minWidth: 120,
+    sortable: true,
+    title: $t('AbpProjectManagement.DisplayName:Name'),
+  },
+  {
+    align: 'left',
+    field: 'displayName',
+    minWidth: 150,
+    title: $t('AbpProjectManagement.DisplayName:DisplayName'),
+  },
+  {
+    align: 'left',
+    field: 'version',
+    minWidth: 100,
+    title: $t('AbpProjectManagement.DisplayName:Version'),
+  },
+  {
+    align: 'center',
+    field: 'enabled',
+    slots: { default: 'enabled' },
+    title: $t('AbpProjectManagement.DisplayName:Enabled'),
+    width: 100,
+  },
+  {
+    align: 'center',
+    field: 'sort',
+    sortable: true,
+    title: $t('AbpProjectManagement.DisplayName:Sort'),
+    width: 100,
+  },
+  {
+    align: 'center',
+    field: 'options',
+    slots: { default: 'options' },
+    title: $t('AbpProjectManagement.DisplayName:Options'),
+    width: 120,
+  },
+]);
+
+const [Table, tableApi] = useAbpDataTable<TemplateDto>({
+  actionColumn: {
+    title: $t('AbpUi.Actions'),
+    width: 160,
+  },
+  delete: (dto) => deleteApi(dto.id),
+  deleteAuth: AbpProjectManagementPermissions.Templates.Delete,
+  deleteWarnMessage: (row) =>
+    $t('AbpUi.ItemWillBeDeletedMessageWithFormat', [
+      row.displayName || row.name,
+    ]),
+  edit: (row) => editorRef.value?.update(row),
+  editAuth: AbpProjectManagementPermissions.Templates.Update,
+  formOptions,
+  gridOptions: {
+    columns,
+    height: 'auto',
+    keepSource: true,
+    toolbarConfig: {
+      refresh: true,
+      refreshOptions: {
+        code: 'query',
+      },
+    },
+  },
+  load: async ({ pager, searchValues, sortable }) =>
+    await getPagedListApi({
+      maxResultCount: pager.maxResultCount,
+      skipCount: pager.skipCount,
+      sorting: sortable?.sorting,
+      ...searchValues,
+    }),
+});
+
+function onCreate() {
+  void editorRef.value?.create();
+}
+
+async function onSaved() {
+  await tableApi.refresh();
+}
+</script>
+
+<template>
+  <Table :table-title="$t('AbpProjectManagement.Templates')">
+    <template #toolbar-tools>
+      <component
+        v-access:code="[AbpProjectManagementPermissions.Templates.Create]"
+        :is="ButtonComponent"
+        type="primary"
+        @click="onCreate"
+      >
+        <PlusOutlined />
+        {{ $t('AbpProjectManagement.Templates:AddNew') }}
+      </component>
+    </template>
+    <template #enabled="{ row }">
+      <Switch :checked="row.enabled" disabled size="small" />
+    </template>
+    <template #options="{ row }">{{ row.options?.length ?? 0 }}</template>
+  </Table>
+  <TemplateEditorModal ref="template-editor" @saved="onSaved" />
+</template>
+
+<style scoped></style>

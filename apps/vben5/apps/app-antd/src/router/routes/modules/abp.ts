@@ -524,6 +524,35 @@ const routes: RouteRecordRaw[] = [
     ],
   },
   {
+    meta: {
+      title: $t('abp.project.title'),
+      icon: 'mdi:code-braces',
+    },
+    name: 'Vben5Project',
+    path: '/project',
+    children: [
+      {
+        meta: {
+          title: $t('abp.project.templates'),
+          icon: 'mdi:file-code-outline',
+        },
+        name: 'Vben5ProjectTemplates',
+        path: '/project/templates',
+        component: () => import('#/views/project/templates/index.vue'),
+      },
+      {
+        meta: {
+          title: $t('abp.project.projects'),
+          icon: 'mdi:folder-code-outline',
+          keepAlive: true,
+        },
+        name: 'Vben5ProjectProjects',
+        path: '/project/projects',
+        component: () => import('#/views/project/projects/index.vue'),
+      },
+    ],
+  },
+  {
     name: 'Vben5AbpDemo',
     path: '/abp/demos',
     meta: {

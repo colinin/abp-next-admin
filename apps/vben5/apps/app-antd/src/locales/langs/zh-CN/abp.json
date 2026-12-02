@@ -143,6 +143,11 @@
     "title": "文本模板",
     "definitions": "模板定义"
   },
+  "project": {
+    "title": "代码生成器",
+    "templates": "模板管理",
+    "projects": "项目管理"
+  },
   "oss": {
     "title": "对象存储",
     "containers": "容器管理",
