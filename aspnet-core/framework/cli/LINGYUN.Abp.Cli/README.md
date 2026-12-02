@@ -40,6 +40,28 @@ To get a detailed help for a command:
   - Vben Admin view templates
   - Flutter GetX view templates
 * Custom ABP startup templates
+* Generate a vben5 CRUD module from the embedded npm package template
+
+## Generate a vben5 CRUD module
+
+```shell
+labp create Demo -t vben5 -o D:\work\vben5 --entity Book --module-title 演示模块 --entity-title 书籍
+```
+
+The `-o|--output-folder` must point to a vben5 root directory (the directory that contains `pnpm-workspace.yaml`).
+
+| Option                      | Description                                          |
+| --------------------------- | ---------------------------------------------------- |
+| `-t\|--template vben5`      | Generate the vben5 frontend CRUD module              |
+| `-m\|--module <name>`       | Module name (kebab), default: project name           |
+| `-e\|--entity <name>`       | Entity name (singular), default: module name         |
+| `--module-title <title>`    | zh-CN module title                                   |
+| `--module-title-en <title>` | en-US module title                                   |
+| `--entity-title <title>`    | zh-CN entity title                                   |
+| `--entity-title-en <title>` | en-US entity title                                   |
+| `-f\|--force`               | Overwrite existing files                             |
+
+The generated module contains the `packages/@abp/<module>` npm package, the `apps/app-antd` page/router/locales and the workspace dependency. Run `pnpm install` once after generation.
 
 ## Feedback
 
