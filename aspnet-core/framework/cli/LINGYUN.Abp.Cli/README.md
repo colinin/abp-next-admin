@@ -45,15 +45,15 @@ To get a detailed help for a command:
 ## Generate a vben5 CRUD module
 
 ```shell
-labp create Demo -t vben5 -o D:\work\vben5 --entity Book --module-title 演示模块 --entity-title 书籍
+labp generate-view -t vben5-crud -m shop -e Product -o D:\work\vben5 --module-title 商城 --entity-title 商品
 ```
 
-The `-o|--output-folder` must point to a vben5 root directory (the directory that contains `pnpm-workspace.yaml`).
+The `-o|--output` must point to a vben5 root directory (the directory that contains `pnpm-workspace.yaml`).
 
 | Option                      | Description                                          |
 | --------------------------- | ---------------------------------------------------- |
-| `-t\|--template vben5`      | Generate the vben5 frontend CRUD module              |
-| `-m\|--module <name>`       | Module name (kebab), default: project name           |
+| `-t\|--type vben5-crud`     | Generate the vben5 frontend CRUD module              |
+| `-m\|--module <name>`       | Module name (kebab), default: `app`                  |
 | `-e\|--entity <name>`       | Entity name (singular), default: module name         |
 | `--module-title <title>`    | zh-CN module title                                   |
 | `--module-title-en <title>` | en-US module title                                   |
@@ -61,7 +61,7 @@ The `-o|--output-folder` must point to a vben5 root directory (the directory tha
 | `--entity-title-en <title>` | en-US entity title                                   |
 | `-f\|--force`               | Overwrite existing files                             |
 
-The generated module contains the `packages/@abp/<module>` npm package, the `apps/app-antd` page/router/locales and the workspace dependency. Run `pnpm install` once after generation.
+The generated module contains the `packages/@abp/<module>` npm package, the `apps/app-antd` page/router, a dedicated `<module>.json` locale file per language and the workspace dependency. Run `pnpm install` once after generation.
 
 ## Feedback
 

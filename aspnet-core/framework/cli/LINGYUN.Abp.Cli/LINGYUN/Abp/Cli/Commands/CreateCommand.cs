@@ -1,5 +1,4 @@
-using LINGYUN.Abp.Cli.UI.Vben5;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using System;
 using System.IO;
@@ -50,16 +49,12 @@ namespace LINGYUN.Abp.Cli.Commands
 
         public ICreateProjectService CreateProjectService { get; }
 
-        public Vben5CrudGenerator Vben5CrudGenerator { get; }
-
         public CreateCommand(
             ICreateProjectService createProjectService,
-            ConnectionStringProvider connectionStringProvider,
-            Vben5CrudGenerator vben5CrudGenerator)
+            ConnectionStringProvider connectionStringProvider)
         {
             CreateProjectService = createProjectService;
             ConnectionStringProvider = connectionStringProvider;
-            Vben5CrudGenerator = vben5CrudGenerator;
 
             Logger = NullLogger<CreateCommand>.Instance;
         }
@@ -135,12 +130,6 @@ namespace LINGYUN.Abp.Cli.Commands
             var outputFolderRoot =
                 outputFolder != null ? Path.GetFullPath(outputFolder) : Directory.GetCurrentDirectory();
 
-            if (templateName.Equals(CreateOptions.Vben5.TemplateName, StringComparison.OrdinalIgnoreCase))
-            {
-                GenerateVben5CrudModule(commandLineArgs, projectName, outputFolderRoot);
-                return;
-            }
-
             outputFolder = createSolutionFolder ?
                 Path.Combine(outputFolderRoot, SolutionName.Parse(projectName).FullName) :
                 outputFolderRoot;
@@ -188,42 +177,6 @@ namespace LINGYUN.Abp.Cli.Commands
             return "Generate a new solution based on the customed ABP startup templates.";
         }
 
-        /// <summary>
-        /// 基于内嵌的 npm 包模板生成 vben5 前端 CRUD 模块
-        /// </summary>
-        protected virtual void GenerateVben5CrudModule(
-            CommandLineArgs commandLineArgs,
-            string projectName,
-            string outputFolder)
-        {
-            var module = commandLineArgs.Options.GetOrNull(
-                CreateOptions.Vben5.Module.Short,
-                CreateOptions.Vben5.Module.Long);
-            var entity = commandLineArgs.Options.GetOrNull(
-                CreateOptions.Vben5.Entity.Short,
-                CreateOptions.Vben5.Entity.Long);
-            var moduleTitle = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.ModuleTitle.Long);
-            var moduleTitleEn = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.ModuleTitleEn.Long);
-            var entityTitle = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.EntityTitle.Long);
-            var entityTitleEn = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.EntityTitleEn.Long);
-            var force = commandLineArgs.Options.ContainsKey(CreateOptions.Vben5.Force.Short)
-                || commandLineArgs.Options.ContainsKey(CreateOptions.Vben5.Force.Long);
-
-            Logger.LogInformation("Vben5 Module: " + (module ?? projectName));
-            Logger.LogInformation("Vben5 Entity: " + (entity ?? module ?? projectName));
-            Logger.LogInformation("Vben5 Output: " + outputFolder);
-
-            Vben5CrudGenerator.Generate(new Vben5CrudGenerateArgs(
-                module ?? projectName,
-                outputFolder,
-                entity,
-                moduleTitle,
-                moduleTitleEn,
-                entityTitle,
-                entityTitleEn,
-                force));
-        }
-
         public virtual string GetUsageInfo()
         {
             var sb = new StringBuilder();
@@ -236,15 +189,7 @@ namespace LINGYUN.Abp.Cli.Commands
             sb.AppendLine("Options:");
             sb.AppendLine("");
             sb.AppendLine("-pk|--package <package-name>               (default: app)");
-            sb.AppendLine("-t|--template <template-name>               (default: lam), optional: lam、laa、vben5");
-            sb.AppendLine("                                            vben5: generate a vben5 CRUD module from the embedded npm package template");
-            sb.AppendLine("  -m|--module <module-name>                 (vben5) module name, default: project name");
-            sb.AppendLine("  -e|--entity <entity-name>                 (vben5) entity name, default: module name");
-            sb.AppendLine("  --module-title <title>                    (vben5) zh-CN module title");
-            sb.AppendLine("  --module-title-en <title>                 (vben5) en-US module title");
-            sb.AppendLine("  --entity-title <title>                    (vben5) zh-CN entity title");
-            sb.AppendLine("  --entity-title-en <title>                 (vben5) en-US entity title");
-            sb.AppendLine("  -f|--force                                (vben5) overwrite existing files");
+            sb.AppendLine("-t|--template <template-name>               (default: lam), optional:lam、laa");
             sb.AppendLine("-d|--database-provider <database-provider>  (if supported by the template)");
             sb.AppendLine("-o|--output-folder <output-folder>          (default: current folder)");
             sb.AppendLine("-v|--version <version>                      (default: latest version)");
@@ -265,8 +210,6 @@ namespace LINGYUN.Abp.Cli.Commands
             sb.AppendLine("  labp create Acme.BookStore --local-framework-ref --abp-path \"D:\\github\\abp\"");
             sb.AppendLine("  labp create Acme.BookStore --dbms mysql");
             sb.AppendLine("  labp create Acme.BookStore --connection-string \"Server=myServerName\\myInstanceName;Database=myDatabase;User Id=myUsername;Password=myPassword\"");
-            sb.AppendLine("  labp create Demo -t vben5 -o D:\\work\\vben5 --entity Book --module-title 演示模块 --entity-title 书籍");
-            sb.AppendLine("  labp create Demo -t vben5 -o D:\\work\\vben5 -m demo -e Book --force");
             sb.AppendLine("");
             // TODO: 文档
             // sb.AppendLine("See the documentation for more info: https://docs.abp.io/en/abp/latest/CLI");

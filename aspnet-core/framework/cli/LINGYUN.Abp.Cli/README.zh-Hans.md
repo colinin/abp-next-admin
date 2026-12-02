@@ -52,15 +52,15 @@ dotnet tool install -g LINGYUN.Abp.Cli --version 8.3.0 --add-source ./nupkg
 ## 生成 vben5 CRUD 模块
 
 ```shell
-labp create Demo -t vben5 -o D:\work\vben5 --entity Book --module-title 演示模块 --entity-title 书籍
+labp generate-view -t vben5-crud -m shop -e Product -o D:\work\vben5 --module-title 商城 --entity-title 商品
 ```
 
-`-o|--output-folder` 必须指向 vben5 根目录（包含 `pnpm-workspace.yaml` 的目录）。
+`-o|--output` 必须指向 vben5 根目录（包含 `pnpm-workspace.yaml` 的目录）。
 
 | 参数                        | 说明                                       |
 | --------------------------- | ------------------------------------------ |
-| `-t\|--template vben5`      | 生成 vben5 前端 CRUD 模块                  |
-| `-m\|--module <name>`       | 模块名称(kebab)，默认取项目名称            |
+| `-t\|--type vben5-crud`     | 生成 vben5 前端 CRUD 模块                  |
+| `-m\|--module <name>`       | 模块名称(kebab)，默认 `app`                |
 | `-e\|--entity <name>`       | 实体名称(单数)，默认取模块名称             |
 | `--module-title <title>`    | 模块中文标题                               |
 | `--module-title-en <title>` | 模块英文标题                               |
@@ -68,7 +68,7 @@ labp create Demo -t vben5 -o D:\work\vben5 --entity Book --module-title 演示�
 | `--entity-title-en <title>` | 实体英文标题                               |
 | `-f\|--force`               | 覆盖已存在的文件                           |
 
-生成的模块包含 `packages/@abp/<module>` npm 包、`apps/app-antd` 页面/路由/多语言资源以及工作区依赖。生成后执行一次 `pnpm install`。
+生成的模块包含 `packages/@abp/<module>` npm 包、`apps/app-antd` 页面/路由、按模块命名的 `<module>.json` 语言资源以及工作区依赖。生成后执行一次 `pnpm install`。
 
 ## 反馈
 

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using LINGYUN.Abp.Cli.UI;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,6 +11,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Cli;
 using Volo.Abp.Cli.Utils;
@@ -21,12 +23,30 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
     /// 基于内嵌模板生成 vben5 标准 CRUD 模块。
     /// <para>模板路径: LINGYUN/Abp/Cli/UI/Vben5/Templates/Content, 以 EmbeddedResource 方式打包进 CLI</para>
     /// </summary>
-    public class Vben5CrudGenerator : ITransientDependency
+    public class Vben5CrudGenerator : IViewGenerator, ISingletonDependency
     {
+        /// <summary>
+        /// generate-view 命令中使用的生成器名称
+        /// </summary>
+        public const string Name = "vben5-crud";
+
         /// <summary>
         /// 内嵌资源前缀
         /// </summary>
         public const string ResourcePrefix = "LINGYUN.Abp.Cli.UI.Vben5.Templates.";
+
+        /// <summary>
+        /// 生成器扩展参数字典的键
+        /// </summary>
+        public static class PropertyNames
+        {
+            public const string Entity = "entity";
+            public const string ModuleTitle = "module-title";
+            public const string ModuleTitleEn = "module-title-en";
+            public const string EntityTitle = "entity-title";
+            public const string EntityTitleEn = "entity-title-en";
+            public const string Force = "force";
+        }
 
         private const string ContentDirectory = "Content/";
 
@@ -44,6 +64,28 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         public Vben5CrudGenerator()
         {
             Logger = NullLogger<Vben5CrudGenerator>.Instance;
+        }
+
+        public virtual Task GenerateAsync(GenerateViewArgs args)
+        {
+            if (args.Output.IsNullOrWhiteSpace())
+            {
+                throw new CliUsageException("The output folder is required for the vben5-crud generator.");
+            }
+
+            var extraProperties = args.ExtraProperties;
+
+            Generate(new Vben5CrudGenerateArgs(
+                args.Module,
+                args.Output,
+                extraProperties.GetOrDefault(PropertyNames.Entity),
+                extraProperties.GetOrDefault(PropertyNames.ModuleTitle),
+                extraProperties.GetOrDefault(PropertyNames.ModuleTitleEn),
+                extraProperties.GetOrDefault(PropertyNames.EntityTitle),
+                extraProperties.GetOrDefault(PropertyNames.EntityTitleEn),
+                IsTrue(extraProperties.GetOrDefault(PropertyNames.Force))));
+
+            return Task.CompletedTask;
         }
 
         public virtual void Generate(Vben5CrudGenerateArgs args)
@@ -257,6 +299,14 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             }
 
             return result;
+        }
+
+        protected static bool IsTrue(string value)
+        {
+            return !value.IsNullOrWhiteSpace() &&
+                (value.Equals("true", StringComparison.OrdinalIgnoreCase) ||
+                 value.Equals("1", StringComparison.OrdinalIgnoreCase) ||
+                 value.Equals("yes", StringComparison.OrdinalIgnoreCase));
         }
 
         protected static string ToPascal(string value)

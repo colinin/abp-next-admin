@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.Cli.Blob;
+using LINGYUN.Abp.Cli.Blob;
 using LINGYUN.Abp.Cli.Commands;
 using LINGYUN.Abp.Cli.ServiceProxying.CSharp;
 using LINGYUN.Abp.Cli.ServiceProxying.Flutter;
@@ -6,6 +6,7 @@ using LINGYUN.Abp.Cli.ServiceProxying.TypeScript;
 using LINGYUN.Abp.Cli.UI;
 using LINGYUN.Abp.Cli.UI.Flutter.GetX;
 using LINGYUN.Abp.Cli.UI.Vben;
+using LINGYUN.Abp.Cli.UI.Vben5;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using Volo.Abp;
@@ -94,6 +95,7 @@ namespace LINGYUN.Abp.Cli
             Configure<AbpCliViewGeneratorOptions>(options =>
             {
                 options.Generators[VbenViewGenerator.Name] = typeof(VbenViewGenerator);
+                options.Generators[Vben5CrudGenerator.Name] = typeof(Vben5CrudGenerator);
                 options.Generators[FlutterViewGenerator.Name] = typeof(FlutterViewGenerator);
             });
         }
