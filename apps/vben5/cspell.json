@@ -90,7 +90,6 @@
     "**/dist/**",
     "**/icons/**",
     "**/node_modules/**",
-    "pnpm-lock.yaml",
-    "templates/**"
+    "pnpm-lock.yaml"
   ]
 }

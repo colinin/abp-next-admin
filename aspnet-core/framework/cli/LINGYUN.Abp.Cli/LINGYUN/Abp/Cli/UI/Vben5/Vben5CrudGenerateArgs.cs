@@ -1,11 +1,11 @@
 using System;
 
-namespace LINGYUN.Abp.Cli.Vben
+namespace LINGYUN.Abp.Cli.UI.Vben5
 {
     /// <summary>
     /// vben5 CRUD 模块生成参数
     /// </summary>
-    public class VbenCrudGenerateArgs
+    public class Vben5CrudGenerateArgs
     {
         /// <summary>
         /// 模块名称, 例如 demo
@@ -35,7 +35,7 @@ namespace LINGYUN.Abp.Cli.Vben
         /// </summary>
         public bool Force { get; }
 
-        public VbenCrudGenerateArgs(
+        public Vben5CrudGenerateArgs(
             string module,
             string outputFolder,
             string entity = null,

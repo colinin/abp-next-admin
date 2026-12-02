@@ -42,19 +42,19 @@ const defaultFormSchema: VbenFormSchema<
   {
     component: 'Input',
     fieldName: 'name',
-    label: $t('abp.__module__.name'),
+    label: $t('__module__.name'),
     rules: 'required',
   },
   {
     component: 'Textarea',
     fieldName: 'description',
-    label: $t('abp.__module__.description'),
+    label: $t('__module__.description'),
   },
   {
     component: 'Switch',
     defaultValue: true,
     fieldName: 'enabled',
-    label: $t('abp.__module__.enabled'),
+    label: $t('__module__.enabled'),
   },
 ];
 
@@ -89,19 +89,19 @@ const columns = reactive<VxeGridPropTypes.Columns<__Entity__Dto>>([
     field: 'name',
     minWidth: 150,
     sortable: true,
-    title: $t('abp.__module__.name'),
+    title: $t('__module__.name'),
   },
   {
     align: 'left',
     field: 'description',
     minWidth: 200,
-    title: $t('abp.__module__.description'),
+    title: $t('__module__.description'),
   },
   {
     align: 'center',
     field: 'enabled',
     slots: { default: 'enabled' },
-    title: $t('abp.__module__.enabled'),
+    title: $t('__module__.enabled'),
     width: 100,
   },
   {
@@ -111,7 +111,7 @@ const columns = reactive<VxeGridPropTypes.Columns<__Entity__Dto>>([
     formatter: 'AutoFormatDate',
     minWidth: 180,
     sortable: true,
-    title: $t('abp.__module__.createdAt'),
+    title: $t('__module__.createdAt'),
   },
 ]);
 
@@ -174,7 +174,7 @@ function onCreate() {
 </script>
 
 <template>
-  <Table :table-title="$t('abp.__module__.__entities__')">
+  <Table :table-title="$t('__module__.__entities__')">
     <template #toolbar-tools>
       <component
         v-access:code="[__Entity__Permissions.Create]"
@@ -183,7 +183,7 @@ function onCreate() {
         @click="onCreate"
       >
         <PlusOutlined />
-        {{ $t('abp.__module__.create') }}
+        {{ $t('__module__.create') }}
       </component>
     </template>
     <template #enabled="{ row }">

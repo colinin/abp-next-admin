@@ -27,8 +27,8 @@
 		<EmbeddedResource Include="ClientProxies\*.json" />
 		<EmbeddedResource Include="LINGYUN\Abp\Cli\UI\Vben\Templates\*.tpl" />
 		<EmbeddedResource Include="LINGYUN\Abp\Cli\UI\Flutter\GetX\Templates\*.tpl" />
-		<EmbeddedResource Include="..\..\..\..\apps\vben5\templates\crud\**\*">
-			<LogicalName>LINGYUN.Abp.Cli.VbenCrud.%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+		<EmbeddedResource Include="LINGYUN\Abp\Cli\UI\Vben5\Templates\**\*">
+			<LogicalName>LINGYUN.Abp.Cli.UI.Vben5.Templates.%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
 		</EmbeddedResource>
 	</ItemGroup>
 

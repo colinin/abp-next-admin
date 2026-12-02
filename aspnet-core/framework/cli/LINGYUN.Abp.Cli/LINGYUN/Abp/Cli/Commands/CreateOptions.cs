@@ -25,7 +25,7 @@ namespace LINGYUN.Abp.Cli.Commands
         /// <summary>
         /// vben5 前端 CRUD 模块模板相关参数
         /// </summary>
-        public static class Vben
+        public static class Vben5
         {
             public const string TemplateName = "vben5";
 

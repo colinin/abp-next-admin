@@ -1,0 +1,9 @@
+{
+  "title": "__ModuleTitle__",
+  "__entities__": "__EntityTitle__",
+  "create": "新建__EntityTitle__",
+  "name": "名称",
+  "description": "描述",
+  "enabled": "启用",
+  "createdAt": "创建时间"
+}

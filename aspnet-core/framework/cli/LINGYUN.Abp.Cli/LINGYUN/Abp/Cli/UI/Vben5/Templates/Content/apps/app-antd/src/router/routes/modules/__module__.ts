@@ -5,7 +5,7 @@ import { $t } from '#/locales';
 const routes: RouteRecordRaw[] = [
   {
     meta: {
-      title: $t('abp.__module__.title'),
+      title: $t('__module__.title'),
       icon: 'mdi:view-list-outline',
     },
     name: 'Vben5__Module__',
@@ -13,7 +13,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         meta: {
-          title: $t('abp.__module__.__entities__'),
+          title: $t('__module__.__entities__'),
           icon: 'mdi:format-list-bulleted',
         },
         name: 'Vben5__Module____Entities__',

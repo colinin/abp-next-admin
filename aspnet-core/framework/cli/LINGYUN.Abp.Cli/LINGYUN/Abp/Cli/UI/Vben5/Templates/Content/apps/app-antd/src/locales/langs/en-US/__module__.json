@@ -1,0 +1,9 @@
+{
+  "title": "__ModuleTitleEn__",
+  "__entities__": "__EntitiesTitleEn__",
+  "create": "New __EntityTitleEn__",
+  "name": "Name",
+  "description": "Description",
+  "enabled": "Enabled",
+  "createdAt": "Creation Time"
+}

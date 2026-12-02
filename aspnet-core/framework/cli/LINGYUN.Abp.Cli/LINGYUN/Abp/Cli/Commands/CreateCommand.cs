@@ -1,4 +1,4 @@
-using LINGYUN.Abp.Cli.Vben;
+using LINGYUN.Abp.Cli.UI.Vben5;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using System;
@@ -50,16 +50,16 @@ namespace LINGYUN.Abp.Cli.Commands
 
         public ICreateProjectService CreateProjectService { get; }
 
-        public VbenCrudGenerator VbenCrudGenerator { get; }
+        public Vben5CrudGenerator Vben5CrudGenerator { get; }
 
         public CreateCommand(
             ICreateProjectService createProjectService,
             ConnectionStringProvider connectionStringProvider,
-            VbenCrudGenerator vbenCrudGenerator)
+            Vben5CrudGenerator vben5CrudGenerator)
         {
             CreateProjectService = createProjectService;
             ConnectionStringProvider = connectionStringProvider;
-            VbenCrudGenerator = vbenCrudGenerator;
+            Vben5CrudGenerator = vben5CrudGenerator;
 
             Logger = NullLogger<CreateCommand>.Instance;
         }
@@ -135,9 +135,9 @@ namespace LINGYUN.Abp.Cli.Commands
             var outputFolderRoot =
                 outputFolder != null ? Path.GetFullPath(outputFolder) : Directory.GetCurrentDirectory();
 
-            if (templateName.Equals(CreateOptions.Vben.TemplateName, StringComparison.OrdinalIgnoreCase))
+            if (templateName.Equals(CreateOptions.Vben5.TemplateName, StringComparison.OrdinalIgnoreCase))
             {
-                GenerateVbenCrudModule(commandLineArgs, projectName, outputFolderRoot);
+                GenerateVben5CrudModule(commandLineArgs, projectName, outputFolderRoot);
                 return;
             }
 
@@ -191,29 +191,29 @@ namespace LINGYUN.Abp.Cli.Commands
         /// <summary>
         /// 基于内嵌的 npm 包模板生成 vben5 前端 CRUD 模块
         /// </summary>
-        protected virtual void GenerateVbenCrudModule(
+        protected virtual void GenerateVben5CrudModule(
             CommandLineArgs commandLineArgs,
             string projectName,
             string outputFolder)
         {
             var module = commandLineArgs.Options.GetOrNull(
-                CreateOptions.Vben.Module.Short,
-                CreateOptions.Vben.Module.Long);
+                CreateOptions.Vben5.Module.Short,
+                CreateOptions.Vben5.Module.Long);
             var entity = commandLineArgs.Options.GetOrNull(
-                CreateOptions.Vben.Entity.Short,
-                CreateOptions.Vben.Entity.Long);
-            var moduleTitle = commandLineArgs.Options.GetOrNull(CreateOptions.Vben.ModuleTitle.Long);
-            var moduleTitleEn = commandLineArgs.Options.GetOrNull(CreateOptions.Vben.ModuleTitleEn.Long);
-            var entityTitle = commandLineArgs.Options.GetOrNull(CreateOptions.Vben.EntityTitle.Long);
-            var entityTitleEn = commandLineArgs.Options.GetOrNull(CreateOptions.Vben.EntityTitleEn.Long);
-            var force = commandLineArgs.Options.ContainsKey(CreateOptions.Vben.Force.Short)
-                || commandLineArgs.Options.ContainsKey(CreateOptions.Vben.Force.Long);
+                CreateOptions.Vben5.Entity.Short,
+                CreateOptions.Vben5.Entity.Long);
+            var moduleTitle = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.ModuleTitle.Long);
+            var moduleTitleEn = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.ModuleTitleEn.Long);
+            var entityTitle = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.EntityTitle.Long);
+            var entityTitleEn = commandLineArgs.Options.GetOrNull(CreateOptions.Vben5.EntityTitleEn.Long);
+            var force = commandLineArgs.Options.ContainsKey(CreateOptions.Vben5.Force.Short)
+                || commandLineArgs.Options.ContainsKey(CreateOptions.Vben5.Force.Long);
 
             Logger.LogInformation("Vben5 Module: " + (module ?? projectName));
             Logger.LogInformation("Vben5 Entity: " + (entity ?? module ?? projectName));
             Logger.LogInformation("Vben5 Output: " + outputFolder);
 
-            VbenCrudGenerator.Generate(new VbenCrudGenerateArgs(
+            Vben5CrudGenerator.Generate(new Vben5CrudGenerateArgs(
                 module ?? projectName,
                 outputFolder,
                 entity,

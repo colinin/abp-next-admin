@@ -15,22 +15,20 @@ using Volo.Abp.Cli;
 using Volo.Abp.Cli.Utils;
 using Volo.Abp.DependencyInjection;
 
-namespace LINGYUN.Abp.Cli.Vben
+namespace LINGYUN.Abp.Cli.UI.Vben5
 {
     /// <summary>
     /// 基于内嵌模板生成 vben5 标准 CRUD 模块。
-    /// <para>模板路径: apps/vben5/templates/crud, 以 EmbeddedResource 方式打包进 CLI</para>
+    /// <para>模板路径: LINGYUN/Abp/Cli/UI/Vben5/Templates/Content, 以 EmbeddedResource 方式打包进 CLI</para>
     /// </summary>
-    public class VbenCrudGenerator : ITransientDependency
+    public class Vben5CrudGenerator : ITransientDependency
     {
         /// <summary>
         /// 内嵌资源前缀
         /// </summary>
-        public const string ResourcePrefix = "LINGYUN.Abp.Cli.VbenCrud.";
+        public const string ResourcePrefix = "LINGYUN.Abp.Cli.UI.Vben5.Templates.";
 
-        private const string ContentDirectory = "content/";
-
-        private static readonly string[] Locales = { "zh-CN", "en-US" };
+        private const string ContentDirectory = "Content/";
 
         private static readonly Regex ModuleNameRegex = new("^[a-z][a-z0-9-]*$", RegexOptions.Compiled);
         private static readonly Regex EntityNameRegex = new("^[A-Z][a-zA-Z0-9]*$", RegexOptions.Compiled);
@@ -41,14 +39,14 @@ namespace LINGYUN.Abp.Cli.Vben
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         };
 
-        public ILogger<VbenCrudGenerator> Logger { get; set; }
+        public ILogger<Vben5CrudGenerator> Logger { get; set; }
 
-        public VbenCrudGenerator()
+        public Vben5CrudGenerator()
         {
-            Logger = NullLogger<VbenCrudGenerator>.Instance;
+            Logger = NullLogger<Vben5CrudGenerator>.Instance;
         }
 
-        public virtual void Generate(VbenCrudGenerateArgs args)
+        public virtual void Generate(Vben5CrudGenerateArgs args)
         {
             var moduleKebab = ToKebab(args.Module);
             if (!ModuleNameRegex.IsMatch(moduleKebab))
@@ -116,15 +114,11 @@ namespace LINGYUN.Abp.Cli.Vben
             }
 
             var dependencyName = AddDependency(root, moduleKebab);
-            foreach (var locale in Locales)
-            {
-                MergeLocale(root, locale, moduleKebab, resources, replacements);
-            }
 
             Logger.LogInformation($"Vben5 module '{moduleKebab}' generated to '{root}'.");
             Logger.LogInformation($"  files        : {plans.Count}");
             Logger.LogInformation($"  dependency   : {dependencyName}");
-            Logger.LogInformation($"  localization : {Locales.JoinAsString(", ")}");
+            Logger.LogInformation($"  localization : {moduleKebab}.json (zh-CN / en-US)");
             Logger.LogInformation("Next steps:");
             Logger.LogInformation("  pnpm install");
             Logger.LogInformation("  pnpm --filter @abp/app-antd dev");
@@ -157,7 +151,7 @@ namespace LINGYUN.Abp.Cli.Vben
         /// </summary>
         protected virtual Dictionary<string, string> LoadTemplateResources()
         {
-            var assembly = typeof(VbenCrudGenerator).GetTypeInfo().Assembly;
+            var assembly = typeof(Vben5CrudGenerator).GetTypeInfo().Assembly;
 
             var resources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -193,7 +187,7 @@ namespace LINGYUN.Abp.Cli.Vben
         }
 
         /// <summary>
-        /// 计算 content 目录下的文件映射, key 为模板内相对路径, value 为目标绝对路径
+        /// 计算 Content 目录下的文件映射, key 为模板内相对路径, value 为目标绝对路径
         /// </summary>
         protected virtual Dictionary<string, string> BuildContentPlans(
             Dictionary<string, string> resources,
@@ -246,51 +240,6 @@ namespace LINGYUN.Abp.Cli.Vben
             File.WriteAllText(packageJsonPath, ToJson(packageJson), new UTF8Encoding(false));
 
             return dependencyName;
-        }
-
-        protected virtual void MergeLocale(
-            string root,
-            string locale,
-            string moduleKebab,
-            Dictionary<string, string> resources,
-            Dictionary<string, string> replacements)
-        {
-            var localeResourceKey = $"locales/{locale}.json";
-            if (!resources.TryGetValue(localeResourceKey, out var snippetText))
-            {
-                throw new CliUsageException($"The vben5 crud template is missing '{localeResourceKey}'.");
-            }
-
-            var snippet = JsonNode.Parse(ReplaceTokens(snippetText, replacements)) as JsonObject
-                ?? throw new CliUsageException($"Could not parse the template locale '{locale}'.");
-
-            var namespaceNode = snippet[moduleKebab] ?? snippet.FirstOrDefault().Value;
-            if (namespaceNode == null)
-            {
-                throw new CliUsageException($"The template locale '{locale}' does not contain the module namespace.");
-            }
-
-            var abpJsonPath = Path.Combine(
-                root,
-                "apps",
-                "app-antd",
-                "src",
-                "locales",
-                "langs",
-                locale,
-                "abp.json");
-
-            if (!File.Exists(abpJsonPath))
-            {
-                throw new CliUsageException($"The application locale file '{abpJsonPath}' does not exist.");
-            }
-
-            var abpJson = JsonNode.Parse(File.ReadAllText(abpJsonPath)) as JsonObject
-                ?? throw new CliUsageException($"Could not parse '{abpJsonPath}'.");
-
-            abpJson[moduleKebab] = namespaceNode.DeepClone();
-
-            File.WriteAllText(abpJsonPath, ToJson(abpJson), new UTF8Encoding(false));
         }
 
         protected static string ToJson(JsonNode node)
