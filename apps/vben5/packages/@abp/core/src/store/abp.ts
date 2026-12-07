@@ -87,7 +87,7 @@ export const useAbpStore = defineStore(
     };
   },
   {
-    persist: true,
+    persist: { pick: ['tenantId'] },
   },
 );
 
