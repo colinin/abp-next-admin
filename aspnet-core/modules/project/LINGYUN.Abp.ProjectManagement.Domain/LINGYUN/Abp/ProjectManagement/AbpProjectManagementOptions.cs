@@ -23,6 +23,11 @@ public class AbpProjectManagementOptions
     public string DotnetCommand { get; set; } = "dotnet";
 
     /// <summary>
+    /// 前端代码生成 CLI 的默认工作目录
+    /// </summary>
+    public string CliWorkingDirectory { get; set; } = Path.Combine(Path.GetTempPath(), "projects");
+
+    /// <summary>
     /// 前端代码生成使用的 cli 命令行可执行文件
     /// </summary>
     public string CliCommand { get; set; } = "labp";

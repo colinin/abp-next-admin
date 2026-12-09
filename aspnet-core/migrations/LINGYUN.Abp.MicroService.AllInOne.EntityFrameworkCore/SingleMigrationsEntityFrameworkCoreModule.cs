@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.AIManagement.EntityFrameworkCore;
+using LINGYUN.Abp.AIManagement.EntityFrameworkCore;
 using LINGYUN.Abp.AuditLogging.EntityFrameworkCore;
 using LINGYUN.Abp.BlobManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Data.DbMigrator;
@@ -10,6 +10,7 @@ using LINGYUN.Abp.MessageService.EntityFrameworkCore;
 using LINGYUN.Abp.Notifications.EntityFrameworkCore;
 using LINGYUN.Abp.PermissionManagement.EntityFrameworkCore;
 using LINGYUN.Abp.PrintDesigner.EntityFrameworkCore;
+using LINGYUN.Abp.ProjectManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Saas.EntityFrameworkCore;
 using LINGYUN.Abp.TaskManagement.EntityFrameworkCore;
 using LINGYUN.Abp.TextTemplating.EntityFrameworkCore;
@@ -44,6 +45,7 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore;
     typeof(WebhooksManagementEntityFrameworkCoreModule),
     typeof(TaskManagementEntityFrameworkCoreModule),
     typeof(AbpPrintDesignerEntityFrameworkCoreModule),
+    typeof(AbpProjectManagementEntityFrameworkCoreModule),
     typeof(AbpGdprEntityFrameworkCoreModule),
     typeof(AbpUINavigationVueVbenAdmin5Module),
     typeof(AbpWeChatModule),

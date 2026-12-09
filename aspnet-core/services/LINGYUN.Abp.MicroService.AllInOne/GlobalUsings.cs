@@ -1,4 +1,4 @@
-﻿global using DotNetCore.CAP;
+global using DotNetCore.CAP;
 global using Elsa.Extensions;
 global using Elsa.Studio.Authentication.Abstractions.Contracts;
 global using LINGYUN.Abp.Account;
@@ -135,6 +135,8 @@ global using LINGYUN.Abp.OpenIddict.WeChat.Work;
 global using LINGYUN.Abp.PermissionManagement.HttpApi;
 global using LINGYUN.Abp.PermissionManagement.OrganizationUnits;
 global using LINGYUN.Abp.PrintDesigner;
+global using LINGYUN.Abp.ProjectManagement;
+global using LINGYUN.Abp.ProjectManagement.EntityFrameworkCore;
 global using LINGYUN.Abp.Saas;
 global using LINGYUN.Abp.Saas.EntityFrameworkCore;
 global using LINGYUN.Abp.Serilog.Enrichers.Application;

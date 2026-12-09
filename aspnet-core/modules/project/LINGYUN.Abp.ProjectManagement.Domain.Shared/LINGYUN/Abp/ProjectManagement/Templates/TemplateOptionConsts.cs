@@ -8,25 +8,25 @@ public static class TemplateOptionConsts
     /// <summary>
     /// 参数键最大长度
     /// </summary>
-    public const int MaxKeyLength = 64;
+    public static int MaxKeyLength { get; } = 64;
 
     /// <summary>
     /// 命令行参数最大长度
     /// </summary>
-    public const int MaxFullKeyLength = 128;
+    public static int MaxFullKeyLength { get; } = 128;
 
     /// <summary>
     /// 默认值最大长度
     /// </summary>
-    public const int MaxDefaultValueLength = 512;
+    public static int MaxDefaultValueLength { get; } = 512;
 
     /// <summary>
     /// 可选值最大长度
     /// </summary>
-    public const int MaxChoicesLength = 1024;
+    public static int MaxChoicesLength { get; } = 1024;
 
     /// <summary>
     /// 参数描述最大长度
     /// </summary>
-    public const int MaxDescriptionLength = 512;
+    public static int MaxDescriptionLength { get; } = 512;
 }

@@ -8,30 +8,30 @@ public static class TemplateConsts
     /// <summary>
     /// 模板名称最大长度, 同时也是 dotnet new 的模板短名称
     /// </summary>
-    public const int MaxNameLength = 64;
+    public static int MaxNameLength { get; } = 64;
 
     /// <summary>
     /// 模板显示名称最大长度
     /// </summary>
-    public const int MaxDisplayNameLength = 128;
+    public static int MaxDisplayNameLength { get; } = 128;
 
     /// <summary>
     /// 模板描述最大长度
     /// </summary>
-    public const int MaxDescriptionLength = 512;
+    public static int MaxDescriptionLength { get; } = 512;
 
     /// <summary>
     /// 模板图标最大长度
     /// </summary>
-    public const int MaxIconLength = 256;
+    public static int MaxIconLength { get; } = 256;
 
     /// <summary>
     /// 模板版本最大长度
     /// </summary>
-    public const int MaxVersionLength = 32;
+    public static int MaxVersionLength { get; } = 32;
 
     /// <summary>
     /// 自定义模板包路径最大长度
     /// </summary>
-    public const int MaxPackagePathLength = 1024;
+    public static int MaxPackagePathLength { get; } = 1024;
 }

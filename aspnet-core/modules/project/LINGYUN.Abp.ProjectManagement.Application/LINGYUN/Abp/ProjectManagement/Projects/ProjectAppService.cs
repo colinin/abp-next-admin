@@ -25,20 +25,16 @@ public class ProjectAppService : AbpProjectManagementAppServiceBase, IProjectApp
 
     protected ProjectManager ProjectManager { get; }
 
-    protected IProjectViewGenerator ProjectViewGenerator { get; }
-
     public ProjectAppService(
         IProjectRepository projectRepository,
         IProjectLogRepository projectLogRepository,
         ITemplateRepository templateRepository,
-        ProjectManager projectManager,
-        IProjectViewGenerator projectViewGenerator)
+        ProjectManager projectManager)
     {
         ProjectRepository = projectRepository;
         ProjectLogRepository = projectLogRepository;
         TemplateRepository = templateRepository;
         ProjectManager = projectManager;
-        ProjectViewGenerator = projectViewGenerator;
     }
 
     public async virtual Task<ProjectDto> GetAsync(Guid id)
@@ -126,6 +122,7 @@ public class ProjectAppService : AbpProjectManagementAppServiceBase, IProjectApp
     [Authorize(AbpProjectManagementPermissions.Projects.Build)]
     public async virtual IAsyncEnumerable<string> BuildAsync(
         Guid id,
+        ProjectBuildInputDto? input = null,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var project = await ProjectRepository.GetAsync(
@@ -133,30 +130,37 @@ public class ProjectAppService : AbpProjectManagementAppServiceBase, IProjectApp
             includeDetails: true,
             cancellationToken: cancellationToken);
 
-        await foreach (var message in ProjectManager.BuildAsync(project, cancellationToken))
+        await foreach (var message in ProjectManager.BuildAsync(
+            project,
+            input?.Parameters,
+            cancellationToken))
         {
             yield return message;
         }
     }
 
     [Authorize(AbpProjectManagementPermissions.Projects.GenerateView)]
-    public async virtual Task<ProjectViewGenerateResultDto> GenerateViewAsync(Guid id, ProjectViewGenerateDto input)
+    public async virtual IAsyncEnumerable<string> GenerateViewAsync(
+        Guid id,
+        ProjectViewGenerateDto input,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var project = await ProjectRepository.GetAsync(id);
+        var project = await ProjectRepository.GetAsync(
+            id,
+            cancellationToken: cancellationToken);
 
-        var logs = await ProjectViewGenerator.GenerateAsync(
+        await foreach (var message in ProjectManager.GenerateViewAsync(
             project,
             new ProjectViewGenerateArgs(
                 input.Url,
                 input.Module,
                 input.Entity,
                 input.OutputPath,
-                input.Force));
-
-        return new ProjectViewGenerateResultDto
+                input.Force),
+            cancellationToken))
         {
-            Logs = logs.ToArray(),
-        };
+            yield return message;
+        }
     }
 
     public async virtual Task<ListResultDto<ProjectBuildLogDto>> GetBuildLogsAsync(Guid id)
@@ -230,6 +234,7 @@ public class ProjectAppService : AbpProjectManagementAppServiceBase, IProjectApp
             TemplateName = project.TemplateName,
             TemplateDisplayName = project.TemplateDisplayName,
             Status = project.Status,
+            CanBuild = ProjectManager.CanBuild(project),
             BuildTime = project.BuildTime,
             BuildError = project.BuildError,
             PackageIconUrl = project.PackageIconUrl,

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using LINGYUN.Abp.ProjectManagement.Templates;
 using Volo.Abp.Application.Dtos;
@@ -45,6 +46,14 @@ public class ProjectBuildResultDto
     public string? BuildError { get; set; }
 }
 
+public class ProjectBuildInputDto
+{
+    /// <summary>
+    /// 构建时用户输入的模板参数, 键为参数键
+    /// </summary>
+    public Dictionary<string, string?> Parameters { get; set; } = new();
+}
+
 public class ProjectViewGenerateDto
 {
     [Required]
@@ -57,9 +66,8 @@ public class ProjectViewGenerateDto
     [Required]
     public string Entity { get; set; } = default!;
 
-    [Required]
     [DynamicStringLength(typeof(TemplateConsts), nameof(TemplateConsts.MaxPackagePathLength))]
-    public string OutputPath { get; set; } = default!;
+    public string? OutputPath { get; set; }
 
     public bool Force { get; set; }
 }
@@ -82,6 +90,11 @@ public class ProjectDto : AuditedEntityDto<Guid>, IHasConcurrencyStamp
     public string TemplateDisplayName { get; set; } = default!;
 
     public BuildStatus Status { get; set; }
+
+    /// <summary>
+    /// 是否允许构建
+    /// </summary>
+    public bool CanBuild { get; set; }
 
     public DateTime? BuildTime { get; set; }
 

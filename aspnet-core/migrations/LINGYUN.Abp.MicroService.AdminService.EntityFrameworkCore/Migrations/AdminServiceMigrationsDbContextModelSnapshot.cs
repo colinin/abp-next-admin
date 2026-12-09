@@ -595,7 +595,7 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("AbpProductBuildLogs", (string)null);
+                    b.ToTable("PJM_ProductBuildLogs", (string)null);
                 });
 
             modelBuilder.Entity("LINGYUN.Abp.ProjectManagement.Projects.Project", b =>
@@ -704,7 +704,7 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_ProjectManagement_Projects_TenantId_Name");
 
-                    b.ToTable("AbpProjects", (string)null);
+                    b.ToTable("PJM_Projects", (string)null);
                 });
 
             modelBuilder.Entity("LINGYUN.Abp.ProjectManagement.Projects.ProjectOption", b =>
@@ -733,7 +733,7 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
 
                     b.HasIndex("ProjectId");
 
-                    b.ToTable("AbpProjectOptions", (string)null);
+                    b.ToTable("PJM_ProjectOptions", (string)null);
                 });
 
             modelBuilder.Entity("LINGYUN.Abp.ProjectManagement.Templates.Template", b =>
@@ -819,7 +819,7 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_ProjectManagement_Templates_TenantId_Name");
 
-                    b.ToTable("AbpTemplates", (string)null);
+                    b.ToTable("PJM_Templates", (string)null);
                 });
 
             modelBuilder.Entity("LINGYUN.Abp.ProjectManagement.Templates.TemplateOption", b =>
@@ -870,7 +870,7 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
 
                     b.HasIndex("TemplateId");
 
-                    b.ToTable("AbpTemplateOptions", (string)null);
+                    b.ToTable("PJM_TemplateOptions", (string)null);
                 });
 
             modelBuilder.Entity("LINGYUN.Abp.Saas.Editions.Edition", b =>

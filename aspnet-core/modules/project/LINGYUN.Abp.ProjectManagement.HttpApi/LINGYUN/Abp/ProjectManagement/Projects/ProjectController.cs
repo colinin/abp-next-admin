@@ -68,52 +68,53 @@ public class ProjectController : AbpProjectManagementControllerBase, IProjectApp
     [HttpPost]
     [Route("{id}/build")]
     [Produces("text/event-stream")]
-    public virtual async Task BuildAsync(Guid id)
+    public virtual async IAsyncEnumerable<string> BuildAsync(
+        Guid id,
+        [FromBody] ProjectBuildInputDto input)
     {
-        Response.ContentType = "text/event-stream";
-        Response.Headers.CacheControl = "no-cache";
-
-        try
+        await foreach (var message in ProjectAppService.BuildAsync(
+            id,
+            input,
+            HttpContext.RequestAborted))
         {
-            await foreach (var message in ProjectAppService.BuildAsync(id, HttpContext.RequestAborted))
-            {
-                await WriteServerSentEventAsync("message", message);
-            }
-
-            var project = await ProjectAppService.GetAsync(id);
-            await WriteServerSentEventAsync("complete", ((int)project.Status).ToString());
-        }
-        catch (OperationCanceledException)
-        {
-            // 客户端已断开
-        }
-        finally
-        {
-            await Response.CompleteAsync();
+            yield return message;
         }
     }
 
     [Authorize(AbpProjectManagementPermissions.Projects.GenerateView)]
     [HttpPost]
     [Route("{id}/generate-view")]
-    public virtual Task<ProjectViewGenerateResultDto> GenerateViewAsync(Guid id, ProjectViewGenerateDto input)
+    [Produces("text/event-stream")]
+    public virtual async IAsyncEnumerable<string> GenerateViewAsync(
+        Guid id,
+        [FromBody] ProjectViewGenerateDto input)
     {
-        return ProjectAppService.GenerateViewAsync(id, input);
+        await foreach (var message in ProjectAppService.GenerateViewAsync(
+            id,
+            input,
+            HttpContext.RequestAborted))
+        {
+            yield return message;
+        }
     }
 
-    protected async virtual Task WriteServerSentEventAsync(string eventName, string message)
+    async IAsyncEnumerable<string> IProjectAppService.GenerateViewAsync(
+        Guid id,
+        ProjectViewGenerateDto input,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        var data = message.Replace("\r", string.Empty).Replace("\n", " ");
-
-        await Response.WriteAsync($"event: {eventName}\ndata: {data}\n\n");
-        await Response.Body.FlushAsync();
+        await foreach (var message in ProjectAppService.GenerateViewAsync(id, input, cancellationToken))
+        {
+            yield return message;
+        }
     }
 
     async IAsyncEnumerable<string> IProjectAppService.BuildAsync(
         Guid id,
+        ProjectBuildInputDto? input,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await foreach (var message in ProjectAppService.BuildAsync(id, cancellationToken))
+        await foreach (var message in ProjectAppService.BuildAsync(id, input, cancellationToken))
         {
             yield return message;
         }

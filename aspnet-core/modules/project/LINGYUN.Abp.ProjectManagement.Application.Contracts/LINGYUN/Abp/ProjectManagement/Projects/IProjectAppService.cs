@@ -23,12 +23,18 @@ public interface IProjectAppService : IApplicationService
     /// <summary>
     /// 构建项目, 实时返回命令执行输出
     /// </summary>
-    IAsyncEnumerable<string> BuildAsync(Guid id, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<string> BuildAsync(
+        Guid id,
+        ProjectBuildInputDto? input = null,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 勾用 cli 生成前端代码
+    /// 调用 cli 生成前端代码, 实时返回命令执行输出
     /// </summary>
-    Task<ProjectViewGenerateResultDto> GenerateViewAsync(Guid id, ProjectViewGenerateDto input);
+    IAsyncEnumerable<string> GenerateViewAsync(
+        Guid id,
+        ProjectViewGenerateDto input,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 获取项目构建日志

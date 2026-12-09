@@ -4,7 +4,7 @@ namespace LINGYUN.Abp.ProjectManagement;
 
 public static class AbpProjectManagementDbProperties
 {
-    public static string DbTablePrefix { get; set; } = AbpCommonDbProperties.DbTablePrefix;
+    public static string DbTablePrefix { get; set; } = "PJM_";
 
     public static string? DbSchema { get; set; } = AbpCommonDbProperties.DbSchema;
 

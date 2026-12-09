@@ -1,4 +1,4 @@
-﻿using Volo.Abp.Data;
+using Volo.Abp.Data;
 using Volo.Abp.MultiTenancy;
 
 namespace LINGYUN.Abp.UI.Navigation.VueVbenAdmin5;
@@ -20,6 +20,7 @@ public class AbpUINavigationVueVbenAdmin5NavigationDefinitionProvider : Navigati
         context.Add(GetWeChatManagement());
         context.Add(GetApprovalFlow());
         context.Add(GetPrintDesigner());
+        context.Add(GetProjectManagement());
         context.Add(GetVbenDemos());
     }
 
@@ -47,6 +48,44 @@ public class AbpUINavigationVueVbenAdmin5NavigationDefinitionProvider : Navigati
         );
 
         return new NavigationDefinition(printDesigner);
+    }
+
+    private static NavigationDefinition GetProjectManagement()
+    {
+        var project = new ApplicationMenu(
+            name: "Vben5Project",
+            displayName: "代码生成器",
+            url: "/project",
+            component: "",
+            description: "代码生成器",
+            order: 14,
+            icon: "mdi:code-braces")
+            .SetProperty("title", "abp.project.title");
+
+        project.AddItem(
+            new ApplicationMenu(
+                name: "Vben5ProjectTemplates",
+                displayName: "模板管理",
+                url: "/project/templates",
+                component: "/project/templates/index",
+                icon: "mdi:file-code-outline",
+                description: "模板管理")
+            .SetProperty("title", "abp.project.templates")
+        );
+
+        project.AddItem(
+            new ApplicationMenu(
+                name: "Vben5ProjectProjects",
+                displayName: "项目管理",
+                url: "/project/projects",
+                component: "/project/projects/index",
+                icon: "mdi:folder-code-outline",
+                description: "项目管理")
+            .SetProperty("title", "abp.project.projects")
+            .SetProperty("keepAlive", "true")
+        );
+
+        return new NavigationDefinition(project);
     }
 
     private static NavigationDefinition GetApprovalFlow()

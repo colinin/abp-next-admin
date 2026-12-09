@@ -26,9 +26,9 @@ public class ProjectViewGenerateArgs
     public string Entity { get; }
 
     /// <summary>
-    /// vben5 根目录
+    /// 前端代码输出目录, 为空时使用 CLI 默认工作目录
     /// </summary>
-    public string OutputPath { get; }
+    public string? OutputPath { get; }
 
     /// <summary>
     /// 是否覆盖已存在的文件
@@ -39,13 +39,13 @@ public class ProjectViewGenerateArgs
         string url,
         string module,
         string entity,
-        string outputPath,
+        string? outputPath = null,
         bool force = false)
     {
         Url = url ?? throw new ArgumentNullException(nameof(url));
         Module = module ?? throw new ArgumentNullException(nameof(module));
         Entity = entity ?? throw new ArgumentNullException(nameof(entity));
-        OutputPath = outputPath ?? throw new ArgumentNullException(nameof(outputPath));
+        OutputPath = outputPath;
         Force = force;
     }
 }
@@ -55,7 +55,7 @@ public class ProjectViewGenerateArgs
 /// </summary>
 public interface IProjectViewGenerator
 {
-    Task<List<string>> GenerateAsync(
+    IAsyncEnumerable<string> GenerateAsync(
         Project project,
         ProjectViewGenerateArgs args,
         CancellationToken cancellationToken = default);

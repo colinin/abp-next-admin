@@ -46,6 +46,8 @@ Configure<AbpProjectManagementOptions>(options =>
     options.AllowedTemplatePackageExtensions = new[] { ".nupkg" };
     // dotnet 命令行
     options.DotnetCommand = "dotnet";
+    // 前端代码生成 CLI 的默认工作目录
+    options.CliWorkingDirectory = Path.Combine(Path.GetTempPath(), "projects");
     // 前端代码生成使用的 cli 命令行
     options.CliCommand = "labp";
     // 构建超时时间(秒)

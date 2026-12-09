@@ -5,6 +5,11 @@ namespace LINGYUN.Abp.ProjectManagement;
 /// </summary>
 public static class AbpProjectManagementErrorCodes
 {
+    /// <summary>
+    /// 错误码命名空间
+    /// </summary>
+    public const string Namespace = "ProjectManagement";
+
     public static class Template
     {
         /// <summary>
@@ -59,5 +64,10 @@ public static class AbpProjectManagementErrorCodes
         /// 项目正在构建中
         /// </summary>
         public const string Building = "ProjectManagement:002504";
+
+        /// <summary>
+        /// 项目已经构建成功, 不允许重复构建
+        /// </summary>
+        public const string AlreadyBuilt = "ProjectManagement:002505";
     }
 }

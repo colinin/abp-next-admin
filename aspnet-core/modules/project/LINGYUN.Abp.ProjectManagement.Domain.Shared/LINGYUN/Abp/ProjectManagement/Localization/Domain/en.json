@@ -59,10 +59,12 @@
     "Module": "Module",
     "Entity": "Entity",
     "OutputPath": "Output Path",
+    "DefaultOutputPath": "Default build directory /vben5",
     "Force": "Force",
     "SelectFile": "Select File",
     "Upload": "Upload",
     "GenerateViewSuccess": "The frontend code was generated successfully",
+    "GenerateViewFailed": "Failed to generate the frontend code",
     "Build": "Build",
     "Rebuild": "Rebuild",
     "BuildLogs": "Build Logs",
@@ -91,6 +93,7 @@
     "ProjectManagement:002502": "Missing required template options: {Options}",
     "ProjectManagement:002503": "The template of project {Name} was not found!",
     "ProjectManagement:002504": "The project {Name} is building, please wait...",
+    "ProjectManagement:002505": "The project {Name} has already been built and cannot be built again!",
 
     "AddOption": "Add Option",
     "Required": "This field is required"

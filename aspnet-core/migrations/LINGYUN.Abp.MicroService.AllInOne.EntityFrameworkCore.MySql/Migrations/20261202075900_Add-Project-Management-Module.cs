@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
+namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.MySql.Migrations
 {
     /// <inheritdoc />
     public partial class AddProjectManagementModule : Migration
@@ -12,8 +12,20 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AlterColumn<Guid>(
+                name: "EntityId",
+                table: "Demo_BooksAuths",
+                type: "char(64)",
+                maxLength: 64,
+                nullable: false,
+                collation: "ascii_general_ci",
+                oldClrType: typeof(string),
+                oldType: "char(64)",
+                oldMaxLength: 64)
+                .OldAnnotation("MySql:CharSet", "utf8mb4");
+
             migrationBuilder.CreateTable(
-                name: "AbpProjects",
+                name: "PJM_Projects",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
@@ -51,12 +63,12 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AbpProjects", x => x.Id);
+                    table.PrimaryKey("PK_PJM_Projects", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "AbpTemplates",
+                name: "PJM_Templates",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
@@ -73,6 +85,8 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Enabled = table.Column<bool>(type: "tinyint(1)", nullable: false),
                     Sort = table.Column<int>(type: "int", nullable: false),
+                    PackagePath = table.Column<string>(type: "varchar(1024)", maxLength: 1024, nullable: true)
+                        .Annotation("MySql:CharSet", "utf8mb4"),
                     ExtraProperties = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     ConcurrencyStamp = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: false)
@@ -84,12 +98,12 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AbpTemplates", x => x.Id);
+                    table.PrimaryKey("PK_PJM_Templates", x => x.Id);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "AbpProductBuildLogs",
+                name: "PJM_ProductBuildLogs",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -102,18 +116,18 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AbpProductBuildLogs", x => x.Id);
+                    table.PrimaryKey("PK_PJM_ProductBuildLogs", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AbpProductBuildLogs_AbpProjects_ProjectId",
+                        name: "FK_PJM_ProductBuildLogs_PJM_Projects_ProjectId",
                         column: x => x.ProjectId,
-                        principalTable: "AbpProjects",
+                        principalTable: "PJM_Projects",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "AbpProjectOptions",
+                name: "PJM_ProjectOptions",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -126,18 +140,18 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AbpProjectOptions", x => x.Id);
+                    table.PrimaryKey("PK_PJM_ProjectOptions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AbpProjectOptions_AbpProjects_ProjectId",
+                        name: "FK_PJM_ProjectOptions_PJM_Projects_ProjectId",
                         column: x => x.ProjectId,
-                        principalTable: "AbpProjects",
+                        principalTable: "PJM_Projects",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateTable(
-                name: "AbpTemplateOptions",
+                name: "PJM_TemplateOptions",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "char(36)", nullable: false, collation: "ascii_general_ci"),
@@ -158,45 +172,45 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_AbpTemplateOptions", x => x.Id);
+                    table.PrimaryKey("PK_PJM_TemplateOptions", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_AbpTemplateOptions_AbpTemplates_TemplateId",
+                        name: "FK_PJM_TemplateOptions_PJM_Templates_TemplateId",
                         column: x => x.TemplateId,
-                        principalTable: "AbpTemplates",
+                        principalTable: "PJM_Templates",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
             migrationBuilder.CreateIndex(
-                name: "IX_AbpProductBuildLogs_ProjectId",
-                table: "AbpProductBuildLogs",
+                name: "IX_PJM_ProductBuildLogs_ProjectId",
+                table: "PJM_ProductBuildLogs",
                 column: "ProjectId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_AbpProjectOptions_ProjectId",
-                table: "AbpProjectOptions",
+                name: "IX_PJM_ProjectOptions_ProjectId",
+                table: "PJM_ProjectOptions",
                 column: "ProjectId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_AbpProjects_TemplateId",
-                table: "AbpProjects",
+                name: "IX_PJM_Projects_TemplateId",
+                table: "PJM_Projects",
                 column: "TemplateId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProjectManagement_Projects_TenantId_Name",
-                table: "AbpProjects",
+                table: "PJM_Projects",
                 columns: new[] { "TenantId", "Name" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_AbpTemplateOptions_TemplateId",
-                table: "AbpTemplateOptions",
+                name: "IX_PJM_TemplateOptions_TemplateId",
+                table: "PJM_TemplateOptions",
                 column: "TemplateId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_ProjectManagement_Templates_TenantId_Name",
-                table: "AbpTemplates",
+                table: "PJM_Templates",
                 columns: new[] { "TenantId", "Name" },
                 unique: true);
         }
@@ -205,19 +219,31 @@ namespace LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "AbpProductBuildLogs");
+                name: "PJM_ProductBuildLogs");
 
             migrationBuilder.DropTable(
-                name: "AbpProjectOptions");
+                name: "PJM_ProjectOptions");
 
             migrationBuilder.DropTable(
-                name: "AbpTemplateOptions");
+                name: "PJM_TemplateOptions");
 
             migrationBuilder.DropTable(
-                name: "AbpProjects");
+                name: "PJM_Projects");
 
             migrationBuilder.DropTable(
-                name: "AbpTemplates");
+                name: "PJM_Templates");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "EntityId",
+                table: "Demo_BooksAuths",
+                type: "char(64)",
+                maxLength: 64,
+                nullable: false,
+                oldClrType: typeof(Guid),
+                oldType: "char(64)",
+                oldMaxLength: 64)
+                .Annotation("MySql:CharSet", "utf8mb4")
+                .OldAnnotation("Relational:Collation", "ascii_general_ci");
         }
     }
 }

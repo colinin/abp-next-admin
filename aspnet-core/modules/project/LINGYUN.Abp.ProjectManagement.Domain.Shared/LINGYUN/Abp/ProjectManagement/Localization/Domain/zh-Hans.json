@@ -59,10 +59,12 @@
     "Module": "模块名称",
     "Entity": "实体名称",
     "OutputPath": "输出目录",
+    "DefaultOutputPath": "默认构建目录 /vben5",
     "Force": "强制覆盖",
     "SelectFile": "选择文件",
     "Upload": "上传",
     "GenerateViewSuccess": "前端代码生成成功",
+    "GenerateViewFailed": "前端代码生成失败",
     "Build": "构建",
     "Rebuild": "重新构建",
     "BuildLogs": "构建日志",
@@ -91,6 +93,7 @@
     "ProjectManagement:002502": "缺少必要的模板参数: {Options}",
     "ProjectManagement:002503": "未找到项目 {Name} 引用的模板!",
     "ProjectManagement:002504": "项目 {Name} 正在构建中, 请稍候...",
+    "ProjectManagement:002505": "项目 {Name} 已构建完成, 不允许重复构建!",
 
     "AddOption": "添加选项",
     "Required": "此项为必填项"
