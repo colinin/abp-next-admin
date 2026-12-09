@@ -4,13 +4,20 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using Volo.Abp.Authorization;
+using Volo.Abp.Features;
+using Volo.Abp.GlobalFeatures;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.VirtualFileSystem;
 
 namespace LINGYUN.Abp.AI.Tools;
 
-[DependsOn(typeof(AbpAICoreModule))]
+[DependsOn(
+    typeof(AbpAICoreModule),
+    typeof(AbpAuthorizationAbstractionsModule),
+    typeof(AbpFeaturesModule),
+    typeof(AbpGlobalFeaturesModule))]
 public class AbpAIToolsModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)
