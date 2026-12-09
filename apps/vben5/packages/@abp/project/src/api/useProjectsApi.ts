@@ -17,17 +17,11 @@ export function useProjectsApi() {
   const { cancel, request } = useRequest();
   const { requestSSE } = useSseRequest();
 
-  /**
-   * 通过 SSE 实时读取命令执行输出
-   */
-  async function streamPost(
-    path: string,
-    body: unknown,
+  function createParser(
     onMessage: (message: string) => void,
     onComplete?: (data: string) => void,
-    signal?: AbortSignal,
-  ): Promise<void> {
-    const parser = useSseParser(({ data, event }) => {
+  ) {
+    return useSseParser(({ data, event }) => {
       if (event === 'complete') {
         onComplete?.(data);
       } else if (event === 'error') {
@@ -36,17 +30,6 @@ export function useProjectsApi() {
       } else {
         onMessage(data);
       }
-    });
-
-    await requestSSE(path, body, {
-      headers: {
-        'content-type': 'application/json',
-      },
-      onEnd() {
-        parser.flush();
-      },
-      onMessage: parser.feed,
-      signal,
     });
   }
   /**
@@ -59,13 +42,18 @@ export function useProjectsApi() {
     onComplete?: (status: string) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    await streamPost(
-      `/api/project-management/projects/${id}/build`,
-      input,
-      onMessage,
-      onComplete,
+    const parser = createParser(onMessage, onComplete);
+
+    await requestSSE(`/api/project-management/projects/${id}/build`, input, {
+      headers: {
+        'content-type': 'application/json',
+      },
+      onEnd() {
+        parser.flush();
+      },
+      onMessage: parser.feed,
       signal,
-    );
+    });
   }
 
   /**
@@ -78,12 +66,21 @@ export function useProjectsApi() {
     onComplete?: (data: string) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    await streamPost(
+    const parser = createParser(onMessage, onComplete);
+
+    await requestSSE(
       `/api/project-management/projects/${id}/generate-view`,
       input,
-      onMessage,
-      onComplete,
-      signal,
+      {
+        headers: {
+          'content-type': 'application/json',
+        },
+        onEnd() {
+          parser.flush();
+        },
+        onMessage: parser.feed,
+        signal,
+      },
     );
   }
 
