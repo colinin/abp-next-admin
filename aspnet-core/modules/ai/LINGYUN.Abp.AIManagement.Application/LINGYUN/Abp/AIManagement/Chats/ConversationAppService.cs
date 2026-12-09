@@ -1,6 +1,8 @@
-﻿using LINGYUN.Abp.AIManagement.Chats.Dtos;
+﻿using LINGYUN.Abp.AI.Models;
+using LINGYUN.Abp.AIManagement.Chats.Dtos;
 using LINGYUN.Abp.AIManagement.Localization;
 using LINGYUN.Abp.AIManagement.Permissions;
+using LINGYUN.Abp.AIManagement.Tokens;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using System;
@@ -26,14 +28,17 @@ public class ConversationAppService :
     IConversationAppService
 {
     private readonly ITextChatMessageRecordRepository _textChatMessageRepository;
+    private readonly ITokenUsageRecordRepository _tokenUsageRecordRepository;
     private readonly ConversationCleanupOptions _cleanupOptions;
     public ConversationAppService(
         ITextChatMessageRecordRepository textChatMessageRepository,
+        ITokenUsageRecordRepository tokenUsageRecordRepository,
         IRepository<ConversationRecord, Guid> repository,
         IOptions<ConversationCleanupOptions> cleanupOptions) 
         : base(repository)
     {
         _textChatMessageRepository = textChatMessageRepository;
+        _tokenUsageRecordRepository = tokenUsageRecordRepository;
         _cleanupOptions = cleanupOptions.Value;
 
         LocalizationResource = typeof(AIManagementResource);
@@ -57,6 +62,13 @@ public class ConversationAppService :
 
         return new ListResultDto<TextChatMessageDto>(
             ObjectMapper.Map<List<TextChatMessageRecord>, List<TextChatMessageDto>>(textChatMessages));
+    }
+
+    public async virtual Task<ConversationTokenUsageDto> GetTokenUsageAsync(Guid id)
+    {
+        var tokenUsage = await _tokenUsageRecordRepository.GetConversationTokenUsageAsync(id);
+
+        return ObjectMapper.Map<ConversationTokenUsage, ConversationTokenUsageDto>(tokenUsage);
     }
 
     protected async override Task<IQueryable<ConversationRecord>> CreateFilteredQueryAsync(ConversationGetListInput input)

@@ -29,6 +29,25 @@ public class EfCoreTokenUsageRecordRepository : EfCoreRepository<IAIManagementDb
             .FirstOrDefaultAsync(GetCancellationToken(cancellationToken));
     }
 
+    public async virtual Task<ConversationTokenUsage> GetConversationTokenUsageAsync(
+        Guid conversationId,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Where(x => x.ConversationId == conversationId)
+            .GroupBy(x => x.ConversationId)
+            .Select(g => new ConversationTokenUsage
+            {
+                ConversationId = g.Key,
+                InputTokenCount = g.Sum(x => x.InputTokenCount),
+                OutputTokenCount = g.Sum(x => x.OutputTokenCount),
+                TotalTokenCount = g.Sum(x => x.TotalTokenCount),
+                ReasoningTokenCount = g.Sum(x => x.ReasoningTokenCount),
+                CachedInputTokenCount = g.Sum(x => x.CachedInputTokenCount),
+            })
+            .FirstAsync(GetCancellationToken(cancellationToken));
+    }
+
     public async virtual Task<int> GetCountAsync(
         ISpecification<TokenUsageRecord> specification,
         CancellationToken cancellationToken = default)

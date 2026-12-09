@@ -1,4 +1,4 @@
-﻿{
+{
   "culture": "en",
   "texts": {
     "Permission:AIManagement": "Artificia Intelligence",
@@ -24,6 +24,16 @@
     "ChatWelcomeTitle": "Hello, what can I do for you today?",
     "ChatWelcomeMessage": "Send your question to start a new AI conversation.",
     "ChatSendMessage": "Please click the button or press the Enter key to send the message.",
+    "TokenUsage:Total": "Total",
+    "TokenUsage:Title": "Token usage",
+    "TokenUsage:TotalUsage": "Total",
+    "TokenUsage:CacheHit": "Cache hit",
+    "TokenUsage:UncachedInput": "Uncached input",
+    "TokenUsage:CacheRead": "Cache read",
+    "TokenUsage:Input": "Input",
+    "TokenUsage:Output": "Output",
+    "TokenUsage:Cached": "Cached",
+    "TokenUsage:Reasoning": "Reasoning",
     "Workspaces": "Workspaces",
     "Workspaces:New": "New Workspace",
     "Workspaces:Edit": "Edit Workspace",

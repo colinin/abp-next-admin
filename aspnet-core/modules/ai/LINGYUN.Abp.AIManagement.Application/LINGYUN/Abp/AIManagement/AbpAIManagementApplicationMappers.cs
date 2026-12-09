@@ -1,5 +1,6 @@
 ﻿using LINGYUN.Abp.AIManagement.Chats;
 using LINGYUN.Abp.AIManagement.Chats.Dtos;
+using LINGYUN.Abp.AIManagement.Tokens;
 using LINGYUN.Abp.AIManagement.Tools;
 using LINGYUN.Abp.AIManagement.Tools.Dtos;
 using LINGYUN.Abp.AIManagement.Workspaces;
@@ -67,4 +68,12 @@ public partial class AIToolDefinitionRecordToAIToolDefinitionRecordDtoMapper : M
     {
         destination.IsStatic = source.GetProperty(nameof(AIToolDefinitionRecordDto.IsStatic), true);
     }
+}
+
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class ConversationTokenUsageToConversationTokenUsageDtoMapper : MapperBase<ConversationTokenUsage, ConversationTokenUsageDto>
+{
+    public override partial ConversationTokenUsageDto Map(ConversationTokenUsage source);
+
+    public override partial void Map(ConversationTokenUsage source, ConversationTokenUsageDto destination);
 }

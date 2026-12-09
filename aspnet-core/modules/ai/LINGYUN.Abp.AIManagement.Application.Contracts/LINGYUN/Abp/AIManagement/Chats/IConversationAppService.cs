@@ -14,4 +14,6 @@ public interface IConversationAppService :
         ConversationUpdateDto>
 {
     Task<ListResultDto<TextChatMessageDto>> GetChatMessagesAsync(Guid id);
+
+    Task<ConversationTokenUsageDto> GetTokenUsageAsync(Guid id);
 }
