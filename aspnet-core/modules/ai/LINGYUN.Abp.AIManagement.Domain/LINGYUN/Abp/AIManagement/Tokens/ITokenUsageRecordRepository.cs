@@ -13,6 +13,10 @@ public interface ITokenUsageRecordRepository : IBasicRepository<TokenUsageRecord
         Guid? messageId,
         CancellationToken cancellationToken = default);
 
+    Task<ConversationTokenUsage> GetConversationTokenUsageAsync(
+        Guid conversationId,
+        CancellationToken cancellationToken = default);
+
     Task<int> GetCountAsync(
         ISpecification<TokenUsageRecord> specification,
         CancellationToken cancellationToken = default);

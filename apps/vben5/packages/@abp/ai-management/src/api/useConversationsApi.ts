@@ -5,6 +5,7 @@ import type {
   ConversationCreateDto,
   ConversationDto,
   ConversationGetPagedListInput,
+  ConversationTokenUsageDto,
   ConversationUpdateDto,
 } from '../types/conversations';
 
@@ -59,6 +60,20 @@ export function useConversationsApi() {
   }
 
   /**
+   * 获取会话Token用量
+   * @param id 会话id
+   * @returns 会话Token用量
+   */
+  function getTokenUsageApi(id: string): Promise<ConversationTokenUsageDto> {
+    return request<ConversationTokenUsageDto>(
+      `/api/ai-management/chats/conversations/${id}/token-usage`,
+      {
+        method: 'GET',
+      },
+    );
+  }
+
+  /**
    * 删除会话
    * @param id 会话id
    */
@@ -102,6 +117,7 @@ export function useConversationsApi() {
     deleteApi,
     getApi,
     getChatMessagesApi,
+    getTokenUsageApi,
     getPagedListApi,
     updateApi,
   };

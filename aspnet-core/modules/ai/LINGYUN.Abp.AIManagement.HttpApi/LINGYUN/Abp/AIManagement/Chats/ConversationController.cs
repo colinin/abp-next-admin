@@ -55,6 +55,12 @@ public class ConversationController : AbpControllerBase, IConversationAppService
         return _service.GetChatMessagesAsync(id);
     }
 
+    [HttpGet("{id}/token-usage")]
+    public virtual Task<ConversationTokenUsageDto> GetTokenUsageAsync(Guid id)
+    {
+        return _service.GetTokenUsageAsync(id);
+    }
+
     [HttpPut("{id}")]
     [Authorize(AIManagementPermissionNames.Conversation.Update)]
     public virtual Task<ConversationDto> UpdateAsync(Guid id, ConversationUpdateDto input)
