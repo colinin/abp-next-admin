@@ -90,13 +90,11 @@ public class WrapResultChecker : IWrapResultChecker, ISingletonDependency
     {
         if (descriptor is ControllerActionDescriptor controllerActionDescriptor)
         {
-            // SSE 动作由 AbpSseResultFilter 转换为 AbpSseResult, 不参与 Wrapper 结果包装
-            if (IsSseReturnType(controllerActionDescriptor.MethodInfo.ReturnType))
-            {
-                return false;
-            }
+            // SSE 动作需要进入 ObjectActionResultWrapper 转换为 AbpSseResult,
+            // 但其返回类型不是 ObjectResult, 需要绕过 HasObjectResult 检查
+            var isSseReturnType = IsSseReturnType(controllerActionDescriptor.MethodInfo.ReturnType);
 
-            if (checkReturnType && !descriptor.HasObjectResult())
+            if (checkReturnType && !isSseReturnType && !descriptor.HasObjectResult())
             {
                 return false;
             }

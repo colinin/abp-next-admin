@@ -39,8 +39,6 @@ public class AbpAspNetCoreMvcWrapperModule : AbpModule
         {
             // Wrap Result Filter
             mvcOptions.Filters.AddService(typeof(AbpWrapResultFilter));
-            // SSE Result Filter
-            mvcOptions.Filters.AddService(typeof(AbpSseResultFilter));
         });
 
         Configure<AbpWrapperOptions>(options =>
