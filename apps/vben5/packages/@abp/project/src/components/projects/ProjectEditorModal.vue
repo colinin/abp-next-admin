@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script lang="ts" setup>
 import type { FormInstance } from 'ant-design-vue';
 
 import type {
@@ -7,7 +7,7 @@ import type {
   ProjectOptionDto,
   UpdateProjectDto,
 } from '../../types/projects';
-import type { TemplateDto, TemplateOptionDto } from '../../types/templates';
+import type { TemplateDto } from '../../types/templates';
 
 import { computed, reactive, ref, useTemplateRef } from 'vue';
 
@@ -15,12 +15,11 @@ import { useVbenModal } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
 import { getModalData, useNotifications } from '@abp/core';
-import { Empty, Form, Input, Select, Switch } from 'ant-design-vue';
+import { Form, Input, Select } from 'ant-design-vue';
 
 import { useProjectsApi } from '../../api/useProjectsApi';
 import { useTemplatesApi } from '../../api/useTemplatesApi';
 import { RepositoryType } from '../../types/projects';
-import { TemplateOptionType } from '../../types/templates';
 
 defineOptions({
   name: 'ProjectEditorModal',
@@ -43,18 +42,16 @@ type ProjectFormState = {
   version: string;
 };
 
-const { toastError, toastSuccess } = useNotifications();
+const { toastSuccess } = useNotifications();
 const { createApi, getApi, updateApi } = useProjectsApi();
 const { getPagedListApi: getTemplatesApi } = useTemplatesApi();
 
 const formRef = useTemplateRef<FormInstance>('form');
 const templates = ref<TemplateDto[]>([]);
 const editingProject = ref<ProjectDto>();
-const projectOptions = ref<ProjectOptionDto[]>([]);
+const existingOptions = ref<ProjectOptionDto[]>([]);
 const isEdit = ref(false);
 const formState = reactive<ProjectFormState>(createDefaultFormState());
-const optionTexts = reactive<Record<string, string>>({});
-const optionBools = reactive<Record<string, boolean>>({});
 
 const repositoryTypeOptions = [
   {
@@ -84,26 +81,6 @@ const templateSelectOptions = computed(() => {
   return options;
 });
 
-/** 选中的模板选项；编辑旧项目而模板已禁用时，退化为项目自身的选项定义 */
-const optionDefinitions = computed<TemplateOptionDto[]>(() => {
-  const template = templates.value.find(
-    (item) => item.id === formState.templateId,
-  );
-  if (template) {
-    return [...template.options].sort((x, y) => x.sort - y.sort);
-  }
-  return projectOptions.value.map((option, index) => {
-    return {
-      defaultValue: option.value,
-      id: option.key,
-      key: option.key,
-      optional: true,
-      sort: index,
-      type: TemplateOptionType.Input,
-    };
-  });
-});
-
 function createDefaultFormState(): ProjectFormState {
   return {
     name: '',
@@ -118,7 +95,7 @@ function createDefaultFormState(): ProjectFormState {
 }
 
 const [Modal, modalApi] = useVbenModal<Partial<ProjectDto>>({
-  class: 'w-[800px]',
+  class: 'w-[640px]',
   onCancel: () => {
     modalApi.close();
   },
@@ -133,46 +110,6 @@ const [Modal, modalApi] = useVbenModal<Partial<ProjectDto>>({
   title: $t('AbpProjectManagement.Projects:AddNew'),
 });
 
-function getChoiceOptions(option: TemplateOptionDto) {
-  return (option.choices ?? '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .map((item) => {
-      return {
-        label: item,
-        value: item,
-      };
-    });
-}
-
-function rebuildOptionValues(preset: ProjectOptionDto[] = []) {
-  for (const key of Object.keys(optionTexts)) {
-    delete optionTexts[key];
-  }
-  for (const key of Object.keys(optionBools)) {
-    delete optionBools[key];
-  }
-  const presetMap = new Map(preset.map((item) => [item.key, item.value]));
-  for (const option of optionDefinitions.value) {
-    if (option.type === TemplateOptionType.Empty) {
-      const presetValue = presetMap.get(option.key);
-      optionBools[option.key] =
-        presetValue === undefined
-          ? option.defaultValue === 'true'
-          : presetValue === 'true';
-      continue;
-    }
-    optionTexts[option.key] =
-      presetMap.get(option.key) ?? option.defaultValue ?? '';
-  }
-}
-
-function onTemplateChange(value?: unknown) {
-  formState.templateId = typeof value === 'string' ? value : undefined;
-  rebuildOptionValues();
-}
-
 function applyProject(project: ProjectDto) {
   isEdit.value = true;
   editingProject.value = project;
@@ -184,16 +121,14 @@ function applyProject(project: ProjectDto) {
   formState.packageLicenseExpression = project.packageLicenseExpression ?? '';
   formState.repositoryType = project.repositoryType;
   formState.repositoryUrl = project.repositoryUrl ?? '';
-  projectOptions.value = project.options ?? [];
-  rebuildOptionValues(projectOptions.value);
+  existingOptions.value = project.options ?? [];
 }
 
 function resetForm() {
   isEdit.value = false;
   editingProject.value = undefined;
-  projectOptions.value = [];
+  existingOptions.value = [];
   Object.assign(formState, createDefaultFormState());
-  rebuildOptionValues();
   formRef.value?.clearValidate();
 }
 
@@ -223,46 +158,9 @@ async function onInit() {
   }
 }
 
-function validateRequiredOptions(): boolean {
-  for (const option of optionDefinitions.value) {
-    if (option.optional) {
-      continue;
-    }
-    const hasValue =
-      option.type === TemplateOptionType.Empty
-        ? optionBools[option.key] === true
-        : Boolean(optionTexts[option.key]?.trim());
-    if (!hasValue) {
-      toastError(
-        `${option.description ?? option.key}: ${$t('AbpProjectManagement.Required')}`,
-      );
-      return false;
-    }
-  }
-  return true;
-}
-
-function getOptionPayload(): ProjectOptionDto[] {
-  const options: ProjectOptionDto[] = [];
-  for (const option of optionDefinitions.value) {
-    if (option.type === TemplateOptionType.Empty) {
-      options.push({
-        key: option.key,
-        value: optionBools[option.key] ? 'true' : 'false',
-      });
-      continue;
-    }
-    const value = optionTexts[option.key]?.trim();
-    if (value) {
-      options.push({ key: option.key, value });
-    }
-  }
-  return options;
-}
-
 function getBasePayload() {
   return {
-    options: getOptionPayload(),
+    options: existingOptions.value,
     packageIconUrl: formState.packageIconUrl || undefined,
     packageLicenseExpression: formState.packageLicenseExpression || undefined,
     packageProjectUrl: formState.packageProjectUrl || undefined,
@@ -290,9 +188,6 @@ async function onSubmit() {
   try {
     await formRef.value?.validate();
   } catch {
-    return;
-  }
-  if (!validateRequiredOptions()) {
     return;
   }
   modalApi.setState({ submitting: true });
@@ -344,7 +239,6 @@ async function onSubmit() {
           allow-clear
           :disabled="isEdit"
           :options="templateSelectOptions"
-          @change="onTemplateChange"
         />
       </FormItem>
       <FormItem
@@ -409,37 +303,6 @@ async function onSubmit() {
           autocomplete="off"
         />
       </FormItem>
-      <div class="mb-2 mt-4 border-t pt-3">
-        <h3 class="mb-3 text-base font-medium">
-          {{ $t('AbpProjectManagement.ProjectOptions') }}
-        </h3>
-        <template v-if="optionDefinitions.length > 0">
-          <FormItem
-            v-for="option in optionDefinitions"
-            :key="option.id"
-            :label="option.description || option.key"
-            :required="!option.optional"
-          >
-            <Select
-              v-if="option.type === TemplateOptionType.Options"
-              v-model:value="optionTexts[option.key]"
-              :options="getChoiceOptions(option)"
-              allow-clear
-            />
-            <Switch
-              v-else-if="option.type === TemplateOptionType.Empty"
-              v-model:checked="optionBools[option.key]"
-            />
-            <Input
-              v-else
-              v-model:value="optionTexts[option.key]"
-              allow-clear
-              autocomplete="off"
-            />
-          </FormItem>
-        </template>
-        <Empty v-else :description="$t('AbpProjectManagement.NoData')" />
-      </div>
     </Form>
   </Modal>
 </template>

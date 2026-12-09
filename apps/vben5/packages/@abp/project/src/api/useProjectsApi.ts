@@ -3,11 +3,11 @@ import type { ListResultDto, PagedResultDto } from '@abp/core';
 import type {
   CreateProjectDto,
   GetProjectPagedListInput,
+  ProjectBuildInputDto,
   ProjectBuildLogDto,
   ProjectDto,
   ProjectItemDto,
   ProjectViewGenerateDto,
-  ProjectViewGenerateResultDto,
   UpdateProjectDto,
 } from '../types/projects';
 
@@ -21,12 +21,13 @@ export function useProjectsApi() {
   const { cancel, request } = useRequest();
 
   /**
-   * 通过 SSE 实时获取项目构建输出
+   * 通过 SSE 实时读取命令执行输出
    */
-  async function buildApi(
-    id: string,
+  async function streamPost(
+    path: string,
+    body: unknown,
     onMessage: (message: string) => void,
-    onComplete?: (status: string) => void,
+    onComplete?: (data: string) => void,
     signal?: AbortSignal,
   ): Promise<void> {
     const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
@@ -37,6 +38,7 @@ export function useProjectsApi() {
 
     const headers: Record<string, string> = {
       Accept: 'text/event-stream',
+      'Content-Type': 'application/json',
     };
 
     if (accessStore.accessToken) {
@@ -48,14 +50,12 @@ export function useProjectsApi() {
       headers.__tenant = abpStore.tenantId;
     }
 
-    const response = await fetch(
-      `${baseURL}/api/project-management/projects/${id}/build`,
-      {
-        headers,
-        method: 'POST',
-        signal,
-      },
-    );
+    const response = await fetch(`${baseURL}${path}`, {
+      body: JSON.stringify(body),
+      headers,
+      method: 'POST',
+      signal,
+    });
 
     if (!response.ok) {
       throw new Error(await response.text());
@@ -90,6 +90,9 @@ export function useProjectsApi() {
               const data = line.slice(5).trimStart();
               if (eventName === 'complete') {
                 onComplete?.(data);
+              } else if (eventName === 'error') {
+                onMessage(data);
+                onComplete?.('error');
               } else {
                 onMessage(data);
               }
@@ -102,17 +105,41 @@ export function useProjectsApi() {
     }
   }
 
-  function generateViewApi(
+  /**
+   * 通过 SSE 实时获取项目构建输出
+   */
+  async function buildApi(
+    id: string,
+    input: ProjectBuildInputDto,
+    onMessage: (message: string) => void,
+    onComplete?: (status: string) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    await streamPost(
+      `/api/project-management/projects/${id}/build`,
+      input,
+      onMessage,
+      onComplete,
+      signal,
+    );
+  }
+
+  /**
+   * 通过 SSE 实时获取前端代码生成输出
+   */
+  async function generateViewApi(
     id: string,
     input: ProjectViewGenerateDto,
-  ): Promise<ProjectViewGenerateResultDto> {
-    return request<ProjectViewGenerateResultDto>(
+    onMessage: (message: string) => void,
+    onComplete?: (data: string) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    await streamPost(
       `/api/project-management/projects/${id}/generate-view`,
-      {
-        data: input,
-        method: 'POST',
-        timeout: 300_000,
-      },
+      input,
+      onMessage,
+      onComplete,
+      signal,
     );
   }
 

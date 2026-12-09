@@ -7,11 +7,11 @@ import type {
 
 import { computed, ref } from 'vue';
 
-import { useVbenDrawer } from '@vben/common-ui';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { createIconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { formatToDateTime, getModalData, useNotifications } from '@abp/core';
+import { formatToDateTime, getModalData } from '@abp/core';
 import { PropertyTable } from '@abp/ui';
 import {
   Button,
@@ -20,6 +20,7 @@ import {
   Empty,
   List,
   ListItem,
+  Tabs,
   Tag,
 } from 'ant-design-vue';
 
@@ -27,6 +28,7 @@ import { useProjectsApi } from '../../api/useProjectsApi';
 import { AbpProjectManagementPermissions } from '../../constants/permissions';
 import { BuildStatus, RepositoryType } from '../../types/projects';
 import { saveBlob } from '../../utils/download';
+import ProjectBuildModal from './ProjectBuildModal.vue';
 
 defineOptions({
   name: 'ProjectDetailDrawer',
@@ -38,15 +40,13 @@ const emit = defineEmits<{
 
 const FileOutlined = createIconifyIcon('ant-design:file-outlined');
 const FolderOutlined = createIconifyIcon('ant-design:folder-outlined');
+const TabPane = Tabs.TabPane;
 
-const { toastError, toastSuccess } = useNotifications();
-const { buildApi, downloadApi, getApi, getBuildLogsApi, getItemsApi } =
-  useProjectsApi();
+const { downloadApi, getApi, getBuildLogsApi, getItemsApi } = useProjectsApi();
 
 const project = ref<ProjectDto>();
 const buildLogs = ref<ProjectBuildLogDto[]>([]);
 const outputItems = ref<ProjectItemDto[]>([]);
-const building = ref(false);
 
 const statusInfo = computed(() => {
   switch (project.value?.status) {
@@ -86,7 +86,7 @@ const projectOptionMap = computed<Record<string, string>>(() => {
 });
 
 const [Drawer, drawerApi] = useVbenDrawer<Partial<ProjectDto>>({
-  class: 'w-[720px]',
+  class: 'w-[800px]',
   onOpenChange: async (isOpen) => {
     if (isOpen) {
       await onInit();
@@ -162,30 +162,25 @@ async function onRefresh() {
   }
 }
 
+const [ProjectBuildModalWrapper, projectBuildApi] = useVbenModal<
+  Partial<ProjectDto>
+>({
+  connectedComponent: ProjectBuildModal,
+});
+
+async function onBuildChanged() {
+  await onRefresh();
+  emit('change');
+}
+
 async function onBuild() {
   const current = project.value;
   if (!current) {
     return;
   }
-  building.value = true;
-  try {
-    await buildApi(current.id, (message) => {
-      buildLogs.value.push({
-        creationTime: new Date().toISOString(),
-        id: buildLogs.value.length + 1,
-        level: 2,
-        message,
-        projectId: current.id,
-      });
-    });
-    toastSuccess($t('AbpProjectManagement.BuildSuccess'));
-    await onRefresh();
-    emit('change');
-  } catch (error) {
-    toastError($t('AbpProjectManagement.BuildFailed'));
-  } finally {
-    building.value = false;
-  }
+
+  projectBuildApi.setData(current);
+  projectBuildApi.open();
 }
 
 async function onDownload() {
@@ -206,137 +201,150 @@ async function onDownload() {
 <template>
   <Drawer>
     <template v-if="project">
-      <Descriptions
-        bordered
-        :column="1"
-        :label-style="{ minWidth: '140px' }"
-        size="small"
-      >
-        <DescriptionsItem :label="$t('AbpProjectManagement.DisplayName:Name')">
-          {{ project.name }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          :label="$t('AbpProjectManagement.DisplayName:Template')"
+      <Tabs default-active-key="basic" size="small">
+        <TabPane
+          key="basic"
+          :tab="$t('AbpProjectManagement.BasicInfo')"
+          force-render
         >
-          {{ project.templateDisplayName ?? project.templateName }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          :label="$t('AbpProjectManagement.DisplayName:Version')"
-        >
-          {{ project.version }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          :label="$t('AbpProjectManagement.DisplayName:Status')"
-        >
-          <Tag :color="statusInfo.color">{{ statusInfo.label }}</Tag>
-        </DescriptionsItem>
-        <DescriptionsItem
-          :label="$t('AbpProjectManagement.DisplayName:BuildTime')"
-        >
-          {{ project.buildTime ? formatToDateTime(project.buildTime) : '' }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          v-if="project.buildError"
-          :label="$t('AbpProjectManagement.DisplayName:BuildError')"
-        >
-          <pre class="max-w-full whitespace-pre-wrap break-all text-xs">{{
-            project.buildError
-          }}</pre>
-        </DescriptionsItem>
-        <DescriptionsItem
-          v-if="project.packageIconUrl"
-          :label="$t('AbpProjectManagement.DisplayName:PackageIconUrl')"
-        >
-          {{ project.packageIconUrl }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          v-if="project.packageProjectUrl"
-          :label="$t('AbpProjectManagement.DisplayName:PackageProjectUrl')"
-        >
-          {{ project.packageProjectUrl }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          v-if="project.packageLicenseExpression"
-          :label="
-            $t('AbpProjectManagement.DisplayName:PackageLicenseExpression')
-          "
-        >
-          {{ project.packageLicenseExpression }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          v-if="project.repositoryType !== undefined"
-          :label="$t('AbpProjectManagement.DisplayName:RepositoryType')"
-        >
-          {{
-            project.repositoryType === RepositoryType.Git
-              ? $t('AbpProjectManagement.RepositoryType:Git')
-              : $t('AbpProjectManagement.RepositoryType:Subversion')
-          }}
-        </DescriptionsItem>
-        <DescriptionsItem
-          v-if="project.repositoryUrl"
-          :label="$t('AbpProjectManagement.DisplayName:RepositoryUrl')"
-        >
-          {{ project.repositoryUrl }}
-        </DescriptionsItem>
-      </Descriptions>
+          <Descriptions
+            bordered
+            :column="1"
+            :label-style="{ minWidth: '140px' }"
+            size="small"
+          >
+            <DescriptionsItem
+              :label="$t('AbpProjectManagement.DisplayName:Name')"
+            >
+              {{ project.name }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              :label="$t('AbpProjectManagement.DisplayName:Template')"
+            >
+              {{ project.templateDisplayName ?? project.templateName }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              :label="$t('AbpProjectManagement.DisplayName:Version')"
+            >
+              {{ project.version }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              :label="$t('AbpProjectManagement.DisplayName:Status')"
+            >
+              <Tag :color="statusInfo.color">{{ statusInfo.label }}</Tag>
+            </DescriptionsItem>
+            <DescriptionsItem
+              :label="$t('AbpProjectManagement.DisplayName:BuildTime')"
+            >
+              {{ project.buildTime ? formatToDateTime(project.buildTime) : '' }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              v-if="project.buildError"
+              :label="$t('AbpProjectManagement.DisplayName:BuildError')"
+            >
+              <pre class="max-w-full whitespace-pre-wrap break-all text-xs">{{
+                project.buildError
+              }}</pre>
+            </DescriptionsItem>
+            <DescriptionsItem
+              v-if="project.packageIconUrl"
+              :label="$t('AbpProjectManagement.DisplayName:PackageIconUrl')"
+            >
+              {{ project.packageIconUrl }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              v-if="project.packageProjectUrl"
+              :label="$t('AbpProjectManagement.DisplayName:PackageProjectUrl')"
+            >
+              {{ project.packageProjectUrl }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              v-if="project.packageLicenseExpression"
+              :label="
+                $t('AbpProjectManagement.DisplayName:PackageLicenseExpression')
+              "
+            >
+              {{ project.packageLicenseExpression }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              v-if="project.repositoryType !== undefined"
+              :label="$t('AbpProjectManagement.DisplayName:RepositoryType')"
+            >
+              {{
+                project.repositoryType === RepositoryType.Git
+                  ? $t('AbpProjectManagement.RepositoryType:Git')
+                  : $t('AbpProjectManagement.RepositoryType:Subversion')
+              }}
+            </DescriptionsItem>
+            <DescriptionsItem
+              v-if="project.repositoryUrl"
+              :label="$t('AbpProjectManagement.DisplayName:RepositoryUrl')"
+            >
+              {{ project.repositoryUrl }}
+            </DescriptionsItem>
+          </Descriptions>
+        </TabPane>
 
-      <div class="mt-4">
-        <h3 class="mb-2 text-base font-medium">
-          {{ $t('AbpProjectManagement.ProjectOptions') }}
-        </h3>
-        <PropertyTable :data="projectOptionMap" disabled />
-      </div>
+        <TabPane
+          key="options"
+          :tab="$t('AbpProjectManagement.ProjectOptions')"
+          force-render
+        >
+          <PropertyTable :data="projectOptionMap" disabled />
+        </TabPane>
 
-      <div class="mt-4">
-        <h3 class="mb-2 text-base font-medium">
-          {{ $t('AbpProjectManagement.BuildLogs') }}
-        </h3>
-        <Empty
-          v-if="buildLogs.length === 0"
-          :description="$t('AbpProjectManagement.NoData')"
-        />
-        <List v-else bordered size="small" :data-source="buildLogs">
-          <template #renderItem="{ item }">
-            <ListItem>
-              <div class="flex flex-row items-start gap-2">
-                <Tag :color="getLogLevelColor(item.level)">
-                  {{ item.level }}
-                </Tag>
-                <div class="flex flex-1 flex-col gap-1">
-                  <span class="whitespace-pre-wrap break-all">{{
-                    item.message
-                  }}</span>
-                  <span class="text-xs text-gray-400">{{
-                    formatToDateTime(item.creationTime)
-                  }}</span>
+        <TabPane
+          key="logs"
+          :tab="$t('AbpProjectManagement.BuildLogs')"
+          force-render
+        >
+          <Empty
+            v-if="buildLogs.length === 0"
+            :description="$t('AbpProjectManagement.NoData')"
+          />
+          <List v-else bordered size="small" :data-source="buildLogs">
+            <template #renderItem="{ item }">
+              <ListItem>
+                <div class="flex flex-row items-start gap-2">
+                  <Tag :color="getLogLevelColor(item.level)">
+                    {{ item.level }}
+                  </Tag>
+                  <div class="flex flex-1 flex-col gap-1">
+                    <span class="whitespace-pre-wrap break-all">{{
+                      item.message
+                    }}</span>
+                    <span class="text-xs text-gray-400">{{
+                      formatToDateTime(item.creationTime)
+                    }}</span>
+                  </div>
                 </div>
-              </div>
-            </ListItem>
-          </template>
-        </List>
-      </div>
+              </ListItem>
+            </template>
+          </List>
+        </TabPane>
 
-      <div class="mt-4">
-        <h3 class="mb-2 text-base font-medium">
-          {{ $t('AbpProjectManagement.OutputItems') }}
-        </h3>
-        <Empty
-          v-if="outputItems.length === 0"
-          :description="$t('AbpProjectManagement.NoData')"
-        />
-        <List v-else bordered size="small" :data-source="outputItems">
-          <template #renderItem="{ item }">
-            <ListItem>
-              <div class="flex flex-row items-center gap-2">
-                <FolderOutlined v-if="item.isFolder" />
-                <FileOutlined v-else />
-                <span class="break-all">{{ item.path || item.name }}</span>
-              </div>
-            </ListItem>
-          </template>
-        </List>
-      </div>
+        <TabPane
+          key="items"
+          :tab="$t('AbpProjectManagement.OutputItems')"
+          force-render
+        >
+          <Empty
+            v-if="outputItems.length === 0"
+            :description="$t('AbpProjectManagement.NoData')"
+          />
+          <List v-else bordered size="small" :data-source="outputItems">
+            <template #renderItem="{ item }">
+              <ListItem>
+                <div class="flex flex-row items-center gap-2">
+                  <FolderOutlined v-if="item.isFolder" />
+                  <FileOutlined v-else />
+                  <span class="break-all">{{ item.path || item.name }}</span>
+                </div>
+              </ListItem>
+            </template>
+          </List>
+        </TabPane>
+      </Tabs>
     </template>
     <Empty v-else :description="$t('AbpProjectManagement.NoData')" />
 
@@ -349,8 +357,8 @@ async function onDownload() {
           {{ $t('AbpProjectManagement.Download') }}
         </Button>
         <Button
+          v-if="project && project.canBuild !== false"
           v-access:code="[AbpProjectManagementPermissions.Projects.Build]"
-          :loading="building"
           type="primary"
           @click="onBuild"
         >
@@ -359,6 +367,7 @@ async function onDownload() {
       </div>
     </template>
   </Drawer>
+  <ProjectBuildModalWrapper @change="onBuildChanged" />
 </template>
 
 <style scoped></style>

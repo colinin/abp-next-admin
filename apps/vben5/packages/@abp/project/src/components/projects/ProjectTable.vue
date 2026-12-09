@@ -24,6 +24,7 @@ import ProjectBuildModal from './ProjectBuildModal.vue';
 import ProjectDetailDrawer from './ProjectDetailDrawer.vue';
 import ProjectEditorModal from './ProjectEditorModal.vue';
 import ProjectGenerateViewModal from './ProjectGenerateViewModal.vue';
+import ProjectOptionsDrawer from './ProjectOptionsDrawer.vue';
 
 defineOptions({
   name: 'ProjectTable',
@@ -34,6 +35,7 @@ const DetailsOutlined = createIconifyIcon('ant-design:file-text-outlined');
 const DownloadOutlined = createIconifyIcon('ant-design:download-outlined');
 const GenerateOutlined = createIconifyIcon('ant-design:code-outlined');
 const PlusOutlined = createIconifyIcon('ant-design:plus-outlined');
+const SettingOutlined = createIconifyIcon('ant-design:setting-outlined');
 const ButtonComponent = computed(
   () => globalShareState.getComponents()?.Button,
 );
@@ -168,6 +170,17 @@ const [ProjectGenerateViewModalWrapper, projectGenerateViewApi] = useVbenModal<
   connectedComponent: ProjectGenerateViewModal,
 });
 
+const [ProjectOptionsDrawerWrapper, projectOptionsApi] = useVbenDrawer<
+  Partial<ProjectDto>
+>({
+  connectedComponent: ProjectOptionsDrawer,
+});
+
+function onOpenOptions(row: ProjectDto) {
+  projectOptionsApi.setData(row);
+  projectOptionsApi.open();
+}
+
 function openEditor(row?: ProjectDto) {
   projectEditorApi.setData(row ?? {});
   projectEditorApi.open();
@@ -201,6 +214,19 @@ async function onDownload(row: ProjectDto) {
 function getActions(row: ProjectDto): ActionItem[] {
   return [
     {
+      icon: DetailsOutlined,
+      key: 'details',
+      onClick: () => onOpenDetail(row),
+      text: $t('AbpProjectManagement.Details'),
+    },
+  ];
+}
+
+function getDropdownActions(row: ProjectDto): ActionItem[] {
+  const actions: ActionItem[] = [];
+
+  if (row.canBuild !== false && row.status !== BuildStatus.Building) {
+    actions.push({
       auth: AbpProjectManagementPermissions.Projects.Build,
       icon: BuildOutlined,
       key: 'build',
@@ -208,13 +234,10 @@ function getActions(row: ProjectDto): ActionItem[] {
         void onOpenBuild(row);
       },
       text: $t('AbpProjectManagement.Build'),
-    },
-    {
-      icon: DetailsOutlined,
-      key: 'details',
-      onClick: () => onOpenDetail(row),
-      text: $t('AbpProjectManagement.Details'),
-    },
+    });
+  }
+
+  actions.push(
     {
       auth: AbpProjectManagementPermissions.Projects.Download,
       icon: DownloadOutlined,
@@ -224,11 +247,13 @@ function getActions(row: ProjectDto): ActionItem[] {
       },
       text: $t('AbpProjectManagement.Download'),
     },
-  ];
-}
-
-function getDropdownActions(row: ProjectDto): ActionItem[] {
-  return [
+    {
+      auth: AbpProjectManagementPermissions.Projects.Update,
+      icon: SettingOutlined,
+      key: 'options',
+      onClick: () => onOpenOptions(row),
+      text: $t('AbpProjectManagement.ProjectOptions'),
+    },
     {
       auth: AbpProjectManagementPermissions.Projects.GenerateView,
       icon: GenerateOutlined,
@@ -236,13 +261,15 @@ function getDropdownActions(row: ProjectDto): ActionItem[] {
       onClick: () => onOpenGenerateView(row),
       text: $t('AbpProjectManagement.GenerateFrontendCode'),
     },
-  ];
+  );
+
+  return actions;
 }
 
 const [Table, tableApi] = useAbpDataTable<ProjectDto>({
   actionColumn: {
     title: $t('AbpUi.Actions'),
-    width: 300,
+    width: 250,
   },
   actions: getActions,
   delete: (dto) => deleteApi(dto.id),
@@ -307,6 +334,7 @@ async function onChanged() {
   <ProjectDetailDrawerWrapper @change="onChanged" />
   <ProjectBuildModalWrapper @change="onChanged" />
   <ProjectGenerateViewModalWrapper @change="onChanged" />
+  <ProjectOptionsDrawerWrapper @change="onChanged" />
 </template>
 
 <style scoped></style>

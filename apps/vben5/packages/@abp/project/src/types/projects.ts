@@ -45,6 +45,8 @@ interface ProjectDto extends AuditedEntityDto<string> {
   repositoryUrl?: string;
   /** 构建状态 */
   status: BuildStatus;
+  /** 是否允许构建 */
+  canBuild?: boolean;
   /** 模板显示名称 */
   templateDisplayName?: string;
   /** 模板标识 */
@@ -113,6 +115,11 @@ interface ProjectBuildResultDto {
   success: boolean;
 }
 
+interface ProjectBuildInputDto {
+  /** 构建时用户输入的模板参数 */
+  parameters: Record<string, string>;
+}
+
 interface ProjectBuildLogDto {
   /** 创建时间 */
   creationTime: string;
@@ -158,6 +165,7 @@ export { BuildStatus, RepositoryType };
 export type {
   CreateProjectDto,
   GetProjectPagedListInput,
+  ProjectBuildInputDto,
   ProjectBuildLogDto,
   ProjectBuildResultDto,
   ProjectDto,

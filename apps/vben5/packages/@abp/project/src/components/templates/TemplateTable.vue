@@ -7,7 +7,7 @@ import type { TemplateDto } from '../../types/templates';
 
 import { computed, reactive, useTemplateRef } from 'vue';
 
-import { globalShareState, useVbenModal } from '@vben/common-ui';
+import { globalShareState, useVbenDrawer, useVbenModal } from '@vben/common-ui';
 import { createIconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
@@ -17,6 +17,7 @@ import { Switch } from 'ant-design-vue';
 import { useTemplatesApi } from '../../api/useTemplatesApi';
 import { AbpProjectManagementPermissions } from '../../constants/permissions';
 import TemplateEditorModal from './TemplateEditorModal.vue';
+import TemplateOptionsDrawer from './TemplateOptionsDrawer.vue';
 import TemplatePackageModal from './TemplatePackageModal.vue';
 
 defineOptions({
@@ -29,6 +30,7 @@ interface TemplateEditorApi {
 }
 
 const PlusOutlined = createIconifyIcon('ant-design:plus-outlined');
+const SettingOutlined = createIconifyIcon('ant-design:setting-outlined');
 const UploadOutlined = createIconifyIcon('ant-design:upload-outlined');
 const ButtonComponent = computed(
   () => globalShareState.getComponents()?.Button,
@@ -120,13 +122,31 @@ const [TemplatePackageModalWrapper, templatePackageApi] = useVbenModal<
   connectedComponent: TemplatePackageModal,
 });
 
+const [TemplateOptionsDrawerWrapper, templateOptionsApi] = useVbenDrawer<
+  Partial<TemplateDto>
+>({
+  connectedComponent: TemplateOptionsDrawer,
+});
+
 function onUploadPackage(row: TemplateDto) {
   templatePackageApi.setData(row);
   templatePackageApi.open();
 }
 
+function onOpenOptions(row: TemplateDto) {
+  templateOptionsApi.setData(row);
+  templateOptionsApi.open();
+}
+
 function getDropdownActions(row: TemplateDto): ActionItem[] {
   return [
+    {
+      auth: AbpProjectManagementPermissions.Templates.Update,
+      icon: SettingOutlined,
+      key: 'options',
+      onClick: () => onOpenOptions(row),
+      text: $t('AbpProjectManagement.TemplateOptions'),
+    },
     {
       auth: AbpProjectManagementPermissions.Templates.Update,
       icon: UploadOutlined,
@@ -140,7 +160,7 @@ function getDropdownActions(row: TemplateDto): ActionItem[] {
 const [Table, tableApi] = useAbpDataTable<TemplateDto>({
   actionColumn: {
     title: $t('AbpUi.Actions'),
-    width: 160,
+    width: 180,
   },
   delete: (dto) => deleteApi(dto.id),
   deleteAuth: AbpProjectManagementPermissions.Templates.Delete,
@@ -202,6 +222,7 @@ async function onSaved() {
   </Table>
   <TemplateEditorModal ref="template-editor" @saved="onSaved" />
   <TemplatePackageModalWrapper @change="onSaved" />
+  <TemplateOptionsDrawerWrapper @change="onSaved" />
 </template>
 
 <style scoped></style>
