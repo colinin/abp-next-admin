@@ -1,6 +1,8 @@
 import { initPreferences } from '@vben/preferences';
 import { unmountGlobalLoading } from '@vben/utils';
 
+import { clearObsoleteAbpConfigurationCache } from '@abp/core';
+
 import { overridesPreferences } from './preferences';
 
 /**
@@ -12,6 +14,13 @@ async function initApplication() {
   const env = import.meta.env.PROD ? 'prod' : 'dev';
   const appVersion = import.meta.env.VITE_APP_VERSION;
   const namespace = `${import.meta.env.VITE_APP_NAMESPACE}-${appVersion}-${env}`;
+
+  // Free retired server snapshots before preferences or OAuth need to write.
+  clearObsoleteAbpConfigurationCache(localStorage, {
+    environment: env,
+    namespace: import.meta.env.VITE_APP_NAMESPACE,
+    version: appVersion,
+  });
 
   // app偏好设置初始化
   await initPreferences({
