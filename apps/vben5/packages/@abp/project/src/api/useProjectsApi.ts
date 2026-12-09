@@ -11,14 +11,11 @@ import type {
   UpdateProjectDto,
 } from '../types/projects';
 
-import { useAppConfig } from '@vben/hooks';
-import { useAccessStore } from '@vben/stores';
-
-import { useAbpStore } from '@abp/core';
-import { useRequest } from '@abp/request';
+import { useRequest, useSseParser, useSseRequest } from '@abp/request';
 
 export function useProjectsApi() {
   const { cancel, request } = useRequest();
+  const { requestSSE } = useSseRequest();
 
   /**
    * 通过 SSE 实时读取命令执行输出
@@ -30,81 +27,28 @@ export function useProjectsApi() {
     onComplete?: (data: string) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
-    const baseURL = apiURL.endsWith('/') ? apiURL.slice(0, -1) : apiURL;
-
-    const accessStore = useAccessStore();
-    const abpStore = useAbpStore();
-
-    const headers: Record<string, string> = {
-      Accept: 'text/event-stream',
-      'Content-Type': 'application/json',
-    };
-
-    if (accessStore.accessToken) {
-      headers.Authorization = accessStore.accessToken.startsWith('Bearer ')
-        ? accessStore.accessToken
-        : `Bearer ${accessStore.accessToken}`;
-    }
-    if (abpStore.tenantId) {
-      headers.__tenant = abpStore.tenantId;
-    }
-
-    const response = await fetch(`${baseURL}${path}`, {
-      body: JSON.stringify(body),
-      headers,
-      method: 'POST',
-      signal,
+    const parser = useSseParser(({ data, event }) => {
+      if (event === 'complete') {
+        onComplete?.(data);
+      } else if (event === 'error') {
+        onMessage(data);
+        onComplete?.('error');
+      } else {
+        onMessage(data);
+      }
     });
 
-    if (!response.ok) {
-      throw new Error(await response.text());
-    }
-
-    const reader = response.body?.getReader();
-    if (!reader) {
-      return;
-    }
-
-    const decoder = new TextDecoder();
-    let buffer = '';
-
-    try {
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) {
-          break;
-        }
-
-        buffer += decoder.decode(value, { stream: true });
-
-        const events = buffer.split('\n\n');
-        buffer = events.pop() ?? '';
-
-        for (const event of events) {
-          let eventName = 'message';
-          for (const line of event.split('\n')) {
-            if (line.startsWith('event:')) {
-              eventName = line.slice(6).trim();
-            } else if (line.startsWith('data:')) {
-              const data = line.slice(5).trimStart();
-              if (eventName === 'complete') {
-                onComplete?.(data);
-              } else if (eventName === 'error') {
-                onMessage(data);
-                onComplete?.('error');
-              } else {
-                onMessage(data);
-              }
-            }
-          }
-        }
-      }
-    } finally {
-      reader.releaseLock();
-    }
+    await requestSSE(path, body, {
+      headers: {
+        'content-type': 'application/json',
+      },
+      onEnd() {
+        parser.flush();
+      },
+      onMessage: parser.feed,
+      signal,
+    });
   }
-
   /**
    * 通过 SSE 实时获取项目构建输出
    */

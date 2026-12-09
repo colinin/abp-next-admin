@@ -7,7 +7,7 @@ import type {
   TextChatMessageGetListInput,
 } from '../types/chats';
 
-import { useRequest, useSseRequest } from '@abp/request';
+import { useRequest, useSseParser, useSseRequest } from '@abp/request';
 
 export function useChatsApi() {
   const { cancel, request } = useRequest();
@@ -29,7 +29,6 @@ export function useChatsApi() {
       onMessage?: (event: ReceivedMessageEvent) => void;
     },
   ) {
-    let buffer = '';
     let ended = false;
 
     function finish() {
@@ -40,78 +39,50 @@ export function useChatsApi() {
       options?.onEnd?.();
     }
 
-    function parseMessage(chunk: string) {
-      buffer = (buffer + chunk).replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-
-      const events = buffer.split('\n\n');
-      buffer = events.pop() ?? '';
-
-      for (const event of events) {
-        if (!event.trim()) {
-          continue;
+    const parser = useSseParser(({ data, event }) => {
+      switch (event) {
+        case 'complete': {
+          finish();
+          break;
         }
-
-        let eventName = 'message';
-        const data: string[] = [];
-
-        for (const line of event.split('\n')) {
-          if (line.startsWith('event:')) {
-            eventName = line.slice(6).trim();
-          } else if (line.startsWith('data:')) {
-            let value = line.slice(5);
-            if (value.startsWith(' ')) {
-              value = value.slice(1);
-            }
-            data.push(value);
-          }
+        case 'error': {
+          options?.onError?.(data);
+          break;
         }
+        default: {
+          let text = data;
 
-        const content = data.join('\n');
-
-        switch (eventName) {
-          case 'complete': {
-            finish();
-            break;
-          }
-          case 'error': {
-            options?.onError?.(content);
-            break;
-          }
-          default: {
-            let text = content;
-
-            // 兼容旧版 { "m": "..." } 格式
-            if (text.startsWith('{')) {
-              try {
-                const parsed = JSON.parse(text) as { m?: string };
-                if (typeof parsed.m === 'string') {
-                  if (parsed.m === 'FINISHED') {
-                    finish();
-                    break;
-                  }
-                  text = parsed.m;
+          // 兼容旧版 { "m": "..." } 格式
+          if (text.startsWith('{')) {
+            try {
+              const parsed = JSON.parse(text) as { m?: string };
+              if (typeof parsed.m === 'string') {
+                if (parsed.m === 'FINISHED') {
+                  finish();
+                  break;
                 }
-              } catch {
-                // 非 JSON 内容按普通文本处理
+                text = parsed.m;
               }
+            } catch {
+              // 非 JSON 内容按普通文本处理
             }
+          }
 
-            if (text) {
-              options?.onMessage?.({ content: text });
-            }
+          if (text) {
+            options?.onMessage?.({ content: text });
           }
         }
       }
-    }
-
+    });
     return requestSSE('/api/ai-management/chats', input, {
       headers: {
         'content-type': 'application/json',
       },
       onEnd() {
+        parser.flush();
         finish();
       },
-      onMessage: parseMessage,
+      onMessage: parser.feed,
     });
   }
 
