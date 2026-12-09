@@ -1,5 +1,6 @@
-import type { PagedResultDto } from '@abp/core';
+import type { ListResultDto, PagedResultDto } from '@abp/core';
 
+import type { TextChatMessageDto } from '../types/chats';
 import type {
   ConversationCreateDto,
   ConversationDto,
@@ -39,6 +40,20 @@ export function useConversationsApi() {
       {
         method: 'GET',
         params: input,
+      },
+    );
+  }
+
+  /**
+   * 获取会话内容列表
+   * @param input 查询过滤参数
+   * @returns 会话内容分页列表
+   */
+  function getChatMessagesApi(id: string): Promise<ListResultDto<TextChatMessageDto>> {
+    return request<ListResultDto<TextChatMessageDto>>(
+      `/api/ai-management/chats/conversations/${id}/chat-messages`,
+      {
+        method: 'GET',
       },
     );
   }
@@ -86,6 +101,7 @@ export function useConversationsApi() {
     createApi,
     deleteApi,
     getApi,
+    getChatMessagesApi,
     getPagedListApi,
     updateApi,
   };
