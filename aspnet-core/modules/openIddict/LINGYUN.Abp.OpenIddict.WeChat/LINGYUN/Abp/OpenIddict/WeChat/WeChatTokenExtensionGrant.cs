@@ -103,26 +103,34 @@ public abstract class WeChatTokenExtensionGrant : ITokenExtensionGrant
             var currentTenant = GetRequiredService<ICurrentTenant>(context);
             var settingProvider = GetRequiredService<ISettingProvider>(context);
             var guidGenerator = GetRequiredService<IGuidGenerator>(context);
-            // TODO 检查启用用户注册是否有必要引用账户模块
-            if (!await settingProvider.IsTrueAsync("Abp.Account.IsSelfRegistrationEnabled") ||
-                !await settingProvider.IsTrueAsync(WeChatSettingNames.EnabledQuickLogin))
-            {
-                logger.LogWarning("Invalid grant type: wechat openid {openid} not register", wechatOpenId.OpenId);
 
-                var properties = new AuthenticationProperties(new Dictionary<string, string?>
-                {
-                    [OpenIddictServerAspNetCoreConstants.Properties.Error] = OpenIddictConstants.Errors.InvalidGrant,
-                    [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = localizer["InvalidGrant:WeChatNotRegister"]
-                });
-
-                return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-            }
             var userName = "wxid-" + wechatOpenId.OpenId.ToMd5().ToLower();
             var userEmail = $"{userName}@{currentTenant.Name ?? "default"}.io";
 
-            currentUser = new IdentityUser(guidGenerator.Create(), userName, userEmail, currentTenant.Id);
+            currentUser = await userManager.FindByNameAsync(userName)
+                    ?? await userManager.FindByEmailAsync(userEmail);
 
-            (await userManager.CreateAsync(currentUser)).CheckErrors();
+            if (currentUser == null)
+            {
+                // TODO 检查启用用户注册是否有必要引用账户模块
+                if (!await settingProvider.IsTrueAsync("Abp.Account.IsSelfRegistrationEnabled") ||
+                    !await settingProvider.IsTrueAsync(WeChatSettingNames.EnabledQuickLogin))
+                {
+                    logger.LogWarning("Invalid grant type: wechat openid {openid} not register", wechatOpenId.OpenId);
+
+                    var properties = new AuthenticationProperties(new Dictionary<string, string?>
+                    {
+                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = OpenIddictConstants.Errors.InvalidGrant,
+                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = localizer["InvalidGrant:WeChatNotRegister"]
+                    });
+
+                    return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+                }
+
+                currentUser = new IdentityUser(guidGenerator.Create(), userName, userEmail, currentTenant.Id);
+
+                (await userManager.CreateAsync(currentUser)).CheckErrors();
+            }
             (await userManager.AddLoginAsync(
                 currentUser,
                 new UserLoginInfo(
