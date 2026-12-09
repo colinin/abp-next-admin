@@ -111,6 +111,24 @@ function getLogLevelColor(level: number): string {
   }
   return 'default';
 }
+function getLogLevelTitle(level: number): string {
+  switch (level) {
+    case 0:
+      return 'Trace';
+    case 1:
+      return 'Debug';
+    case 2:
+      return 'Information';
+    case 3:
+      return 'Warning';
+    case 4:
+      return 'Error';
+    case 5:
+      return 'Critical';
+    default:
+      return 'None';
+  }
+}
 
 function resetState() {
   project.value = undefined;
@@ -307,7 +325,7 @@ async function onDownload() {
               <ListItem>
                 <div class="flex flex-row items-start gap-2">
                   <Tag :color="getLogLevelColor(item.level)">
-                    {{ item.level }}
+                    {{ getLogLevelTitle(item.level) }}
                   </Tag>
                   <div class="flex flex-1 flex-col gap-1">
                     <span class="whitespace-pre-wrap break-all">{{
