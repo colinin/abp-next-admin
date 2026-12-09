@@ -22,7 +22,15 @@ export function useSseParser(onEvent: SseEventHandler) {
   }
 
   function feed(chunk: string) {
-    buffer = (buffer + chunk).replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    buffer += chunk;
+
+    // Keep a single trailing `\r` because the next chunk may start with `\n`.
+    // A trailing `\r\r` is already a complete CR-only event boundary.
+    if (buffer.endsWith('\r') && !buffer.endsWith('\r\r')) {
+      buffer = `${buffer.slice(0, -1).replaceAll('\r\n', '\n').replaceAll('\r', '\n')}\r`;
+    } else {
+      buffer = buffer.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    }
 
     const events = buffer.split('\n\n');
     buffer = events.pop() ?? '';
@@ -33,18 +41,29 @@ export function useSseParser(onEvent: SseEventHandler) {
       }
 
       let eventName = 'message';
+      let hasField = false;
       const data: string[] = [];
 
       for (const line of rawEvent.split('\n')) {
+        if (line.startsWith(':')) {
+          // SSE comment
+          continue;
+        }
         if (line.startsWith('event:')) {
           eventName = line.slice(6).trim();
+          hasField = true;
         } else if (line.startsWith('data:')) {
           let value = line.slice(5);
           if (value.startsWith(' ')) {
             value = value.slice(1);
           }
           data.push(value);
+          hasField = true;
         }
+      }
+
+      if (!hasField) {
+        continue;
       }
 
       onEvent({
