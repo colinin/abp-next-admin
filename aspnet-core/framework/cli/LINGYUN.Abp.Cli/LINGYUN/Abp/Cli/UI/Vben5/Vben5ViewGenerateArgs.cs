@@ -6,7 +6,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
     /// <summary>
     /// 由远程接口定义生成的实体模型
     /// </summary>
-    public class Vben5CrudEntityModel
+    public class Vben5ViewEntityModel
     {
         /// <summary>
         /// 生成的 TypeScript 类型定义
@@ -24,15 +24,20 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         public string FormSchema { get; set; } = string.Empty;
 
         /// <summary>
+        /// 生成的查询表单配置
+        /// </summary>
+        public string QuerySchema { get; set; } = string.Empty;
+
+        /// <summary>
         /// 字段本地化标签
         /// </summary>
         public Dictionary<string, string> FieldLabels { get; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>
-    /// vben5 CRUD 模块生成参数
+    /// vben5 视图模块生成参数
     /// </summary>
-    public class Vben5CrudGenerateArgs
+    public class Vben5ViewGenerateArgs
     {
         /// <summary>
         /// 模块名称, 例如 demo
@@ -45,7 +50,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         public string Entity { get; }
 
         /// <summary>
-        /// vben5 根目录
+        /// 生成文件输出目录
         /// </summary>
         public string OutputFolder { get; }
 
@@ -57,20 +62,20 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         /// <summary>
         /// 远程接口解析出的实体模型
         /// </summary>
-        public Vben5CrudEntityModel EntityModel { get; }
+        public Vben5ViewEntityModel EntityModel { get; }
 
-        public Vben5CrudGenerateArgs(
+        public Vben5ViewGenerateArgs(
             string module,
             string outputFolder,
             string entity = null,
             bool force = false,
-            Vben5CrudEntityModel entityModel = null)
+            Vben5ViewEntityModel entityModel = null)
         {
             Module = module ?? throw new ArgumentNullException(nameof(module));
             OutputFolder = outputFolder ?? throw new ArgumentNullException(nameof(outputFolder));
             Entity = entity;
             Force = force;
-            EntityModel = entityModel ?? new Vben5CrudEntityModel();
+            EntityModel = entityModel ?? new Vben5ViewEntityModel();
         }
     }
 }

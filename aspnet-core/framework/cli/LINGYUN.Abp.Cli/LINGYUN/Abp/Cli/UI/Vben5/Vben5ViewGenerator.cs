@@ -24,15 +24,15 @@ using Volo.Abp.Json;
 namespace LINGYUN.Abp.Cli.UI.Vben5
 {
     /// <summary>
-    /// 基于远程接口定义生成 vben5 标准 CRUD 模块。
+    /// 基于远程接口定义生成 vben5 标准视图模块。
     /// <para>先从接口描述中读取实体定义, 再使用内嵌模板生成 npm 包与页面</para>
     /// </summary>
-    public class Vben5CrudGenerator : ViewGeneratorBase<Vben5CrudGenerator>, ISingletonDependency
+    public class Vben5ViewGenerator : ViewGeneratorBase<Vben5ViewGenerator>, ISingletonDependency
     {
         /// <summary>
         /// generate-view 命令中使用的生成器名称
         /// </summary>
-        public const string Name = "vben5-crud";
+        public const string Name = "vben5-view";
 
         /// <summary>
         /// 内嵌资源前缀
@@ -69,6 +69,13 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             "CreationTime",
         };
 
+        private static readonly string[] QueryExcludedProperties =
+        {
+            "MaxResultCount",
+            "SkipCount",
+            "Sorting",
+        };
+
         private static readonly Regex ModuleNameRegex = new("^[a-z][a-z0-9-]*$", RegexOptions.Compiled);
         private static readonly Regex EntityNameRegex = new("^[A-Z][a-zA-Z0-9]*$", RegexOptions.Compiled);
 
@@ -78,7 +85,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
         };
 
-        public Vben5CrudGenerator(
+        public Vben5ViewGenerator(
             CliHttpClientFactory cliHttpClientFactory,
             IJsonSerializer jsonSerializer)
             : base(cliHttpClientFactory, jsonSerializer)
@@ -89,7 +96,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         {
             if (args.Output.IsNullOrWhiteSpace())
             {
-                throw new CliUsageException("The output folder is required for the vben5-crud generator.");
+                throw new CliUsageException("The output folder is required for the vben5-view generator.");
             }
 
             var appModel = await GetApplicationApiDescriptionModelAsync(
@@ -123,9 +130,9 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                 modulePascal,
                 entityPascal);
 
-            Logger.LogInformation($"Generating vben5 crud module from remote service: {moduleDefinition.RemoteServiceName}.");
+            Logger.LogInformation($"Generating vben5 view module from remote service: {moduleDefinition.RemoteServiceName}.");
 
-            Generate(new Vben5CrudGenerateArgs(
+            Generate(new Vben5ViewGenerateArgs(
                 moduleKebab,
                 args.Output,
                 entityPascal,
@@ -138,7 +145,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             return ServiceType.Application;
         }
 
-        public virtual void Generate(Vben5CrudGenerateArgs args)
+        public virtual void Generate(Vben5ViewGenerateArgs args)
         {
             var moduleKebab = ToKebab(args.Module);
             if (!ModuleNameRegex.IsMatch(moduleKebab))
@@ -177,7 +184,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                 $"  function updateApi(id: string, input: CreateUpdate{entityPascal}Dto): Promise<{entityPascal}Dto> {{",
                 $"  function updateApi(\n    id: string,\n    input: CreateUpdate{entityPascal}Dto,\n  ): Promise<{entityPascal}Dto> {{");
 
-            var entityModel = args.EntityModel ?? new Vben5CrudEntityModel();
+            var entityModel = args.EntityModel ?? new Vben5ViewEntityModel();
 
             var replacements = new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -190,6 +197,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                 ["__TypeDefinitions__"] = (entityModel.TypeDefinitions ?? string.Empty).TrimEnd().Replace("\r\n", "\n"),
                 ["__TableColumns__"] = (entityModel.TableColumns ?? string.Empty).TrimEnd().Replace("\r\n", "\n"),
                 ["__FormSchema__"] = (entityModel.FormSchema ?? string.Empty).TrimEnd().Replace("\r\n", "\n"),
+                ["__QuerySchema__"] = (entityModel.QuerySchema ?? string.Empty).TrimEnd().Replace("\r\n", "\n"),
                 ["__TypeExportBlock__"] = FormatNamedExport(typeNames, null),
                 ["__TypeIndexExportBlock__"] = FormatNamedExport(typeNames, $"./{entityPluralKebab}"),
                 ["__ApiTypeImportBlock__"] = FormatNamedImport(typeNames, $"../types/{entityPluralKebab}"),
@@ -199,7 +207,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             };
 
             var root = Path.GetFullPath(args.OutputFolder);
-            EnsureVbenRoot(root);
+            Directory.CreateDirectory(root);
 
             var resources = LoadTemplateResources();
 
@@ -252,15 +260,22 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                 entityModel,
                 false);
 
-            var dependencyName = AddDependency(root, moduleKebab);
-
-            Logger.LogInformation($"Vben5 module '{moduleKebab}' generated to '{root}'.");
+            Logger.LogInformation($"Vben5 view module '{moduleKebab}' generated to '{root}'.");
             Logger.LogInformation($"  entity       : {entityPascal}");
             Logger.LogInformation($"  files        : {plans.Count + localePaths.Count}");
-            Logger.LogInformation($"  dependency   : {dependencyName}");
-            Logger.LogInformation("Next steps:");
-            Logger.LogInformation("  pnpm install");
-            Logger.LogInformation("  pnpm --filter @abp/app-antd dev");
+            Logger.LogInformation("Copy the generated files into your vben5 project:");
+            Logger.LogInformation($"  packages/@abp/{moduleKebab}");
+            Logger.LogInformation($"    -> <vben5>/packages/@abp/{moduleKebab}");
+            Logger.LogInformation($"  apps/app-antd/src/views/{moduleKebab}");
+            Logger.LogInformation($"    -> <vben5>/apps/app-antd/src/views/{moduleKebab}");
+            Logger.LogInformation($"  apps/app-antd/src/router/routes/modules/{moduleKebab}.ts");
+            Logger.LogInformation($"    -> <vben5>/apps/app-antd/src/router/routes/modules/{moduleKebab}.ts");
+            Logger.LogInformation($"  apps/app-antd/src/locales/langs/zh-CN/{modulePascal}.json");
+            Logger.LogInformation($"  apps/app-antd/src/locales/langs/en-US/{modulePascal}.json");
+            Logger.LogInformation($"    -> <vben5>/apps/app-antd/src/locales/langs/");
+            Logger.LogInformation("Add the following dependency to <vben5>/apps/app-antd/package.json:");
+            Logger.LogInformation($"  \"@abp/{moduleKebab}\": \"workspace:*\"");
+            Logger.LogInformation("Then run: pnpm install");
             Logger.LogInformation($"  backend api  : /api/{moduleKebab}/{entityPluralKebab}");
             Logger.LogInformation($"  permissions  : {modulePascal}.{entityPluralPascal}");
         }
@@ -305,7 +320,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             return controller;
         }
 
-        protected virtual Vben5CrudEntityModel BuildEntityModel(
+        protected virtual Vben5ViewEntityModel BuildEntityModel(
             ApplicationApiDescriptionModel appModel,
             ControllerApiDescriptionModel controller,
             string modulePascal,
@@ -344,19 +359,59 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                     .ToList();
             }
 
-            var entityModel = new Vben5CrudEntityModel
+            var queryProperties = GetQueryProperties(appModel, listAction);
+            if (queryProperties.Count == 0)
             {
-                TypeDefinitions = BuildTypeDefinitions(entityPascal, outputProperties, inputProperties),
+                queryProperties.Add(new EntityProperty
+                {
+                    Name = "filter",
+                    PascalName = "Filter",
+                    TsType = "string",
+                    Component = "Input",
+                });
+            }
+
+            var entityModel = new Vben5ViewEntityModel
+            {
+                TypeDefinitions = BuildTypeDefinitions(entityPascal, outputProperties, inputProperties, queryProperties),
                 TableColumns = BuildTableColumns(modulePascal, outputProperties),
                 FormSchema = BuildFormSchema(modulePascal, inputProperties),
+                QuerySchema = BuildFormSchema(modulePascal, queryProperties),
             };
 
-            foreach (var property in outputProperties.Concat(inputProperties))
+            foreach (var property in outputProperties.Concat(inputProperties).Concat(queryProperties))
             {
                 entityModel.FieldLabels[property.Name] = Humanize(property.PascalName);
             }
 
             return entityModel;
+        }
+
+        protected virtual List<EntityProperty> GetQueryProperties(
+            ApplicationApiDescriptionModel appModel,
+            ActionApiDescriptionModel listAction)
+        {
+            foreach (var parameter in listAction.Parameters)
+            {
+                var parameterType = FindType(appModel, parameter.Type) ??
+                    FindType(appModel, parameter.TypeSimple);
+
+                if (parameterType == null || parameterType.IsEnum)
+                {
+                    continue;
+                }
+
+                var properties = GetEntityProperties(appModel, parameterType, isOutput: false)
+                    .Where(property => !QueryExcludedProperties.Contains(property.PascalName, StringComparer.OrdinalIgnoreCase))
+                    .ToList();
+
+                if (properties.Count > 0)
+                {
+                    return properties;
+                }
+            }
+
+            return new List<EntityProperty>();
         }
 
         protected virtual List<EntityProperty> GetInputProperties(
@@ -370,6 +425,8 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                 .OrderBy(action => action.UniqueName.Contains("CreateAsync") ? 0 : 1)
                 .ToList();
 
+            var properties = new List<EntityProperty>();
+
             foreach (var action in inputActions)
             {
                 foreach (var parameter in action.Parameters)
@@ -382,15 +439,17 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                         continue;
                     }
 
-                    var properties = GetEntityProperties(appModel, inputType, isOutput: false);
-                    if (properties.Count > 0)
+                    foreach (var property in GetEntityProperties(appModel, inputType, isOutput: false))
                     {
-                        return properties;
+                        if (properties.All(item => !item.Name.Equals(property.Name, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            properties.Add(property);
+                        }
                     }
                 }
             }
 
-            return new List<EntityProperty>();
+            return properties;
         }
 
         protected virtual List<EntityProperty> GetEntityProperties(
@@ -488,7 +547,8 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
         protected virtual string BuildTypeDefinitions(
             string entityPascal,
             List<EntityProperty> outputProperties,
-            List<EntityProperty> inputProperties)
+            List<EntityProperty> inputProperties,
+            List<EntityProperty> queryProperties)
         {
             var builder = new StringBuilder();
 
@@ -509,7 +569,10 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             builder.AppendLine();
 
             builder.AppendLine($"interface Get{entityPascal}PagedListInput extends PagedAndSortedResultRequestDto {{");
-            builder.AppendLine("  filter?: string;");
+            foreach (var property in queryProperties)
+            {
+                builder.AppendLine($"  {property.Name}{(property.Required ? string.Empty : "?")}: {property.TsType};");
+            }
             builder.AppendLine("}");
 
             return builder.ToString();
@@ -559,7 +622,14 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
                     builder.AppendLine("    componentProps: { valueFormat: 'YYYY-MM-DD HH:mm:ss' },");
                 }
                 builder.AppendLine($"    fieldName: '{property.Name}',");
-                builder.AppendLine($"    label: $t('{modulePascal}.{property.PascalName}'),");
+                if (property.PascalName.Equals("Filter", StringComparison.OrdinalIgnoreCase))
+                {
+                    builder.AppendLine("    label: $t('AbpUi.Search'),");
+                }
+                else
+                {
+                    builder.AppendLine($"    label: $t('{modulePascal}.{property.PascalName}'),");
+                }
                 if (property.Required)
                 {
                     builder.AppendLine("    rules: 'required',");
@@ -692,7 +762,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             string path,
             string entityPascal,
             string entityPluralPascal,
-            Vben5CrudEntityModel entityModel,
+            Vben5ViewEntityModel entityModel,
             bool isZh)
         {
             var directory = Path.GetDirectoryName(path);
@@ -715,32 +785,12 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             File.WriteAllText(path, ToJson(rootNode), new UTF8Encoding(false));
         }
 
-        protected virtual void EnsureVbenRoot(string root)
-        {
-            if (!Directory.Exists(root))
-            {
-                throw new CliUsageException($"The output folder '{root}' does not exist.");
-            }
-
-            if (!File.Exists(Path.Combine(root, "pnpm-workspace.yaml")))
-            {
-                throw new CliUsageException(
-                    $"The output folder '{root}' is not a vben5 root directory (pnpm-workspace.yaml was not found).");
-            }
-
-            if (!File.Exists(Path.Combine(root, "apps", "app-antd", "package.json")))
-            {
-                throw new CliUsageException(
-                    $"The output folder '{root}' does not contain apps/app-antd/package.json.");
-            }
-        }
-
         /// <summary>
         /// 读取内嵌模板, key 为相对于模板根目录的路径
         /// </summary>
         protected virtual Dictionary<string, string> LoadTemplateResources()
         {
-            var assembly = typeof(Vben5CrudGenerator).GetTypeInfo().Assembly;
+            var assembly = typeof(Vben5ViewGenerator).GetTypeInfo().Assembly;
 
             var resources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -768,7 +818,7 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             if (resources.Count == 0)
             {
                 throw new CliUsageException(
-                    "The vben5 crud template is not embedded in this CLI build. " +
+                    "The vben5 view template is not embedded in this CLI build. " +
                     "Please rebuild LINGYUN.Abp.Cli.");
             }
 
@@ -798,37 +848,6 @@ namespace LINGYUN.Abp.Cli.UI.Vben5
             }
 
             return plans;
-        }
-
-        protected virtual string AddDependency(string root, string moduleKebab)
-        {
-            var packageJsonPath = Path.Combine(root, "apps", "app-antd", "package.json");
-
-            var packageJson = JsonNode.Parse(File.ReadAllText(packageJsonPath)) as JsonObject
-                ?? throw new CliUsageException($"Could not parse '{packageJsonPath}'.");
-
-            var dependencyName = $"@abp/{moduleKebab}";
-
-            var dependencies = packageJson["dependencies"] as JsonObject ?? new JsonObject();
-            var sortedDependencies = new SortedDictionary<string, string>(StringComparer.Ordinal);
-            foreach (var dependency in dependencies)
-            {
-                sortedDependencies[dependency.Key] = dependency.Value?.GetValue<string>();
-            }
-
-            sortedDependencies[dependencyName] = "workspace:*";
-
-            var newDependencies = new JsonObject();
-            foreach (var dependency in sortedDependencies)
-            {
-                newDependencies[dependency.Key] = dependency.Value;
-            }
-
-            packageJson["dependencies"] = newDependencies;
-
-            File.WriteAllText(packageJsonPath, ToJson(packageJson), new UTF8Encoding(false));
-
-            return dependencyName;
         }
 
         protected static string ToJson(JsonNode node)

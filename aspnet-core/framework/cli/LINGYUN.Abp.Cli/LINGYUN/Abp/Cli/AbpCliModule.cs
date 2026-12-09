@@ -95,7 +95,7 @@ namespace LINGYUN.Abp.Cli
             Configure<AbpCliViewGeneratorOptions>(options =>
             {
                 options.Generators[VbenViewGenerator.Name] = typeof(VbenViewGenerator);
-                options.Generators[Vben5CrudGenerator.Name] = typeof(Vben5CrudGenerator);
+                options.Generators[Vben5ViewGenerator.Name] = typeof(Vben5ViewGenerator);
                 options.Generators[FlutterViewGenerator.Name] = typeof(FlutterViewGenerator);
             });
         }

@@ -44,16 +44,7 @@ const formOptions: VbenFormProps = {
     show: false,
   },
   schema: [
-    {
-      component: 'Input',
-      componentProps: {
-        allowClear: true,
-        autocomplete: 'off',
-      },
-      fieldName: 'filter',
-      formItemClass: 'col-span-2 items-baseline',
-      label: $t('AbpUi.Search'),
-    },
+__QuerySchema__
   ],
   showCollapseButton: false,
   submitOnEnter: true,
