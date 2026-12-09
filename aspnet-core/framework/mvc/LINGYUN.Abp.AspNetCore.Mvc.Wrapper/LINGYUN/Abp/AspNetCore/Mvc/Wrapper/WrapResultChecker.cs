@@ -1,10 +1,11 @@
-﻿using LINGYUN.Abp.Wrapper;
+using LINGYUN.Abp.Wrapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Threading;
@@ -32,7 +33,8 @@ public class WrapResultChecker : IWrapResultChecker, ISingletonDependency
 
     public bool WrapOnException(ExceptionContext context)
     {
-        if (!CheckForBase(context))
+        // 异常响应始终包装为 Wrapper 格式, 不受 IgnoreReturnTypes(如文件流)影响
+        if (!CheckForBase(context, checkReturnType: false))
         {
             return false;
         }
@@ -42,7 +44,7 @@ public class WrapResultChecker : IWrapResultChecker, ISingletonDependency
 
     public bool WrapOnException(PageHandlerExecutedContext context)
     {
-        if (!CheckForBase(context))
+        if (!CheckForBase(context, checkReturnType: false))
         {
             return false;
         }
@@ -55,7 +57,7 @@ public class WrapResultChecker : IWrapResultChecker, ISingletonDependency
         return CheckForBase(context);
     }
 
-    protected virtual bool CheckForBase(FilterContext context)
+    protected virtual bool CheckForBase(FilterContext context, bool checkReturnType = true)
     {
         if (!Options.IsEnabled)
         {
@@ -79,14 +81,22 @@ public class WrapResultChecker : IWrapResultChecker, ISingletonDependency
             return false;
         }
 
-        return CheckForActionDescriptor(context.ActionDescriptor);
+        return CheckForActionDescriptor(context.ActionDescriptor, checkReturnType);
     }
 
-    protected virtual bool CheckForActionDescriptor(ActionDescriptor descriptor)
+    protected virtual bool CheckForActionDescriptor(
+        ActionDescriptor descriptor,
+        bool checkReturnType = true)
     {
         if (descriptor is ControllerActionDescriptor controllerActionDescriptor)
         {
-            if (!descriptor.HasObjectResult())
+            // SSE 动作由 AbpSseResultFilter 转换为 AbpSseResult, 不参与 Wrapper 结果包装
+            if (IsSseReturnType(controllerActionDescriptor.MethodInfo.ReturnType))
+            {
+                return false;
+            }
+
+            if (checkReturnType && !descriptor.HasObjectResult())
             {
                 return false;
             }
@@ -111,7 +121,7 @@ public class WrapResultChecker : IWrapResultChecker, ISingletonDependency
                 return false;
             }
 
-            if (!CheckForReturnType(controllerActionDescriptor))
+            if (checkReturnType && !CheckForReturnType(controllerActionDescriptor))
             {
                 return false;
             }
@@ -175,6 +185,13 @@ public class WrapResultChecker : IWrapResultChecker, ISingletonDependency
         }
 
         return !Options.IgnoreReturnTypes.Any(type => returnType.IsAssignableFrom(type));
+    }
+
+    protected virtual bool IsSseReturnType(Type returnType)
+    {
+        var type = AsyncHelper.UnwrapTask(returnType);
+
+        return typeof(IAsyncEnumerable<string>).IsAssignableFrom(type);
     }
 
     protected virtual bool CheckForException(Exception exception)

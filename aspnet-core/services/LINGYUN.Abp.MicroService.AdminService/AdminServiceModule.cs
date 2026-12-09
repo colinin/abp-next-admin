@@ -189,6 +189,7 @@ public partial class AdminServiceModule : AbpModule
         var app = context.GetApplicationBuilder();
         var env = context.GetEnvironment();
         app.UseForwardedHeaders();
+        app.UseWrapperExceptionHandling();
         // 本地化
         app.UseMapRequestLocalization();
         // http调用链

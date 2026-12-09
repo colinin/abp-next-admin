@@ -1,14 +1,20 @@
 ﻿using LINGYUN.Abp.AIManagement.Chats.Dtos;
 using LINGYUN.Abp.AIManagement.Localization;
 using LINGYUN.Abp.AIManagement.Permissions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Specifications;
 
 namespace LINGYUN.Abp.AIManagement.Chats;
+
+[Authorize(AIManagementPermissionNames.Conversation.Default)]
 public class ConversationAppService :
     CrudAppService<
         ConversationRecord,
@@ -19,12 +25,15 @@ public class ConversationAppService :
         ConversationUpdateDto>,
     IConversationAppService
 {
+    private readonly ITextChatMessageRecordRepository _textChatMessageRepository;
     private readonly ConversationCleanupOptions _cleanupOptions;
     public ConversationAppService(
+        ITextChatMessageRecordRepository textChatMessageRepository,
         IRepository<ConversationRecord, Guid> repository,
         IOptions<ConversationCleanupOptions> cleanupOptions) 
         : base(repository)
     {
+        _textChatMessageRepository = textChatMessageRepository;
         _cleanupOptions = cleanupOptions.Value;
 
         LocalizationResource = typeof(AIManagementResource);
@@ -35,6 +44,19 @@ public class ConversationAppService :
         DeletePolicyName = AIManagementPermissionNames.Conversation.Delete;
         GetListPolicyName = AIManagementPermissionNames.Conversation.Default;
         GetPolicyName = AIManagementPermissionNames.Conversation.Default;
+    }
+
+    public async virtual Task<ListResultDto<TextChatMessageDto>> GetChatMessagesAsync(Guid id)
+    {
+        var specification = new ExpressionSpecification<TextChatMessageRecord>(
+            x => x.ConversationId == id);
+
+        var totalCount = await _textChatMessageRepository.GetCountAsync(specification);
+        var textChatMessages = await _textChatMessageRepository.GetListAsync(specification,
+            maxResultCount: totalCount);
+
+        return new ListResultDto<TextChatMessageDto>(
+            ObjectMapper.Map<List<TextChatMessageRecord>, List<TextChatMessageDto>>(textChatMessages));
     }
 
     protected async override Task<IQueryable<ConversationRecord>> CreateFilteredQueryAsync(ConversationGetListInput input)

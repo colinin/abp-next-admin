@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.MicroService.AllInOne;
+using LINGYUN.Abp.MicroService.AllInOne;
 using LINGYUN.Abp.MicroService.AllInOne.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,6 +44,7 @@ app.UseForwardedHeaders();
 app.UseMapRequestLocalization();
 app.UseCookiePolicy();
 app.UseAbpSecurityHeaders();
+app.UseWrapperExceptionHandling();
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();

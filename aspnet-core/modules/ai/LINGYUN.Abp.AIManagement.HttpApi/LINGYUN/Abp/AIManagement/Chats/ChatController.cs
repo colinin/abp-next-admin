@@ -24,7 +24,7 @@ public class ChatController : AbpControllerBase, IChatAppService
     }
 
     [HttpPost]
-    [ServiceFilter<SseAsyncEnumerableResultFilter>]
+    [Produces("text/event-stream")]
     [Authorize(AIManagementPermissionNames.Chat.SendMessage)]
     public async virtual IAsyncEnumerable<string> SendMessageAsync(SendTextChatMessageDto input)
     {

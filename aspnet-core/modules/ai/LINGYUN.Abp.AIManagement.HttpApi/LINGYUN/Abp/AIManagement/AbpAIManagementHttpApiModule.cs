@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.AIManagement.Localization;
+using LINGYUN.Abp.AIManagement.Localization;
 using Localization.Resources.AbpUi;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +36,5 @@ public class AbpAIManagementHttpApiModule : AbpModule
                 .AddBaseTypes(typeof(AbpUiResource));
         });
 
-        context.Services.AddTransient<SseAsyncEnumerableResultFilter>();
     }
 }
