@@ -522,7 +522,7 @@ const [agent] = useXAgent<string, { message: string }, string>({
             if (!receivedError && receivedContent) {
               onSuccess([receivedContent]);
             }
-            void refreshTokenUsage();
+            setTimeout(refreshTokenUsage, 1000);
           },
         },
       );
