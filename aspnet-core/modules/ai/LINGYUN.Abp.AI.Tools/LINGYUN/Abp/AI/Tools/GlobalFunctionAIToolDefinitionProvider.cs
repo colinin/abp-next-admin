@@ -1,4 +1,6 @@
 ﻿using LINGYUN.Abp.AI.Localization;
+using LINGYUN.Abp.AI.Tools.Features;
+using LINGYUN.Abp.AI.Tools.Permissions;
 using LINGYUN.Abp.AI.Tools.Settings;
 using LINGYUN.Abp.AI.Tools.Timing;
 using LINGYUN.Abp.AI.Tools.Users;
@@ -31,7 +33,40 @@ public class GlobalFunctionAIToolDefinitionProvider : AIToolDefinitionProvider
                 GetSettingsTool.Name,
                 FunctionAIToolProvider.ProviderName,
                 L("Tools:GetSettings"))
-            .WithFunction<GetSettingsTool>());
+            .WithFunction<GetSettingsTool>(),
+
+            new AIToolDefinition(
+                GetPermissionsTool.Name,
+                FunctionAIToolProvider.ProviderName,
+                L("Tools:GetPermissions"))
+            .WithFunction<GetPermissionsTool>(),
+            new AIToolDefinition(
+                CheckPermissionTool.Name,
+                FunctionAIToolProvider.ProviderName,
+                L("Tools:CheckPermission"))
+            .WithFunction<CheckPermissionTool>(),
+
+            new AIToolDefinition(
+                GetFeaturesTool.Name,
+                FunctionAIToolProvider.ProviderName,
+                L("Tools:GetFeatures"))
+            .WithFunction<GetFeaturesTool>(),
+            new AIToolDefinition(
+                CheckFeatureTool.Name,
+                FunctionAIToolProvider.ProviderName,
+                L("Tools:CheckFeature"))
+            .WithFunction<CheckFeatureTool>(),
+            new AIToolDefinition(
+                GetGlobalFeaturesTool.Name,
+                FunctionAIToolProvider.ProviderName,
+                L("Tools:GetGlobalFeatures"))
+            .WithFunction<GetGlobalFeaturesTool>(),
+            new AIToolDefinition(
+                CheckGlobalFeatureTool.Name,
+                FunctionAIToolProvider.ProviderName,
+                L("Tools:CheckGlobalFeature"))
+            .WithFunction<CheckGlobalFeatureTool>()
+            );
     }
 
     private static LocalizableString L(string name)
