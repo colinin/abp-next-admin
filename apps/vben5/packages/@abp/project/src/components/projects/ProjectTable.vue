@@ -64,13 +64,17 @@ const formOptions: VbenFormProps = {
       componentProps: {
         allowClear: true,
         api: getTemplatesApi,
-        labelField: 'displayName',
+        afterFetch: (response: {
+          items?: Array<{ displayName: string; id: string }>;
+        }) =>
+          (response.items ?? []).map((item) => ({
+            label: item.displayName,
+            value: item.id,
+          })),
         params: {
           enabled: true,
           maxResultCount: 100,
         },
-        resultField: 'items',
-        valueField: 'id',
       },
       fieldName: 'templateId',
       label: $t('AbpProjectManagement.DisplayName:Template'),
