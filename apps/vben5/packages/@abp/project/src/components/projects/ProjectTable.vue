@@ -45,9 +45,6 @@ const { getPagedListApi: getTemplatesApi } = useTemplatesApi();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
-  resetButtonOptions: {
-    show: false,
-  },
   schema: [
     {
       component: 'Input',

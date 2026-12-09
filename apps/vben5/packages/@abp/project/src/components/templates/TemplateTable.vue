@@ -42,9 +42,6 @@ const { deleteApi, getPagedListApi } = useTemplatesApi();
 
 const formOptions: VbenFormProps = {
   collapsed: false,
-  resetButtonOptions: {
-    show: false,
-  },
   schema: [
     {
       component: 'Input',
@@ -101,16 +98,8 @@ const columns = reactive<VxeGridPropTypes.Columns<TemplateDto>>([
     width: 100,
   },
   {
-    align: 'center',
-    field: 'options',
-    slots: { default: 'options' },
-    title: $t('AbpProjectManagement.DisplayName:Options'),
-    width: 120,
-  },
-  {
     align: 'left',
     field: 'packagePath',
-    slots: { default: 'packagePath' },
     title: $t('AbpProjectManagement.TemplatePackage'),
     width: 200,
   },
@@ -217,8 +206,6 @@ async function onSaved() {
     <template #enabled="{ row }">
       <Switch :checked="row.enabled" disabled size="small" />
     </template>
-    <template #options="{ row }">{{ row.options?.length ?? 0 }}</template>
-    <template #packagePath="{ row }">{{ row.packagePath ?? '' }}</template>
   </Table>
   <TemplateEditorModal ref="template-editor" @saved="onSaved" />
   <TemplatePackageModalWrapper @change="onSaved" />
