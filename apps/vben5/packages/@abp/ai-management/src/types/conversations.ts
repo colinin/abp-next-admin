@@ -24,9 +24,18 @@ interface ConversationUpdateDto {
   name: string;
 }
 
+interface ConversationTokenUsageDto {
+  cachedInputTokenCount?: number;
+  inputTokenCount?: number;
+  outputTokenCount?: number;
+  reasoningTokenCount?: number;
+  totalTokenCount?: number;
+}
+
 export type {
   ConversationCreateDto,
   ConversationDto,
   ConversationGetPagedListInput,
+  ConversationTokenUsageDto,
   ConversationUpdateDto,
 };

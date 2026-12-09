@@ -7,6 +7,7 @@ import type {
 } from 'ant-design-x-vue';
 
 import type { ConversationDto } from '../../types/conversations';
+import type { ConversationTokenUsageDto } from '../../types/conversations';
 
 import { computed, h, nextTick, onMounted, ref, useTemplateRef } from 'vue';
 
@@ -24,7 +25,7 @@ import {
 } from '@abp/core';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons-vue';
 import { useDebounceFn, useInterval, useWindowSize } from '@vueuse/core';
-import { Button, Space, theme } from 'ant-design-vue';
+import { Button, Popover, Space, theme } from 'ant-design-vue';
 import {
   Bubble,
   BubbleList,
@@ -58,6 +59,7 @@ const {
   deleteApi: deleteConversationApi,
   getPagedListApi: getConversationsApi,
   getChatMessagesApi,
+  getTokenUsageApi,
 } = useConversationsApi();
 const { getPagedListApi: getWorkspaceDefinitionsApi } =
   useWorkspaceDefinitionsApi();
@@ -146,6 +148,40 @@ const styles = computed(() => {
       width: 'calc(100% - 24px)',
       margin: '0 12px 24px 12px',
     },
+    tokenUsage: {
+      display: 'flex',
+      'align-items': 'center',
+      gap: '16px',
+      'flex-wrap': 'wrap',
+      padding: '4px 8px 0',
+      color: token.value.colorTextSecondary,
+      'font-size': '12px',
+    },
+
+    tokenUsageButton: {
+      padding: 0,
+      height: 'auto',
+      color: token.value.colorTextSecondary,
+      'font-size': '12px',
+    },
+    tokenUsageDetails: {
+      display: 'flex',
+      'flex-direction': 'column',
+      gap: '8px',
+      'min-width': '220px',
+    },
+    tokenUsageDetailItem: {
+      display: 'flex',
+      'align-items': 'center',
+      'justify-content': 'space-between',
+      gap: '24px',
+      color: token.value.colorTextSecondary,
+      'font-size': '12px',
+    },
+    tokenUsageDetailValue: {
+      color: token.value.colorText,
+      'font-weight': 500,
+    },
   } as const;
 });
 
@@ -171,6 +207,74 @@ const content = ref('');
 
 const bubbleRef = useTemplateRef<BubbleListRef>('bubbleRef');
 const activeConversation = ref<ConversationDto>();
+const tokenUsage = ref<ConversationTokenUsageDto>();
+
+function formatTokenCount(value?: number) {
+  return value === undefined || value === null
+    ? '0'
+    : new Intl.NumberFormat().format(value);
+}
+
+function formatCompactTokenCount(value?: number) {
+  const count = value ?? 0;
+  const units = [
+    { suffix: 'B', value: 1_000_000_000 },
+    { suffix: 'M', value: 1_000_000 },
+    { suffix: 'K', value: 1_000 },
+  ];
+
+  for (const unit of units) {
+    if (count >= unit.value) {
+      return `${(count / unit.value)
+        .toFixed(1)
+        .replace(/\.0$/, '')}${unit.suffix}`;
+    }
+  }
+
+  return `${count}`;
+}
+
+function formatPercent(value: number) {
+  return `${value.toFixed(value >= 10 ? 0 : 1)}%`;
+}
+
+const cacheHitRate = computed(() => {
+  const inputTokenCount = tokenUsage.value?.inputTokenCount ?? 0;
+  if (inputTokenCount <= 0) {
+    return 0;
+  }
+
+  const cachedInputTokenCount = tokenUsage.value?.cachedInputTokenCount ?? 0;
+  return Math.min(
+    100,
+    Math.max(0, (cachedInputTokenCount / inputTokenCount) * 100),
+  );
+});
+
+const uncachedInputTokenCount = computed(() => {
+  const inputTokenCount = tokenUsage.value?.inputTokenCount ?? 0;
+  const cachedInputTokenCount = tokenUsage.value?.cachedInputTokenCount ?? 0;
+  return Math.max(0, inputTokenCount - cachedInputTokenCount);
+});
+
+async function refreshTokenUsage(id?: string) {
+  const conversationId = id ?? activeConversation.value?.id;
+  if (!conversationId) {
+    tokenUsage.value = undefined;
+    return;
+  }
+
+  try {
+    const usage = await getTokenUsageApi(conversationId);
+    if (activeConversation.value?.id === conversationId) {
+      tokenUsage.value = usage;
+    }
+  } catch {
+    if (activeConversation.value?.id === conversationId) {
+      tokenUsage.value = undefined;
+    }
+  }
+}
 // const attachedFiles = ref<AttachmentsProps['items']>([]);
 const agentRequestLoading = ref(false);
 const agentRequestDisabled = ref(false);
@@ -197,6 +301,7 @@ const conversationsMenuConfig: NonNullable<ConversationsProps['menu']> = (
             if (isConfirm) {
               await deleteConversationApi(conversation.key);
               activeConversation.value = undefined;
+              tokenUsage.value = undefined;
               updateConversationFn.pause();
               await onInit();
               setMessages([]);
@@ -365,6 +470,7 @@ const [NewConversationForm, conversationFormApi] = useVbenForm({
       });
       await onInit(conversation.id);
       activeConversation.value = conversation;
+      tokenUsage.value = undefined;
       conversationModalApi.close();
     } finally {
       conversationRequestLoading.value = false;
@@ -416,6 +522,7 @@ const [agent] = useXAgent<string, { message: string }, string>({
             if (!receivedError && receivedContent) {
               onSuccess([receivedContent]);
             }
+            void refreshTokenUsage();
           },
         },
       );
@@ -457,6 +564,7 @@ const onConversationClick: ConversationsProps['onActiveChange'] = async (
 ) => {
   content.value = '';
   agentRequestDisabled.value = true;
+  tokenUsage.value = undefined;
   const conversation = await getConversationApi(key);
   activeConversation.value = conversation;
   const { items } = await getChatMessagesApi(conversation.id);
@@ -476,6 +584,7 @@ const onConversationClick: ConversationsProps['onActiveChange'] = async (
     }
   });
   setMessages(messageInfos);
+  await refreshTokenUsage(conversation.id);
   nextTick(() => {
     if (bubbleRef.value && isFunction(bubbleRef.value.scrollTo)) {
       bubbleRef.value.scrollTo({
@@ -660,6 +769,54 @@ onMounted(onInit);
             </Attachments>
           </Sender.Header>
         </template> -->
+        <template #footer>
+          <div v-if="activeConversation" :style="styles.tokenUsage">
+            <Popover placement="topRight" trigger="click">
+              <template #title>
+                {{ $t('AIManagement.TokenUsage:Title') }}
+                {{ formatCompactTokenCount(tokenUsage?.totalTokenCount) }} token
+              </template>
+              <template #content>
+                <div :style="styles.tokenUsageDetails">
+                  <div :style="styles.tokenUsageDetailItem">
+                    <span>{{ $t('AIManagement.TokenUsage:CacheHit') }}</span>
+                    <span :style="styles.tokenUsageDetailValue">
+                      {{ formatPercent(cacheHitRate) }}
+                    </span>
+                  </div>
+                  <div :style="styles.tokenUsageDetailItem">
+                    <span>{{
+                      $t('AIManagement.TokenUsage:UncachedInput')
+                    }}</span>
+                    <span :style="styles.tokenUsageDetailValue">
+                      {{ formatTokenCount(uncachedInputTokenCount) }} token
+                    </span>
+                  </div>
+                  <div :style="styles.tokenUsageDetailItem">
+                    <span>{{ $t('AIManagement.TokenUsage:CacheRead') }}</span>
+                    <span :style="styles.tokenUsageDetailValue">
+                      {{ formatTokenCount(tokenUsage?.cachedInputTokenCount) }}
+                      token
+                    </span>
+                  </div>
+                  <div :style="styles.tokenUsageDetailItem">
+                    <span>{{ $t('AIManagement.TokenUsage:Output') }}</span>
+                    <span :style="styles.tokenUsageDetailValue">
+                      {{ formatTokenCount(tokenUsage?.outputTokenCount) }} token
+                    </span>
+                  </div>
+                </div>
+              </template>
+              <Button :style="styles.tokenUsageButton" type="text">
+                {{ $t('AIManagement.TokenUsage:TotalUsage') }}
+                {{ formatCompactTokenCount(tokenUsage?.totalTokenCount) }} token
+                -
+                {{ $t('AIManagement.TokenUsage:CacheHit') }}
+                {{ formatPercent(cacheHitRate) }}
+              </Button>
+            </Popover>
+          </div>
+        </template>
       </Sender>
     </div>
   </div>
