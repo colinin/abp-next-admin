@@ -24,7 +24,7 @@ import {
 } from '@abp/core';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons-vue';
 import { useDebounceFn, useInterval, useWindowSize } from '@vueuse/core';
-import { Button, Space, theme, Typography } from 'ant-design-vue';
+import { Button, Space, theme } from 'ant-design-vue';
 import {
   Bubble,
   BubbleList,
@@ -51,13 +51,13 @@ const { toastWarning } = useNotifications();
 type BubbleDataType = NonNullable<BubbleListProps['items']>[number];
 type Conversation = NonNullable<ConversationsProps['items']>[number];
 
-const { getPagedListApi: getConversationMessagesApi, sendMessageApi } =
-  useChatsApi();
+const { sendMessageApi } = useChatsApi();
 const {
   getApi: getConversationApi,
   createApi: createConversationApi,
   deleteApi: deleteConversationApi,
   getPagedListApi: getConversationsApi,
+  getChatMessagesApi,
 } = useConversationsApi();
 const { getPagedListApi: getWorkspaceDefinitionsApi } =
   useWorkspaceDefinitionsApi();
@@ -71,6 +71,11 @@ const { deserialize: deserializeLocalizableString } =
 
 const md = markdownit({ html: true, breaks: true });
 
+function renderMarkdown(content: string) {
+  // CJK 字符紧贴 ** 时, CommonMark 不会识别为强调, 统一补充尾部空格
+  const normalized = content.replace(/\*\*([^*\n]+)\*\*/g, '**$1** ');
+  return md.render(normalized);
+}
 const styles = computed(() => {
   return {
     layout: {
@@ -387,6 +392,7 @@ const [agent] = useXAgent<string, { message: string }, string>({
   request: async ({ message }, { onSuccess, onUpdate, onError }) => {
     agentRequestLoading.value = true;
     let receivedContent = '';
+    let receivedError = false;
     try {
       await sendMessageApi(
         {
@@ -395,13 +401,21 @@ const [agent] = useXAgent<string, { message: string }, string>({
           content: message,
         },
         {
+          onError: (errorMessage) => {
+            receivedError = true;
+            agentRequestLoading.value = false;
+            onError(new Error(errorMessage));
+            toastWarning(errorMessage);
+          },
           onMessage: (event) => {
             receivedContent += event.content;
             onUpdate(receivedContent);
           },
           onEnd: () => {
             agentRequestLoading.value = false;
-            receivedContent && onSuccess([receivedContent]);
+            if (!receivedError && receivedContent) {
+              onSuccess([receivedContent]);
+            }
           },
         },
       );
@@ -413,8 +427,14 @@ const [agent] = useXAgent<string, { message: string }, string>({
   },
 });
 
-const { onRequest, messages, setMessages } = useXChat({
+const { onRequest, messages, setMessages } = useXChat<
+  string,
+  string,
+  { message: string },
+  string
+>({
   agent: agent!.value,
+  requestPlaceholder: '',
 });
 
 // ==================== Event ====================
@@ -422,16 +442,10 @@ async function onSubmit(nextContent: string) {
   if (!nextContent) return;
   if (!activeConversation.value) {
     await onAddConversation();
-    setMessages([
-      {
-        id: 0,
-        message: nextContent,
-        status: 'local',
-      },
-    ]);
+    return;
   }
-  onRequest(nextContent);
   content.value = '';
+  void onRequest(nextContent);
 }
 
 async function onAddConversation() {
@@ -445,9 +459,7 @@ const onConversationClick: ConversationsProps['onActiveChange'] = async (
   agentRequestDisabled.value = true;
   const conversation = await getConversationApi(key);
   activeConversation.value = conversation;
-  const { items } = await getConversationMessagesApi({
-    conversationId: conversation.id,
-  });
+  const { items } = await getChatMessagesApi(conversation.id);
   const messageInfos: MessageInfo<string>[] = [];
   items.forEach((item) => {
     messageInfos.push({
@@ -511,19 +523,13 @@ const bubbleItems = computed<BubbleDataType[]>(() => {
   messages.value.forEach((message) => {
     const item: BubbleDataType = {
       key: message.id,
-      // loading: status === 'loading',
-      loading: false,
+      loading: message.status === 'loading' && !message.message,
       role: message.status === 'local' ? 'local' : 'ai',
-      content: message.message,
+      content:
+        message.status === 'local'
+          ? message.message
+          : h('div', { innerHTML: renderMarkdown(message.message) }),
       typing: false,
-      messageRender: (content: any) => {
-        if (message.status === 'local') {
-          return content;
-        }
-        return h(Typography, null, {
-          default: () => h('div', { innerHTML: md.render(content) }),
-        });
-      },
     };
     if (message.status === 'error') {
       item.placement = 'end';

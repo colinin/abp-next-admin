@@ -76,26 +76,33 @@ public abstract class WeChatWorkTokenExtensionGrant : ITokenExtensionGrant
                 var currentTenant = GetRequiredService<ICurrentTenant>(context);
                 var settingProvider = GetRequiredService<ISettingProvider>(context);
                 var guidGenerator = GetRequiredService<IGuidGenerator>(context);
-                // TODO 检查启用用户注册是否有必要引用账户模块
-                if (!await settingProvider.IsTrueAsync("Abp.Account.IsSelfRegistrationEnabled") ||
-                    !await settingProvider.IsTrueAsync(WeChatWorkSettingNames.EnabledQuickLogin))
-                {
-                    logger.LogWarning("Invalid grant type: wechat work user {userId} not register", userInfo.UserId);
 
-                    var properties = new AuthenticationProperties(new Dictionary<string, string?>
-                    {
-                        [OpenIddictServerAspNetCoreConstants.Properties.Error] = OpenIddictConstants.Errors.InvalidGrant,
-                        [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = localizer["InvalidGrant:UserIdNotRegister"]
-                    });
-
-                    return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
-                }
                 var userName = "wxid-work" + userInfo.UserId.ToMd5().ToLower();
                 var userEmail = $"{userName}@{currentTenant.Name ?? "default"}.io";
+                currentUser = await userManager.FindByNameAsync(userName)
+                    ?? await userManager.FindByEmailAsync(userEmail);
+                if (currentUser == null)
+                {
+                    // TODO 检查启用用户注册是否有必要引用账户模块
+                    if (!await settingProvider.IsTrueAsync("Abp.Account.IsSelfRegistrationEnabled") ||
+                        !await settingProvider.IsTrueAsync(WeChatWorkSettingNames.EnabledQuickLogin))
+                    {
+                        logger.LogWarning("Invalid grant type: wechat work user {userId} not register", userInfo.UserId);
 
-                currentUser = new IdentityUser(guidGenerator.Create(), userName, userEmail, currentTenant.Id);
+                        var properties = new AuthenticationProperties(new Dictionary<string, string?>
+                        {
+                            [OpenIddictServerAspNetCoreConstants.Properties.Error] = OpenIddictConstants.Errors.InvalidGrant,
+                            [OpenIddictServerAspNetCoreConstants.Properties.ErrorDescription] = localizer["InvalidGrant:UserIdNotRegister"]
+                        });
 
-                (await userManager.CreateAsync(currentUser)).CheckErrors();
+                        return Forbid(properties, OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+                    }
+
+                    currentUser = new IdentityUser(guidGenerator.Create(), userName, userEmail, currentTenant.Id);
+
+                    (await userManager.CreateAsync(currentUser)).CheckErrors();
+                }
+
                 (await userManager.AddLoginAsync(
                     currentUser,
                     new UserLoginInfo(

@@ -1,4 +1,4 @@
-﻿namespace LINGYUN.Abp.MicroService.AllInOne;
+namespace LINGYUN.Abp.MicroService.AllInOne;
 
 [DependsOn(
     // CAP事件总线模块
@@ -187,6 +187,8 @@
     typeof(AbpTextTemplatingHttpApiModule),
     // 文本模板模块 实体框架
     typeof(AbpTextTemplatingEntityFrameworkCoreModule),
+    // 项目管理模块 实体框架
+    typeof(AbpProjectManagementEntityFrameworkCoreModule),
 
     // Webhooks模块 领域服务
     typeof(AbpWebhooksModule),
@@ -368,6 +370,9 @@
     // 打印设计器模块
     typeof(AbpPrintDesignerApplicationModule),
     typeof(AbpPrintDesignerHttpApiModule),
+    // 项目管理模块
+    typeof(AbpProjectManagementApplicationModule),
+    typeof(AbpProjectManagementHttpApiModule),
 
     // 数据迁移模块
     typeof(AbpDataDbMigratorModule),

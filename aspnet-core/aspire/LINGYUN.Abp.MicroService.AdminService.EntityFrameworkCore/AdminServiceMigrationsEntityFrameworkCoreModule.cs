@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.Account;
+using LINGYUN.Abp.Account;
 using LINGYUN.Abp.Auditing;
 using LINGYUN.Abp.BlobManagement;
 using LINGYUN.Abp.CachingManagement;
@@ -17,6 +17,7 @@ using LINGYUN.Abp.Notifications;
 using LINGYUN.Abp.OpenIddict;
 using LINGYUN.Abp.PermissionManagement.EntityFrameworkCore;
 using LINGYUN.Abp.PrintDesigner.EntityFrameworkCore;
+using LINGYUN.Abp.ProjectManagement.EntityFrameworkCore;
 using LINGYUN.Abp.ProjectManagement;
 using LINGYUN.Abp.RulesEngineManagement;
 using LINGYUN.Abp.Saas;
@@ -72,6 +73,7 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpLocalizationManagementEntityFrameworkCoreModule),
     typeof(AbpTextTemplatingEntityFrameworkCoreModule),
     typeof(AbpPrintDesignerEntityFrameworkCoreModule),
+    typeof(AbpProjectManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCorePostgreSqlModule),
     typeof(AbpDataDbMigratorModule)
     )]

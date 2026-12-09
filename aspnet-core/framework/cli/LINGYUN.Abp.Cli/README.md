@@ -40,6 +40,33 @@ To get a detailed help for a command:
   - Vben Admin view templates
   - Flutter GetX view templates
 * Custom ABP startup templates
+* Generate a vben5 view module from the embedded npm package template
+
+## Generate a vben5 view module
+
+```shell
+labp generate-view -t vben5-view -m shop -e Product -u https://localhost:44302 -o D:\work\generated
+```
+
+The entity definition (types and fields) is read from the remote api definition (`-u|--url`), and the generated page
+table/form are built from the entity properties. The table title uses `$t('<Module>.<Entity>')`, and the
+column/form labels use `$t('<Module>.<Field>')` (PascalCase).
+
+The `-o|--output` is only the folder used to place the generated files, it does not need to be a vben5 root.
+The generated files keep the vben5 relative structure, copy them into your vben5 project and add the dependency
+manually.
+
+| Option                      | Description                                                    |
+| --------------------------- | -------------------------------------------------------------- |
+| `-t\|--type vben5-view`     | Generate the vben5 frontend view module                        |
+| `-u\|--url <url>`           | Remote api definition url, e.g. `https://localhost:44302`      |
+| `-m\|--module <name>`       | Module name (kebab), default: `app`                             |
+| `-e\|--entity <name>`       | Entity name; optional when the module contains one controller  |
+| `-f\|--force`               | Overwrite existing files                                       |
+
+The generated output contains the `packages/@abp/<module>` npm package, the `apps/app-antd` page/router and the
+`<Module>.json` locale files. Copy them into the corresponding directories of your vben5 project, add
+`"@abp/<module>": "workspace:*"` to `apps/app-antd/package.json`, then run `pnpm install`.
 
 ## Feedback
 

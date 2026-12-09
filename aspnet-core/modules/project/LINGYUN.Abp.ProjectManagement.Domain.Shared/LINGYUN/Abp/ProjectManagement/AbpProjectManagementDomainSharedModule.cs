@@ -1,5 +1,6 @@
-﻿using LINGYUN.Abp.ProjectManagement.Localization;
+using LINGYUN.Abp.ProjectManagement.Localization;
 using Volo.Abp.Localization;
+using Volo.Abp.Localization.ExceptionHandling;
 using Volo.Abp.Modularity;
 using Volo.Abp.Validation;
 using Volo.Abp.Validation.Localization;
@@ -24,6 +25,13 @@ namespace LINGYUN.Abp.ProjectManagement
                     .Add<AbpProjectManagementResource>()
                     .AddBaseTypes(typeof(AbpValidationResource))
                     .AddVirtualJson("/LINGYUN/Abp/ProjectManagement/Localization/Domain");
+            });
+
+            Configure<AbpExceptionLocalizationOptions>(options =>
+            {
+                options.MapCodeNamespace(
+                    AbpProjectManagementErrorCodes.Namespace,
+                    typeof(AbpProjectManagementResource));
             });
         }
     }

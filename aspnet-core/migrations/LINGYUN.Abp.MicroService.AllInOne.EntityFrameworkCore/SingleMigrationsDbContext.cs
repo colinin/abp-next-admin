@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.AIManagement.Chats;
+using LINGYUN.Abp.AIManagement.Chats;
 using LINGYUN.Abp.AIManagement.EntityFrameworkCore;
 using LINGYUN.Abp.AIManagement.Tokens;
 using LINGYUN.Abp.AIManagement.Tools;
@@ -65,6 +65,7 @@ using Volo.Abp.PermissionManagement.EntityFrameworkCore;
 using Volo.Abp.SettingManagement;
 using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using LINGYUN.Abp.PrintDesigner.EntityFrameworkCore;
+using LINGYUN.Abp.ProjectManagement.EntityFrameworkCore;
 using LINGYUN.Abp.PrintDesigner.CustomElements;
 using LINGYUN.Abp.PrintDesigner.Templates;
 
@@ -320,6 +321,7 @@ public class SingleMigrationsDbContext :
         modelBuilder.ConfigureIdentityUserInactive();
 
         modelBuilder.ConfigurePrintDesigner();
+            modelBuilder.ConfigureProjectManagement();
 
         modelBuilder.Entity<ResourcePermissionGrant>(b =>
         {

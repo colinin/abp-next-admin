@@ -1,8 +1,10 @@
-﻿using LINGYUN.Abp.Wrapper;
+using LINGYUN.Abp.Wrapper;
+using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 using System;
+using System.Collections.Generic;
 using Volo.Abp.AspNetCore.Mvc;
 
 namespace LINGYUN.Abp.AspNetCore.Mvc.Wrapper.Wraping;
@@ -27,6 +29,22 @@ public class ObjectActionResultWrapper : IActionResultWrapper
         if (objectResult == null)
         {
             throw new ArgumentException("Action Result should be ObjectResult!");
+        }
+
+        if (objectResult.Value is IAsyncEnumerable<string> messages)
+        {
+            switch (context)
+            {
+                case ResultExecutingContext resultExecutingContext:
+                    resultExecutingContext.Result = new AbpSseResult(messages);
+                    break;
+
+                case PageHandlerExecutedContext pageHandlerExecutedContext:
+                    pageHandlerExecutedContext.Result = new AbpSseResult(messages);
+                    break;
+            }
+
+            return;
         }
 
         if (!(objectResult.Value is WrapResult))

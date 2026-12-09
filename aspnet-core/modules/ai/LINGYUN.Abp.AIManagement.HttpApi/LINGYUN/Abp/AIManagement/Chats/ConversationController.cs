@@ -49,10 +49,18 @@ public class ConversationController : AbpControllerBase, IConversationAppService
         return _service.GetListAsync(input);
     }
 
+    [HttpGet("{id}/chat-messages")]
+    public virtual Task<ListResultDto<TextChatMessageDto>> GetChatMessagesAsync(Guid id)
+    {
+        return _service.GetChatMessagesAsync(id);
+    }
+
     [HttpPut("{id}")]
     [Authorize(AIManagementPermissionNames.Conversation.Update)]
     public virtual Task<ConversationDto> UpdateAsync(Guid id, ConversationUpdateDto input)
     {
         return _service.UpdateAsync(id, input);
     }
+
+
 }

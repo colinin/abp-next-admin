@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.AspNetCore.Mvc.Wrapper.Wraping;
+using LINGYUN.Abp.AspNetCore.Mvc.Wrapper.Wraping;
 using LINGYUN.Abp.AspNetCore.Wrapper;
 using LINGYUN.Abp.Wrapper;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -12,7 +12,7 @@ namespace LINGYUN.Abp.AspNetCore.Mvc.Wrapper.Filters;
 
 public class AbpWrapResultFilter : IAsyncResultFilter, ITransientDependency
 {
-    public async Task OnResultExecutionAsync(ResultExecutingContext context, ResultExecutionDelegate next)
+    public async virtual Task OnResultExecutionAsync(ResultExecutingContext context, ResultExecutionDelegate next)
     {
         if (ShouldWrapResult(context))
         {
@@ -35,6 +35,12 @@ public class AbpWrapResultFilter : IAsyncResultFilter, ITransientDependency
         var httpResponseWrapper = context.GetRequiredService<IHttpResponseWrapper>();
         var actionResultWrapperFactory = context.GetRequiredService<IActionResultWrapperFactory>();
         actionResultWrapperFactory.CreateFor(context).Wrap(context);
+
+        // SSE 结果由 ObjectActionResultWrapper 转换, 不再包装 HTTP 响应头
+        if (context.Result is AbpSseResult)
+        {
+            return Task.CompletedTask;
+        }
 
         var wrapperHeaders = new Dictionary<string, string>()
         {

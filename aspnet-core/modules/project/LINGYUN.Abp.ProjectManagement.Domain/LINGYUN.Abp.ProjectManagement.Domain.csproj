@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<Import Project="..\..\..\..\configureawait.props" />
 	<Import Project="..\..\..\..\common.props" />
@@ -10,7 +10,6 @@
 
 	<ItemGroup>
 		<PackageReference Include="Volo.Abp.AutoMapper" />
-		<PackageReference Include="Volo.Abp.Cli.Core" />
 		<PackageReference Include="Volo.Abp.Ddd.Domain" />
 	</ItemGroup>
 

@@ -7,7 +7,7 @@ import type {
   TextChatMessageGetListInput,
 } from '../types/chats';
 
-import { useRequest, useSseRequest } from '@abp/request';
+import { useRequest, useSseParser, useSseRequest } from '@abp/request';
 
 export function useChatsApi() {
   const { cancel, request } = useRequest();
@@ -17,6 +17,7 @@ export function useChatsApi() {
    * 发送消息
    * @param input 消息体
    * @param options 选项
+   * @param options.onError 接收SSE错误回调
    * @param options.onMessage 接收SSE消息回调
    * @param options.onEnd SSE消息完成回调
    */
@@ -24,31 +25,64 @@ export function useChatsApi() {
     input: SendTextChatMessageDto,
     options?: {
       onEnd?: () => void;
+      onError?: (message: string) => void;
       onMessage?: (event: ReceivedMessageEvent) => void;
     },
   ) {
-    return requestSSE('/api/ai-management/chats', input, {
-      onMessage(message) {
-        const sseMessages = message.split('\n\n');
-        for (const sseMessage of sseMessages) {
-          if (!sseMessage.trim()) continue;
-          const lines = sseMessage.split('\n');
-          for (const line of lines) {
-            if (line.startsWith('data:')) {
-              const data = line.slice(5).trim();
-              const sseData = JSON.parse(data) as { m: string };
-              if (sseData.m === 'FINISHED') return;
-              options?.onMessage && options?.onMessage({ content: sseData.m });
+    let ended = false;
+
+    function finish() {
+      if (ended) {
+        return;
+      }
+      ended = true;
+      options?.onEnd?.();
+    }
+
+    const parser = useSseParser(({ data, event }) => {
+      switch (event) {
+        case 'complete': {
+          finish();
+          break;
+        }
+        case 'error': {
+          options?.onError?.(data);
+          break;
+        }
+        default: {
+          let text = data;
+
+          // 兼容旧版 { "m": "..." } 格式
+          if (text.startsWith('{')) {
+            try {
+              const parsed = JSON.parse(text) as { m?: string };
+              if (typeof parsed.m === 'string') {
+                if (parsed.m === 'FINISHED') {
+                  finish();
+                  break;
+                }
+                text = parsed.m;
+              }
+            } catch {
+              // 非 JSON 内容按普通文本处理
             }
           }
+
+          if (text) {
+            options?.onMessage?.({ content: text });
+          }
         }
-      },
-      onEnd() {
-        options?.onEnd && options?.onEnd();
-      },
+      }
+    });
+    return requestSSE('/api/ai-management/chats', input, {
       headers: {
         'content-type': 'application/json',
       },
+      onEnd() {
+        parser.flush();
+        finish();
+      },
+      onMessage: parser.feed,
     });
   }
 
