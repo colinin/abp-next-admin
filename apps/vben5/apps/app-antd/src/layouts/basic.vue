@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { NotificationItem } from '@vben/layouts';
 
-import { computed, defineAsyncComponent, onMounted, watch } from 'vue';
+import { computed, defineAsyncComponent, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import {
@@ -36,7 +36,6 @@ const {
   markAllNotifierRead,
   markNotifierRead,
   notifications,
-  start,
   removeNotifier,
 } = useNotificationListener();
 
@@ -214,8 +213,6 @@ watch(
     immediate: true,
   },
 );
-
-onMounted(start);
 </script>
 
 <template>
