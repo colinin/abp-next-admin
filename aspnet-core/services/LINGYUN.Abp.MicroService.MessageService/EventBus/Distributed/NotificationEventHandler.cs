@@ -226,17 +226,10 @@ namespace LINGYUN.Abp.MicroService.MessageService.EventBus.Distributed
         {
             using (CurrentTenant.Change(tenantId))
             {
-                var providers = Enumerable.Reverse(NotificationPublishProviderManager.Providers);
-
-                // 过滤用户指定提供者
-                if (eventData.UseProviders.Any())
-                {
-                    providers = providers.Where(p => eventData.UseProviders.Contains(p.Name));
-                }
-                else if (notification.Providers.Any())
-                {
-                    providers = providers.Where(p => notification.Providers.Contains(p.Name));
-                }
+                var providers = FilterProviders(
+                    Enumerable.Reverse(NotificationPublishProviderManager.Providers),
+                    eventData.UseProviders,
+                    notification.Providers);
 
                 var notificationInfo = new NotificationInfo
                 {
@@ -287,24 +280,17 @@ namespace LINGYUN.Abp.MicroService.MessageService.EventBus.Distributed
 
                 notificationInfo.Data = notificationData;
 
-                var subscriptionUsers = await GerSubscriptionUsersAsync(
+                // 获取用户订阅(包含通知提供者)
+                var subscriptions = await GetNotificationSubscriptionsAsync(
                     notificationInfo.Name,
                     eventData.Users,
                     tenantId);
 
-                await PersistentNotificationAsync(
+                // 持久化通知并按订阅的通知提供者发布
+                await PublishToSubscribersAsync(
                     notificationInfo,
-                    subscriptionUsers,
-                    providers);
-
-                if (subscriptionUsers.Any())
-                {
-                    // 发布通知
-                    foreach (var provider in providers)
-                    {
-                        await PublishToSubscriberAsync(provider, notificationInfo, subscriptionUsers);
-                    }
-                }
+                    providers,
+                    subscriptions);
             }
         }
 
@@ -315,17 +301,10 @@ namespace LINGYUN.Abp.MicroService.MessageService.EventBus.Distributed
         {
             using (CurrentTenant.Change(tenantId))
             {
-                var providers = Enumerable.Reverse(NotificationPublishProviderManager.Providers);
-
-                // 过滤用户指定提供者
-                if (eventData.UseProviders.Any())
-                {
-                    providers = providers.Where(p => eventData.UseProviders.Contains(p.Name));
-                }
-                else if (notification.Providers.Any())
-                {
-                    providers = providers.Where(p => notification.Providers.Contains(p.Name));
-                }
+                var providers = FilterProviders(
+                    Enumerable.Reverse(NotificationPublishProviderManager.Providers),
+                    eventData.UseProviders,
+                    notification.Providers);
 
                 var notificationInfo = new NotificationInfo
                 {
@@ -342,27 +321,42 @@ namespace LINGYUN.Abp.MicroService.MessageService.EventBus.Distributed
 
                 notificationInfo.Data = NotificationDataSerializer.Serialize(notificationInfo.Data);
 
-                // 获取用户订阅
-                var subscriptionUsers = await GerSubscriptionUsersAsync(
+                // 获取用户订阅(包含通知提供者)
+                var subscriptions = await GetNotificationSubscriptionsAsync(
                     notificationInfo.Name,
                     eventData.Users,
                     tenantId);
 
-                // 持久化通知
-                await PersistentNotificationAsync(
+                // 持久化通知并按订阅的通知提供者发布
+                await PublishToSubscribersAsync(
                     notificationInfo,
-                    subscriptionUsers,
-                    providers);
-
-                if (subscriptionUsers.Any())
-                {
-                    // 发布订阅通知
-                    foreach (var provider in providers)
-                    {
-                        await PublishToSubscriberAsync(provider, notificationInfo, subscriptionUsers);
-                    }
-                }
+                    providers,
+                    subscriptions);
             }
+        }
+        /// <summary>
+        /// 过滤通知发布提供者
+        /// </summary>
+        /// <param name="providers">所有发布提供者</param>
+        /// <param name="useProviders">发送时指定的提供者</param>
+        /// <param name="notificationProviders">通知定义允许的提供者</param>
+        /// <returns></returns>
+        protected virtual IEnumerable<INotificationPublishProvider> FilterProviders(
+            IEnumerable<INotificationPublishProvider> providers,
+            IEnumerable<string> useProviders,
+            IEnumerable<string> notificationProviders)
+        {
+            // 过滤用户指定提供者
+            if (useProviders?.Any() == true)
+            {
+                providers = providers.Where(p => useProviders.Contains(p.Name));
+            }
+            else if (notificationProviders?.Any() == true)
+            {
+                providers = providers.Where(p => notificationProviders.Contains(p.Name));
+            }
+
+            return providers;
         }
         /// <summary>
         /// 获取用户订阅列表
@@ -370,8 +364,8 @@ namespace LINGYUN.Abp.MicroService.MessageService.EventBus.Distributed
         /// <param name="notificationName">通知名称</param>
         /// <param name="sendToUsers">接收用户列表</param>
         /// <param name="tenantId">租户标识</param>
-        /// <returns>用户订阅列表</returns>
-        protected async Task<IEnumerable<UserIdentifier>> GerSubscriptionUsersAsync(
+        /// <returns>用户订阅列表(包含通知提供者)</returns>
+        protected async Task<List<NotificationSubscriptionInfo>> GetNotificationSubscriptionsAsync(
             string notificationName,
             IEnumerable<UserIdentifier> sendToUsers,
             Guid? tenantId = null)
@@ -379,32 +373,123 @@ namespace LINGYUN.Abp.MicroService.MessageService.EventBus.Distributed
             try
             {
                 // 获取用户订阅列表
-                var userSubscriptions = await NotificationSubscriptionManager.GetUsersSubscriptionsAsync(
+                return await NotificationSubscriptionManager.GetUsersSubscriptionsAsync(
                     tenantId,
                     notificationName,
                     sendToUsers);
-
-                return userSubscriptions.Select(us => new UserIdentifier(us.UserId, us.UserName));
             }
             catch (Exception ex)
             {
                 Logger.LogWarning("Failed to get user subscription, message will not be received by the user, reason: {message}", ex.Message);
             }
 
-            return new List<UserIdentifier>();
+            return new List<NotificationSubscriptionInfo>();
+        }
+        /// <summary>
+        /// 获取订阅用户列表
+        /// </summary>
+        /// <param name="subscriptions">用户订阅列表</param>
+        /// <returns></returns>
+        protected virtual List<UserIdentifier> GetSubscriptionUsers(
+            IEnumerable<NotificationSubscriptionInfo> subscriptions)
+        {
+            return subscriptions
+                .GroupBy(x => x.UserId)
+                .Select(group => new UserIdentifier(group.First().UserId, group.First().UserName))
+                .ToList();
+        }
+        /// <summary>
+        /// 获取指定通知提供者的订阅用户
+        /// </summary>
+        /// <param name="subscriptions">用户订阅列表</param>
+        /// <param name="providerName">通知提供者名称</param>
+        /// <returns></returns>
+        protected virtual List<UserIdentifier> GetProviderSubscribers(
+            IEnumerable<NotificationSubscriptionInfo> subscriptions,
+            string providerName)
+        {
+            return subscriptions
+                // 未指定通知提供者的订阅对所有提供者生效
+                .Where(x => x.Provider.IsNullOrWhiteSpace() ||
+                            string.Equals(x.Provider, providerName, StringComparison.OrdinalIgnoreCase))
+                .GroupBy(x => x.UserId)
+                .Select(group => new UserIdentifier(group.First().UserId, group.First().UserName))
+                .ToList();
+        }
+        /// <summary>
+        /// 根据用户订阅的通知提供者过滤通知发布提供者
+        /// </summary>
+        /// <param name="providers">通知发布提供者</param>
+        /// <param name="subscriptions">用户订阅列表</param>
+        /// <returns></returns>
+        protected virtual IEnumerable<INotificationPublishProvider> FilterProvidersBySubscriptions(
+            IEnumerable<INotificationPublishProvider> providers,
+            IEnumerable<NotificationSubscriptionInfo> subscriptions)
+        {
+            var subscriptionList = subscriptions.ToList();
+
+            // 没有任何订阅时不限制提供者,
+            // 只要存在未指定通知提供者的订阅, 所有提供者都允许发布
+            if (subscriptionList.Count == 0 ||
+                subscriptionList.Any(x => x.Provider.IsNullOrWhiteSpace()))
+            {
+                return providers;
+            }
+
+            var subscribedProviders = subscriptionList
+                .Where(x => !x.Provider.IsNullOrWhiteSpace())
+                .Select(x => x.Provider!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            return providers.Where(provider => subscribedProviders.Contains(provider.Name));
+        }
+        /// <summary>
+        /// 持久化通知并按订阅的通知提供者发布
+        /// </summary>
+        /// <param name="notificationInfo">通知实体</param>
+        /// <param name="providers">通知发布提供者</param>
+        /// <param name="subscriptions">用户订阅列表</param>
+        /// <returns></returns>
+        protected async virtual Task PublishToSubscribersAsync(
+            NotificationInfo notificationInfo,
+            IEnumerable<INotificationPublishProvider> providers,
+            IEnumerable<NotificationSubscriptionInfo> subscriptions)
+        {
+            var subscriptionList = subscriptions.ToList();
+
+            // 只使用订阅者订阅的通知提供者
+            var publishingProviders = FilterProvidersBySubscriptions(providers, subscriptionList).ToList();
+
+            await PersistentNotificationAsync(
+                notificationInfo,
+                subscriptionList,
+                publishingProviders);
+
+            foreach (var provider in publishingProviders)
+            {
+                // 每个提供者只发布给订阅了该提供者的用户
+                var providerSubscribers = GetProviderSubscribers(subscriptionList, provider.Name);
+                if (!providerSubscribers.Any())
+                {
+                    continue;
+                }
+
+                await PublishToSubscriberAsync(provider, notificationInfo, providerSubscribers);
+            }
         }
         /// <summary>
         /// 持久化通知并返回订阅用户列表
         /// </summary>
         /// <param name="notificationInfo">通知实体</param>
-        /// <param name="subscriptionUsers">订阅用户列表</param>
+        /// <param name="subscriptions">用户订阅列表</param>
         /// <param name="sendToProviders">通知发送提供者</param>
         /// <returns>返回订阅者列表</returns>
         protected async Task PersistentNotificationAsync(
             NotificationInfo notificationInfo,
-            IEnumerable<UserIdentifier> subscriptionUsers,
+            IEnumerable<NotificationSubscriptionInfo> subscriptions,
             IEnumerable<INotificationPublishProvider> sendToProviders)
         {
+            var subscriptionUsers = GetSubscriptionUsers(subscriptions);
             try
             {
                 // 持久化通知
@@ -434,7 +519,10 @@ namespace LINGYUN.Abp.MicroService.MessageService.EventBus.Distributed
                 foreach (var provider in sendToProviders)
                 {
                     // 处理持久化失败进入后台队列
-                    await ProcessingFailedToQueueAsync(provider, notificationInfo, subscriptionUsers);
+                    await ProcessingFailedToQueueAsync(
+                        provider,
+                        notificationInfo,
+                        GetProviderSubscribers(subscriptions, provider.Name));
                 }
             }
         }
