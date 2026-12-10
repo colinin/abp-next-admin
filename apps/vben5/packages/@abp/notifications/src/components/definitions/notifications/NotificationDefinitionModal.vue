@@ -284,7 +284,7 @@ function onPropDelete(prop: PropertyInfo) {
               mode="multiple"
               v-model:value="formModel.providers"
               :options="assignableProviders"
-              :field-names="{ label: 'name', value: 'name' }"
+              :field-names="{ label: 'name', value: 'value' }"
             />
           </FormItem>
           <FormItem
