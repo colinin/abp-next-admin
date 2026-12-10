@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { NotificationItem } from '@vben/layouts';
 
-import { computed, defineAsyncComponent, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import {
@@ -22,7 +22,7 @@ import { useAccessStore, useTabbarStore, useUserStore } from '@vben/stores';
 
 import { useAbpStore } from '@abp/core';
 
-import { useSessions } from '#/hooks/useSessions';
+import { useNotificationListener } from '#/hooks/useNotificationListener';
 import { $t } from '#/locales';
 import { useAuthStore } from '#/store';
 import LoginForm from '#/views/_core/authentication/login.vue';
@@ -31,9 +31,14 @@ const UserSettingsIcon = createIconifyIcon('tdesign:user-setting');
 const UserLinkIcon = createIconifyIcon('material-symbols:link');
 const BckLoginIcon = createIconifyIcon('mingcute:back-line');
 
-const notifications = ref<NotificationItem[]>([]);
-
-useSessions();
+const {
+  clearNotifier,
+  markAllNotifierRead,
+  markNotifierRead,
+  notifications,
+  start,
+  removeNotifier,
+} = useNotificationListener();
 
 const router = useRouter();
 const abpStore = useAbpStore();
@@ -100,25 +105,6 @@ async function handleLogout() {
   await authStore.logout(false);
 }
 
-function handleNoticeClear() {
-  notifications.value = [];
-}
-
-function markRead(id: number | string) {
-  const item = notifications.value.find((item) => item.id === id);
-  if (item) {
-    item.isRead = true;
-  }
-}
-
-function remove(id: number | string) {
-  notifications.value = notifications.value.filter((item) => item.id !== id);
-}
-
-function handleMakeAll() {
-  notifications.value.forEach((item) => (item.isRead = true));
-}
-
 async function handleLinkUser(token: string) {
   if (!abpStore.application) return;
   const { currentUser, currentTenant } = abpStore.application;
@@ -161,7 +147,9 @@ async function handleBackUserLogin() {
   });
 }
 
-const viewAll = () => {};
+const viewAll = () => {
+  navigateTo('/manage/notifications/my-notifilers');
+};
 
 const handleClick = (item: NotificationItem) => {
   // 如果通知项有链接，点击时跳转
@@ -226,6 +214,8 @@ watch(
     immediate: true,
   },
 );
+
+onMounted(start);
 </script>
 
 <template>
@@ -256,10 +246,10 @@ watch(
       <Notification
         :dot="showDot"
         :notifications="notifications"
-        @clear="handleNoticeClear"
-        @read="(item) => item.id && markRead(item.id)"
-        @remove="(item) => item.id && remove(item.id)"
-        @make-all="handleMakeAll"
+        @clear="clearNotifier"
+        @read="(item) => item.id && markNotifierRead(item.id)"
+        @remove="(item) => item.id && removeNotifier(item.id)"
+        @make-all="markAllNotifierRead"
         @on-click="handleClick"
         @view-all="viewAll"
       />
