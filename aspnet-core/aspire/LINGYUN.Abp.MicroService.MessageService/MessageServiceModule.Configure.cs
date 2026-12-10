@@ -3,7 +3,7 @@ using LINGYUN.Abp.BackgroundTasks;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.LocalizationManagement;
 using LINGYUN.Abp.MessageService.Localization;
-using LINGYUN.Abp.MicroService.MessageService.BackgroundJobs;
+using LINGYUN.Abp.Notifications.Handlers;
 using LINGYUN.Abp.Notifications;
 using LINGYUN.Abp.Serilog.Enrichers.UniqueId;
 using LINGYUN.Abp.TextTemplating;

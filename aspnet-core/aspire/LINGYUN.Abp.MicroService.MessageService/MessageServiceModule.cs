@@ -28,6 +28,7 @@ using LINGYUN.Abp.Notifications.Calendar;
 using LINGYUN.Abp.Notifications.Common;
 using LINGYUN.Abp.Notifications.Emailing;
 using LINGYUN.Abp.Notifications.EntityFrameworkCore;
+using LINGYUN.Abp.Notifications.Handlers;
 using LINGYUN.Abp.Notifications.Jobs;
 using LINGYUN.Abp.Notifications.SignalR;
 using LINGYUN.Abp.Notifications.Sms;
@@ -73,6 +74,7 @@ namespace LINGYUN.Abp.MicroService.MessageService;
     typeof(AbpMessageServiceApplicationModule),
     typeof(AbpMessageServiceHttpApiModule),
     typeof(AbpNotificationsApplicationModule),
+    typeof(AbpNotificationsHandlersModule),
     typeof(AbpNotificationsHttpApiModule),
     typeof(AbpIdentityWeChatModule),
     typeof(AbpIdentityWeChatWorkModule),

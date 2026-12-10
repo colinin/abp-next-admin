@@ -1,4 +1,4 @@
-global using DotNetCore.CAP;
+﻿global using DotNetCore.CAP;
 global using Elsa.Extensions;
 global using Elsa.Studio.Authentication.Abstractions.Contracts;
 global using LINGYUN.Abp.Account;
@@ -118,6 +118,7 @@ global using LINGYUN.Abp.Notifications.Calendar;
 global using LINGYUN.Abp.Notifications.Common;
 global using LINGYUN.Abp.Notifications.Emailing;
 global using LINGYUN.Abp.Notifications.EntityFrameworkCore;
+global using LINGYUN.Abp.Notifications.Handlers;
 global using LINGYUN.Abp.Notifications.SignalR;
 global using LINGYUN.Abp.Notifications.Templating;
 global using LINGYUN.Abp.Notifications.WeChat.MiniProgram;
