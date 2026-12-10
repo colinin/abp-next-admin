@@ -2,7 +2,7 @@ import type { Notification as NotificationInfo } from '@abp/notifications';
 
 import type { NotificationItem } from '@vben/layouts';
 
-import { ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 import { confirm } from '@vben/common-ui';
 import { preferences } from '@vben/preferences';
@@ -135,11 +135,12 @@ export function useNotificationListener() {
     release();
   }
 
+  onMounted(start);
+  onUnmounted(stop);
+
   return {
     clearNotifier,
     notifications,
-    start,
-    stop,
     markNotifierRead,
     markAllNotifierRead,
     removeNotifier,
