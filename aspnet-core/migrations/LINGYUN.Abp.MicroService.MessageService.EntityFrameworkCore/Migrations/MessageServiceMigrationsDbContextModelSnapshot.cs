@@ -783,6 +783,10 @@ namespace LINGYUN.Abp.MicroService.MessageService.EntityFrameworkCore.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
 
+                    b.Property<string>("Provider")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("char(36)")
                         .HasColumnName("TenantId");
@@ -799,9 +803,9 @@ namespace LINGYUN.Abp.MicroService.MessageService.EntityFrameworkCore.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "UserId", "NotificationName")
+                    b.HasIndex("TenantId", "UserId", "NotificationName", "Provider")
                         .IsUnique()
-                        .HasDatabaseName("IX_Tenant_User_Notification_Name");
+                        .HasDatabaseName("IX_Tenant_User_Notification_Name_Provider");
 
                     b.ToTable("AppUserSubscribes", (string)null);
                 });

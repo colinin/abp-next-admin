@@ -781,6 +781,10 @@ namespace LINGYUN.Abp.MicroService.MessageService.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("Provider")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("TenantId");
@@ -797,9 +801,9 @@ namespace LINGYUN.Abp.MicroService.MessageService.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId", "UserId", "NotificationName")
+                    b.HasIndex("TenantId", "UserId", "NotificationName", "Provider")
                         .IsUnique()
-                        .HasDatabaseName("IX_Tenant_User_Notification_Name");
+                        .HasDatabaseName("IX_Tenant_User_Notification_Name_Provider");
 
                     b.ToTable("AppUserSubscribes", (string)null);
                 });
