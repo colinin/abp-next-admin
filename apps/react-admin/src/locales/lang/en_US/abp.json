@@ -96,6 +96,7 @@
 				},
 				"bindSettings": "Bind Settings",
 				"noticeSettings": "Notice Settings",
+				"allProviders": "All Channels",
 				"authenticatorSettings": "Authenticator Settings",
 				"changeAvatar": "Change Avatar",
 				"sessionSettings": "Session Settings",

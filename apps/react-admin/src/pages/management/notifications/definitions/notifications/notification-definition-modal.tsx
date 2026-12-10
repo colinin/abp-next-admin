@@ -238,7 +238,7 @@ const NotificationDefinitionModal: React.FC<Props> = ({ visible, onClose, onChan
 								disabled={formModel.isStatic}
 								allowClear
 								mode="multiple"
-								options={providers.map((p) => ({ label: p.name, value: p.name }))}
+								options={providers.map((p) => ({ label: p.name, value: p.value }))}
 							/>
 						</Form.Item>
 

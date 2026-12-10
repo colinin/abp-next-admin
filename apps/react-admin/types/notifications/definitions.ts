@@ -7,6 +7,8 @@ interface NotificationDto {
 	displayName: string;
 	lifetime: NotificationLifetime;
 	name: string;
+	/** 通知提供者, 为空表示所有通知提供者都可以发布通知 */
+	providers?: string[];
 	type: NotificationType;
 }
 
@@ -17,7 +19,10 @@ interface NotificationGroupDto {
 }
 
 interface NotificationProviderDto {
+	/** 通知提供者显示名称 */
 	name: string;
+	/** 通知提供者名称 */
+	value: string;
 }
 
 interface NotificationTemplateDto {
