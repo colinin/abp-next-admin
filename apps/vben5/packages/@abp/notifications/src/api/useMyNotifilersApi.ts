@@ -10,6 +10,21 @@ import { useRequest } from '@abp/request';
 
 export function useMyNotifilersApi() {
   const { cancel, request } = useRequest();
+
+  /**
+   * 获取我的通知
+   * @param id 通知id
+   * @returns 通知明细
+   */
+  function getApi(id: string): Promise<UserNotificationDto> {
+    return request<UserNotificationDto>(
+      `/api/notifications/my-notifilers/${id}`,
+      {
+        method: 'GET',
+      },
+    );
+  }
+
   /**
    * 获取我的通知列表
    * @param {GetMyNotifilerPagedListInput} input 参数
@@ -51,6 +66,7 @@ export function useMyNotifilersApi() {
   return {
     cancel,
     deleteMyNotifilerApi,
+    getApi,
     getMyNotifilersApi,
     markReadStateApi,
   };

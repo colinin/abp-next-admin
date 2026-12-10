@@ -82,6 +82,7 @@ interface Notification {
   creationTime: Date;
   data: Record<string, any>;
   description?: string;
+  id: string;
   lifetime: NotificationLifetime;
   message: string;
   name: string;

@@ -47,6 +47,7 @@ export function useNotificationSerializer() {
       severity: notificationInfo.severity,
       title,
       type: notificationInfo.type,
+      id: notificationInfo.id,
     };
   }
 

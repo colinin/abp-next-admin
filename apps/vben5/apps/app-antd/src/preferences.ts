@@ -20,7 +20,4 @@ export const overridesPreferences = defineOverridesPreferences({
     mode: 'auto',
     radius: '0.25',
   },
-  widget: {
-    notification: false,
-  },
 });
