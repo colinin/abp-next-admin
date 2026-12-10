@@ -52,11 +52,15 @@ public static class NotificationsDbContextModelCreatingExtensions
                 .HasMaxLength(SubscribeConsts.MaxUserNameLength)
                 .HasDefaultValue("/")// 不是必须的
                 .IsRequired();
+            b.Property(p => p.Provider).HasMaxLength(SubscribeConsts.MaxProviderLength);
 
             b.ConfigureByConvention();
 
-            b.HasIndex(p => new { p.TenantId, p.UserId, p.NotificationName })
-             .HasDatabaseName("IX_Tenant_User_Notification_Name")
+            b.HasIndex(p => new { p.TenantId, p.UserId, p.NotificationName, p.Provider })
+             .HasDatabaseName("IX_Tenant_User_Notification_Name_Provider")
+             // 取消数据库提供者(如 SqlServer)对可空列自动添加的过滤条件,
+             // 保证订阅所有通知提供者(Provider 为空)的记录也是唯一的
+             .HasFilter(null)
              .IsUnique();
         });
 

@@ -199,12 +199,107 @@ public class NotificationStore : INotificationStore
         using (var unitOfWork = _unitOfWorkManager.Begin())
         using (_currentTenant.Change(tenantId))
         {
-            var userSubscribe = await _userSubscribeRepository
-                .GetUserSubscribeAsync(notificationName, userId, cancellationToken);
-            if (userSubscribe != null)
+            // 删除用户对该通知的所有订阅(包含所有通知提供者)
+            var userSubscribes = await _userSubscribeRepository
+                .GetUserSubscribesAsync(notificationName, userId, cancellationToken);
+            if (userSubscribes.Any())
             {
                 await _userSubscribeRepository
-                    .DeleteAsync(userSubscribe.Id, cancellationToken: cancellationToken);
+                    .DeleteUserSubscriptionAsync(userSubscribes, cancellationToken);
+            }
+
+            await unitOfWork.CompleteAsync(cancellationToken);
+        }
+    }
+
+    public async virtual Task DeleteUserSubscriptionAsync(
+        Guid? tenantId,
+        Guid userId,
+        string notificationName,
+        string? provider,
+        CancellationToken cancellationToken = default)
+    {
+        using (var unitOfWork = _unitOfWorkManager.Begin())
+        using (_currentTenant.Change(tenantId))
+        {
+            var userSubscribes = await _userSubscribeRepository
+                .GetUserSubscribesAsync(notificationName, userId, cancellationToken);
+            // provider 为空时匹配订阅所有通知提供者的记录
+            var userSubscribesToDelete = userSubscribes
+                .Where(x => string.Equals(x.Provider, provider, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (userSubscribesToDelete.Any())
+            {
+                await _userSubscribeRepository
+                    .DeleteUserSubscriptionAsync(userSubscribesToDelete, cancellationToken);
+            }
+
+            await unitOfWork.CompleteAsync(cancellationToken);
+        }
+    }
+
+    public async virtual Task ReplaceUserSubscriptionsAsync(
+        Guid? tenantId,
+        UserIdentifier identifier,
+        string notificationName,
+        IEnumerable<string?> providers,
+        CancellationToken cancellationToken = default)
+    {
+        using (var unitOfWork = _unitOfWorkManager.Begin())
+        using (_currentTenant.Change(tenantId))
+        {
+            var providerNames = (providers ?? Enumerable.Empty<string?>())
+                .ToList();
+            // 存在空提供者时表示订阅所有通知提供者
+            var subscribeAllProviders = providerNames.Any(provider => provider.IsNullOrWhiteSpace());
+
+            var desiredProviders = subscribeAllProviders
+                ? new List<string?> { null }
+                : providerNames
+                    .Where(provider => !provider.IsNullOrWhiteSpace())
+                    .Select(provider => provider!.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Cast<string?>()
+                    .ToList();
+
+            var userSubscribes = await _userSubscribeRepository
+                .GetUserSubscribesAsync(notificationName, identifier.UserId, cancellationToken);
+
+            // 清理不在本次订阅列表中的记录
+            var userSubscribesToDelete = userSubscribes
+                .Where(x => !desiredProviders.Any(provider =>
+                    string.Equals(provider, x.Provider, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+            if (userSubscribesToDelete.Any())
+            {
+                await _userSubscribeRepository
+                    .DeleteUserSubscriptionAsync(userSubscribesToDelete, cancellationToken);
+            }
+
+            var userSubscribesToInsert = new List<UserSubscribe>();
+            foreach (var providerName in desiredProviders)
+            {
+                if (userSubscribes.Any(x => string.Equals(x.Provider, providerName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    continue;
+                }
+
+                userSubscribesToInsert.Add(
+                    new UserSubscribe(
+                        notificationName,
+                        identifier.UserId,
+                        identifier.UserName,
+                        tenantId,
+                        providerName)
+                    {
+                        CreationTime = _clock.Now
+                    });
+            }
+
+            if (userSubscribesToInsert.Any())
+            {
+                await _userSubscribeRepository
+                    .InsertUserSubscriptionAsync(userSubscribesToInsert, cancellationToken);
             }
 
             await unitOfWork.CompleteAsync(cancellationToken);
@@ -313,20 +408,10 @@ public class NotificationStore : INotificationStore
     {
         using (_currentTenant.Change(tenantId))
         {
-            var userSubscriptionNames = await _userSubscribeRepository
-                .GetUserSubscribesAsync(userId, cancellationToken);
+            var userSubscribes = await _userSubscribeRepository
+                .GetUserSubscribeListAsync(userId, cancellationToken);
 
-            var userSubscriptions = new List<NotificationSubscriptionInfo>();
-
-            userSubscriptionNames.ForEach(name => userSubscriptions.Add(
-                new NotificationSubscriptionInfo
-                {
-                    UserId = userId,
-                    TenantId = tenantId,
-                    NotificationName = name
-                }));
-
-            return userSubscriptions;
+            return _objectMapper.Map<List<UserSubscribe>, List<NotificationSubscriptionInfo>>(userSubscribes);
         }
     }
 
@@ -347,7 +432,8 @@ public class NotificationStore : INotificationStore
                 {
                     UserId = us.UserId,
                     TenantId = us.TenantId,
-                    NotificationName = us.NotificationName
+                    NotificationName = us.NotificationName,
+                    Provider = us.Provider
                 }));
 
             return userSubscriptionInfos;
@@ -403,13 +489,14 @@ public class NotificationStore : INotificationStore
         Guid? tenantId,
         UserIdentifier identifier,
         string notificationName,
+        string? provider = null,
         CancellationToken cancellationToken = default)
     {
         using (var unitOfWork = _unitOfWorkManager.Begin())
         using (_currentTenant.Change(tenantId))
         {
 
-            var userSubscription = new UserSubscribe(notificationName, identifier.UserId, identifier.UserName, tenantId)
+            var userSubscription = new UserSubscribe(notificationName, identifier.UserId, identifier.UserName, tenantId, provider)
             {
                 CreationTime = _clock.Now
             };
@@ -425,6 +512,7 @@ public class NotificationStore : INotificationStore
         Guid? tenantId,
         IEnumerable<UserIdentifier> identifiers,
         string notificationName,
+        string? provider = null,
         CancellationToken cancellationToken = default)
     {
         using (var unitOfWork = _unitOfWorkManager.Begin())
@@ -434,7 +522,10 @@ public class NotificationStore : INotificationStore
 
             foreach (var identifier in identifiers)
             {
-                userSubscribes.Add(new UserSubscribe(notificationName, identifier.UserId, identifier.UserName, tenantId));
+                userSubscribes.Add(new UserSubscribe(notificationName, identifier.UserId, identifier.UserName, tenantId, provider)
+                {
+                    CreationTime = _clock.Now
+                });
             }
 
             await _userSubscribeRepository
@@ -453,6 +544,18 @@ public class NotificationStore : INotificationStore
         using (_currentTenant.Change(tenantId))
             return await _userSubscribeRepository
                     .UserSubscribeExistsAysnc(notificationName, userId, cancellationToken);
+    }
+
+    public async virtual Task<bool> IsSubscribedAsync(
+        Guid? tenantId,
+        Guid userId,
+        string notificationName,
+        string? provider,
+        CancellationToken cancellationToken = default)
+    {
+        using (_currentTenant.Change(tenantId))
+            return await _userSubscribeRepository
+                    .UserSubscribeExistsAysnc(notificationName, userId, provider, cancellationToken);
     }
 
     public async virtual Task InsertUserNotificationsAsync(
