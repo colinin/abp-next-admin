@@ -1,5 +1,5 @@
-﻿using System;
-using LINGYUN.Abp.Calendar;
+﻿using LINGYUN.Abp.Calendar;
+using System;
 using Volo.Abp;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.MultiTenancy;
@@ -64,6 +64,6 @@ public class WorkdayCalendarSpecialDate : Entity<Guid>, IMultiTenant
 
     public virtual void SetDescription(string? description)
     {
-        Description = Check.Length(description, nameof(description), CalendarManagementConsts.MaxDescriptionLength);
+        Description = Check.Length(description, nameof(description), WorkdayCalendarSpecialDateConsts.MaxDescriptionLength);
     }
 }

@@ -8,7 +8,7 @@ namespace LINGYUN.Abp.CalendarManagement;
 public class CreateUpdateWorkdayCalendarDto
 {
     [Required]
-    [DynamicStringLength(typeof(CalendarManagementConsts), nameof(CalendarManagementConsts.MaxNameLength))]
+    [DynamicStringLength(typeof(WorkdayCalendarConsts), nameof(WorkdayCalendarConsts.MaxNameLength))]
     [DisplayName("Name")]
     public string Name { get; set; } = default!;
 

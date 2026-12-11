@@ -7,7 +7,7 @@ namespace LINGYUN.Abp.CalendarManagement;
 
 public class GetWorkdayCalendarsInput : PagedAndSortedResultRequestDto
 {
-    [DynamicStringLength(typeof(CalendarManagementConsts), nameof(CalendarManagementConsts.MaxNameLength))]
+    [DynamicStringLength(typeof(WorkdayCalendarConsts), nameof(WorkdayCalendarConsts.MaxNameLength))]
     [DisplayName("Name")]
     public string? Filter { get; set; }
 

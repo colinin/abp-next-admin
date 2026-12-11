@@ -1,10 +1,11 @@
-using System;
-using System.Globalization;
-using Volo.Abp.Domain.Entities.Auditing;
-using Volo.Abp;
-using System.Collections.Generic;
-using System.Linq;
 using LINGYUN.Abp.Calendar;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Linq;
+using Volo.Abp;
+using Volo.Abp.Domain.Entities.Auditing;
 using Volo.Abp.MultiTenancy;
 
 namespace LINGYUN.Abp.CalendarManagement;
@@ -42,12 +43,12 @@ public class WorkdayCalendar : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>
     /// 特殊日期
     /// </summary>
-    public List<WorkdayCalendarSpecialDate> SpecialDates { get; private set; }
+    public virtual ICollection<WorkdayCalendarSpecialDate> SpecialDates { get; private set; }
 
     protected WorkdayCalendar()
     {
         Workdays = new List<DayOfWeek>();
-        SpecialDates = new List<WorkdayCalendarSpecialDate>();
+        SpecialDates = new Collection<WorkdayCalendarSpecialDate>();
     }
 
     public WorkdayCalendar(
@@ -60,7 +61,7 @@ public class WorkdayCalendar : FullAuditedAggregateRoot<Guid>, IMultiTenant
         : base(id)
     {
         Workdays = new List<DayOfWeek>();
-        SpecialDates = new List<WorkdayCalendarSpecialDate>();
+        SpecialDates = new Collection<WorkdayCalendarSpecialDate>();
 
         SetName(name);
         SetDefault(isDefault);
@@ -71,7 +72,7 @@ public class WorkdayCalendar : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public virtual void SetName(string name)
     {
-        Name = Check.NotNullOrWhiteSpace(name, nameof(name), CalendarManagementConsts.MaxNameLength);
+        Name = Check.NotNullOrWhiteSpace(name, nameof(name), WorkdayCalendarConsts.MaxNameLength);
     }
 
     public virtual void SetDefault(bool isDefault)
@@ -170,7 +171,11 @@ public class WorkdayCalendar : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public virtual void RemoveSpecialDate(Guid id)
     {
-        SpecialDates.RemoveAll(x => x.Id == id);
+        var specialDate = SpecialDates.FirstOrDefault(x => x.Id == id);
+        if (specialDate != null)
+        {
+            SpecialDates.Remove(specialDate);
+        }
     }
 
     public virtual void ClearSpecialDates()

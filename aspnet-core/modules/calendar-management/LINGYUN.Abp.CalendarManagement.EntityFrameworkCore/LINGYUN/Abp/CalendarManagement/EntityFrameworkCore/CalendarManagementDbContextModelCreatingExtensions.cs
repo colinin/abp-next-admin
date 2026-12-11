@@ -19,7 +19,7 @@ public static class CalendarManagementDbContextModelCreatingExtensions
             b.ToTable(CalendarManagementDbProperties.DbTablePrefix + "WorkdayCalendars", CalendarManagementDbProperties.DbSchema);
 
             b.Property(p => p.Name)
-                .HasMaxLength(CalendarManagementConsts.MaxNameLength)
+                .HasMaxLength(WorkdayCalendarConsts.MaxNameLength)
                 .IsRequired();
 
             b.Property(p => p.IsDefault).IsRequired();
@@ -29,7 +29,7 @@ public static class CalendarManagementDbContextModelCreatingExtensions
                 .Metadata.SetValueComparer(new AbpJsonValueComparer<List<DayOfWeek>>());
 
             b.Property(p => p.WorkTimes)
-                .HasMaxLength(CalendarManagementConsts.MaxWorkTimesLength);
+                .HasMaxLength(WorkdayCalendarConsts.MaxWorkTimesLength);
 
             b.HasMany(p => p.SpecialDates)
                 .WithOne()
@@ -53,7 +53,7 @@ public static class CalendarManagementDbContextModelCreatingExtensions
             b.Property(p => p.Date).IsRequired();
             b.Property(p => p.Type).IsRequired();
             b.Property(p => p.Description)
-                .HasMaxLength(CalendarManagementConsts.MaxDescriptionLength);
+                .HasMaxLength(WorkdayCalendarSpecialDateConsts.MaxDescriptionLength);
 
             b.HasIndex(p => new { p.TenantId, p.CalendarId, p.Date })
                 .HasDatabaseName("IX_CalendarManagement_SpecialDate_Tenant_Calendar_Date")
