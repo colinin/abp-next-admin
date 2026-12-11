@@ -128,6 +128,9 @@ public class AbpAccountWebModule : AbpModule
 
                         // QrCode
                         bundle.AddContributors(typeof(QRCodeScriptContributor));
+
+                        // Passkey
+                        bundle.AddContributors(typeof(AccountProfilePasskeyScriptContributor));
                     });
             options.ScriptBundles
                 .Configure(AccountBundles.Scripts.ChangePassword, bundle =>
