@@ -55,6 +55,10 @@
       "definitions": "通知定义",
       "sendRecords": "发送记录"
     },
+    "calendarManagement": {
+      "title": "日历管理",
+      "workdayCalendars": "工作日历"
+    },
     "localization": {
       "title": "本地化管理",
       "resources": "资源管理",

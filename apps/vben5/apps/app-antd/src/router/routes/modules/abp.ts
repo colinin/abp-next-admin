@@ -276,6 +276,26 @@ const routes: RouteRecordRaw[] = [
           },
         ],
       },
+      {
+        meta: {
+          title: $t('abp.manage.calendarManagement.title'),
+          icon: 'ant-design:calendar-outlined',
+        },
+        name: 'Vben5CalendarManagement',
+        path: '/manage/calendar-management',
+        children: [
+          {
+            meta: {
+              title: $t('abp.manage.calendarManagement.workdayCalendars'),
+              icon: 'ant-design:calendar-outlined',
+            },
+            name: 'Vben5CalendarManagementWorkdayCalendars',
+            path: '/manage/calendar-management/workday-calendars',
+            component: () =>
+              import('#/views/calendar-management/workday-calendars/index.vue'),
+          },
+        ],
+      },
     ],
   },
   {

@@ -32,6 +32,7 @@
     "@abp/auditing": "workspace:*",
     "@abp/blob-management": "workspace:*",
     "@abp/cache-management": "workspace:*",
+    "@abp/calendar-management": "workspace:*",
     "@abp/components": "workspace:*",
     "@abp/core": "workspace:*",
     "@abp/data-protection": "workspace:*",
