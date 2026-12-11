@@ -241,7 +241,7 @@ public class IdentitySettingDefinitionProvider : SettingDefinitionProvider
                 defaultValue: false.ToString(),
                 displayName: L("DisplayName:Abp.Identity.Passkey.Enabled"),
                 description: L("Description:Abp.Identity.Passkey.Enabled"),
-                isVisibleToClients: false)
+                isVisibleToClients: true)
             .WithProviders(
                 DefaultValueSettingValueProvider.ProviderName,
                 ConfigurationSettingValueProvider.ProviderName,
