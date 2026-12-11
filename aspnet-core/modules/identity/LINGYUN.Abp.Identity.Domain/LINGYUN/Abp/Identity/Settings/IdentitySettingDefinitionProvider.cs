@@ -234,7 +234,38 @@ public class IdentitySettingDefinitionProvider : SettingDefinitionProvider
             .WithGroup(GroupName, L("Settings:Identity"), GroupOrder)
             .WithParent("Link", L("Settings:Identity.Link"), order: 8)
             .WithOrder(0)
-            .WithValueType(ValueType.String)
+            .WithValueType(ValueType.String),
+
+            new SettingDefinition(
+                name: IdentitySettingNames.Passkey.Enabled,
+                defaultValue: false.ToString(),
+                displayName: L("DisplayName:Abp.Identity.Passkey.Enabled"),
+                description: L("Description:Abp.Identity.Passkey.Enabled"),
+                isVisibleToClients: false)
+            .WithProviders(
+                DefaultValueSettingValueProvider.ProviderName,
+                ConfigurationSettingValueProvider.ProviderName,
+                GlobalSettingValueProvider.ProviderName,
+                TenantSettingValueProvider.ProviderName)
+            .WithGroup(GroupName, L("Settings:Identity"), GroupOrder)
+            .WithParent("Passkey", L("Settings:Identity.Passkey"), order: 9)
+            .WithOrder(0)
+            .WithValueType(ValueType.Boolean),
+            new SettingDefinition(
+                name: IdentitySettingNames.Passkey.MaxinumPasskeysPerUser,
+                defaultValue: 10.ToString(),
+                displayName: L("DisplayName:Abp.Identity.Passkey.MaxinumPasskeysPerUser"),
+                description: L("Description:Abp.Identity.Passkey.MaxinumPasskeysPerUser"),
+                isVisibleToClients: false)
+            .WithProviders(
+                DefaultValueSettingValueProvider.ProviderName,
+                ConfigurationSettingValueProvider.ProviderName,
+                GlobalSettingValueProvider.ProviderName,
+                TenantSettingValueProvider.ProviderName)
+            .WithGroup(GroupName, L("Settings:Identity"), GroupOrder)
+            .WithParent("Passkey", L("Settings:Identity.Passkey"), order: 9)
+            .WithOrder(1)
+            .WithValueType(ValueType.Number)
         );
     }
 

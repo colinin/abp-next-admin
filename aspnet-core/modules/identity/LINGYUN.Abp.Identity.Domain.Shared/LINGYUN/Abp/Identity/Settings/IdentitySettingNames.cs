@@ -78,4 +78,17 @@ public static class IdentitySettingNames
         /// </summary>
         public const string UserLoginUri = LinkPrefix + ".UserLoginUri";
     }
+
+    public static class Passkey
+    {
+        private const string PasskeyPrefix = Prefix + ".Passkey";
+        /// <summary>
+        /// 是否启用Passkey
+        /// </summary>
+        public const string Enabled = PasskeyPrefix + ".Enabled";
+        /// <summary>
+        /// 允许用户注册多少通行密钥
+        /// </summary>
+        public const string MaxinumPasskeysPerUser = PasskeyPrefix + ".MaxinumPasskeysPerUser";
+    }
 }
