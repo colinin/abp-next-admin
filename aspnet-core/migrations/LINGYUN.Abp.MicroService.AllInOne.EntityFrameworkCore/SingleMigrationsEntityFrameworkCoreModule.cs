@@ -1,6 +1,7 @@
 using LINGYUN.Abp.AIManagement.EntityFrameworkCore;
 using LINGYUN.Abp.AuditLogging.EntityFrameworkCore;
 using LINGYUN.Abp.BlobManagement.EntityFrameworkCore;
+using LINGYUN.Abp.CalendarManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.ElsaNext.ApprovalFlow.EntityFrameworkCore;
 using LINGYUN.Abp.Gdpr.EntityFrameworkCore;
@@ -37,6 +38,7 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore;
     typeof(AbpMessageServiceEntityFrameworkCoreModule),
     typeof(AbpAIManagementEntityFrameworkCoreModule),
     typeof(AbpBlobManagementEntityFrameworkCoreModule),
+    typeof(AbpCalendarManagementEntityFrameworkCoreModule),
     typeof(PlatformEntityFrameworkCoreModule),
     typeof(AbpLocalizationManagementEntityFrameworkCoreModule),
     typeof(AbpIdentityEntityFrameworkCoreModule),

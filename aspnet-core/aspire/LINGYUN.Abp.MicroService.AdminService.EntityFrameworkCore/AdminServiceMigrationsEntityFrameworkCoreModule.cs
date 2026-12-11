@@ -2,6 +2,7 @@ using LINGYUN.Abp.Account;
 using LINGYUN.Abp.Auditing;
 using LINGYUN.Abp.BlobManagement;
 using LINGYUN.Abp.CachingManagement;
+using LINGYUN.Abp.CalendarManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.DataProtectionManagement;
 using LINGYUN.Abp.DataProtectionManagement.EntityFrameworkCore;
@@ -65,6 +66,7 @@ namespace LINGYUN.Abp.MicroService.AdminService;
 
 [DependsOn(
     typeof(AbpSaasEntityFrameworkCoreModule),
+    typeof(AbpCalendarManagementEntityFrameworkCoreModule),
     typeof(AbpSettingManagementEntityFrameworkCoreModule),
     typeof(AbpDataProtectionManagementEntityFrameworkCoreModule),
     typeof(AbpPermissionManagementEntityFrameworkCoreModule),
