@@ -1,7 +1,5 @@
-﻿@using LINGYUN.Abp.Gdpr.Web.Pages.Account.Components.ProfileManagementGroup.Gdpr
+﻿@using LINGYUN.Abp.Gdpr.Localization
 @using Microsoft.AspNetCore.Mvc.Localization
-@using LINGYUN.Abp.Gdpr.Localization
-@using Volo.Abp.Localization
 
 @inject IHtmlLocalizer<GdprResource> L
 
@@ -13,14 +11,16 @@
             </abp-column>
             <abp-column size-md="_6" class="text-right">
                 <abp-button-group>
-                    <abp-button id="RequestPersonalDataButton"
+                    <div class="flex flex-row gap-2">
+                        <abp-button id="RequestPersonalDataButton"
                             text="@L["RequestPersonalData"].Value"
                             icon="id-card"
                             button-type="Primary" />
-                    <abp-button id="DeletePersonalDataButton"
+                        <abp-button id="DeletePersonalDataButton"
                             text="@L["DeletePersonalData"].Value"
                             icon="remove"
                             button-type="Outline_Danger" />
+                    </div>
                 </abp-button-group>
             </abp-column>
         </abp-row>
