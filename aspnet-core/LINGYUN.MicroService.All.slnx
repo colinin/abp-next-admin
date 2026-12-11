@@ -363,6 +363,15 @@
     <Project Path="modules/blob-management/LINGYUN.Abp.BlobManagement.Tencent/LINGYUN.Abp.BlobManagement.Tencent.csproj" />
     <Project Path="modules/blob-management/LINGYUN.Abp.BlobStoring.BlobManagement/LINGYUN.Abp.BlobStoring.BlobManagement.csproj" />
   </Folder>
+  <Folder Name="/modules/calendar-management/">
+    <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.Application.Contracts/LINGYUN.Abp.CalendarManagement.Application.Contracts.csproj" />
+    <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.Application/LINGYUN.Abp.CalendarManagement.Application.csproj" />
+    <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.Domain.Shared/LINGYUN.Abp.CalendarManagement.Domain.Shared.csproj" />
+    <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.Domain/LINGYUN.Abp.CalendarManagement.Domain.csproj" />
+    <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.EntityFrameworkCore/LINGYUN.Abp.CalendarManagement.EntityFrameworkCore.csproj" />
+    <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.HttpApi.Client/LINGYUN.Abp.CalendarManagement.HttpApi.Client.csproj" />
+    <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.HttpApi/LINGYUN.Abp.CalendarManagement.HttpApi.csproj" />
+  </Folder>
   <Folder Name="/modules/caching-management/">
     <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application.Contracts/LINGYUN.Abp.CachingManagement.Application.Contracts.csproj" />
     <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application/LINGYUN.Abp.CachingManagement.Application.csproj" />
