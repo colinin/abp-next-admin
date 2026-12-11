@@ -177,7 +177,7 @@ const [Modal, modalApi] = useAbpEditorModal<
         DayOfWeek.Sunday
       ],
       workTimes: [
-        { endTime: '00:00:00', startTime: '23:59:59' },
+        { endTime: '23:59:59', startTime: '00:00:00' },
       ],
     };
   },
