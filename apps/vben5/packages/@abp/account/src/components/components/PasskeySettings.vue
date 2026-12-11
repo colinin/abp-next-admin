@@ -36,27 +36,27 @@ const gridOptions = reactive<VxeGridProps<IdentityUserPasskeyDto>>({
       field: 'name',
       minWidth: 160,
       slots: { default: 'name' },
-      title: $t('abp.account.settings.passkeys.name'),
+      title: $t('AbpAccount.PasskeyName'),
     },
     {
       align: 'left',
       field: 'createdAt',
       formatter: ({ cellValue }) => formatToDateTime(cellValue),
       minWidth: 180,
-      title: $t('abp.account.settings.passkeys.createdAt'),
+      title: $t('AbpAccount.PasskeyCreatedAt'),
     },
     {
       align: 'left',
       field: 'transports',
       minWidth: 180,
       slots: { default: 'transports' },
-      title: $t('abp.account.settings.passkeys.transports'),
+      title: $t('AbpAccount.PasskeyTransports'),
     },
     {
       align: 'center',
       field: 'isBackedUp',
       slots: { default: 'isBackedUp' },
-      title: $t('abp.account.settings.passkeys.isBackedUp'),
+      title: $t('AbpAccount.PasskeyIsBackedUp'),
       width: 120,
     },
     {
@@ -94,7 +94,7 @@ async function loadPasskeys() {
 
 async function onAdd() {
   if (!browserSupportsWebAuthn()) {
-    toastError($t('abp.account.settings.passkeys.browserNotSupported'));
+    toastError($t('AbpAccount.PasskeyNotSupported'));
     return;
   }
 
@@ -108,13 +108,13 @@ async function onAdd() {
 
     await registerApi({ credential, state });
 
-    toastSuccess($t('abp.account.settings.passkeys.addSuccess'));
+    toastSuccess($t('AbpAccount.PasskeyAddedSuccessfully'));
     await loadPasskeys();
   } catch (error) {
     toastError(
       error instanceof Error
         ? error.message
-        : $t('abp.account.settings.passkeys.addFailed'),
+        : $t('AbpAccount.PasskeyOperationFailed'),
     );
   } finally {
     registering.value = false;
@@ -132,33 +132,31 @@ function onRename(passkey: IdentityUserPasskeyDto) {
         onChange: (event: Event) => {
           name.value = (event.target as HTMLInputElement).value;
         },
-        placeholder: $t('abp.account.settings.passkeys.name'),
+        placeholder: $t('AbpAccount.PasskeyName'),
       }),
     onOk: async () => {
       const newName = name.value.trim();
       if (!newName) {
-        return Promise.reject(
-          new Error($t('abp.account.settings.passkeys.nameRequired')),
-        );
+        return Promise.reject(new Error($t('AbpAccount.PasskeyNameRequired')));
       }
 
       await updateApi(passkey.credentialId, { name: newName });
-      toastSuccess($t('abp.account.settings.passkeys.renameSuccess'));
+      toastSuccess($t('AbpAccount.PasskeyRenamedSuccessfully'));
       await loadPasskeys();
     },
-    title: $t('abp.account.settings.passkeys.renameTitle'),
+    title: $t('AbpAccount.RenamePasskey'),
   });
 }
 
 function onDelete(passkey: IdentityUserPasskeyDto) {
   Modal.confirm({
     centered: true,
-    content: $t('abp.account.settings.passkeys.deleteConfirm', [
+    content: $t('AbpAccount.PasskeyWillBeDeletedMessage', [
       passkey.name || passkey.credentialId,
     ]),
     onOk: async () => {
       await deleteApi(passkey.credentialId);
-      toastSuccess($t('abp.account.settings.passkeys.deleteSuccess'));
+      toastSuccess($t('AbpAccount.PasskeyDeletedSuccessfully'));
       await loadPasskeys();
     },
     title: $t('AbpUi.AreYouSure'),
@@ -169,7 +167,7 @@ onMounted(loadPasskeys);
 </script>
 
 <template>
-  <Card :title="$t('abp.account.settings.passkeys.title')">
+  <Card :title="$t('AbpAccount.Passkeys')">
     <template #extra>
       <div class="flex gap-2">
         <Button
@@ -178,7 +176,7 @@ onMounted(loadPasskeys);
           type="primary"
           @click="onAdd"
         >
-          {{ $t('abp.account.settings.passkeys.add') }}
+          {{ $t('AbpAccount.AddPasskey') }}
         </Button>
       </div>
     </template>
@@ -201,10 +199,10 @@ onMounted(loadPasskeys);
       <template #action="{ row }">
         <div class="flex justify-center gap-1">
           <Button size="small" type="link" @click="onRename(row)">
-            {{ $t('abp.account.settings.passkeys.rename') }}
+            {{ $t('AbpAccount.RenamePasskey') }}
           </Button>
           <Button danger size="small" type="link" @click="onDelete(row)">
-            {{ $t('abp.account.settings.passkeys.delete') }}
+            {{ $t('AbpUi.Delete') }}
           </Button>
         </div>
       </template>
