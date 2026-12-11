@@ -1,0 +1,28 @@
+@using LINGYUN.Abp.Identity.Settings
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.Account.Localization
+@using Volo.Abp.Settings
+
+@inject IHtmlLocalizer<AccountResource> L
+@inject ISettingProvider SettingProvider
+
+@if (await IdentityUserPasskeySettingHelper.IsEnabled(SettingProvider))
+{
+    <abp-card>
+        <abp-card-header>
+            <abp-row>
+                <abp-column size-md="_6">
+                    <abp-card-title>@L["Passkeys"]</abp-card-title>
+                </abp-column>
+                <abp-column size-md="_6" class="text-end">
+                    <button type="button" class="btn btn-primary" id="CreatePasskeyButton">
+                        @L["AddPasskey"]
+                    </button>
+                </abp-column>
+            </abp-row>
+        </abp-card-header>
+        <abp-card-body>
+            <abp-table striped-rows="true" id="PasskeyTable"></abp-table>
+        </abp-card-body>
+    </abp-card>
+}

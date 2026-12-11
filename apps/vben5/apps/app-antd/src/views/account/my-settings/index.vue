@@ -8,7 +8,7 @@ import { useRefresh } from '@vben/hooks';
 import { $t } from '@vben/locales';
 
 import { MySetting, useExternalLoginsApi } from '@abp/account';
-import { useNotifications } from '@abp/core';
+import { useNotifications, useSettings } from '@abp/core';
 import { Modal } from 'ant-design-vue';
 
 defineOptions({
@@ -19,6 +19,7 @@ const { bindWorkWeixinApi, getExternalLoginsApi, removeExternalLoginApi } =
   useExternalLoginsApi();
 const { refresh } = useRefresh();
 const { toastSuccess } = useNotifications();
+const { isTrue } = useSettings();
 
 const [WechatWorkUserBindModal, weComBindModal] = useVbenModal({
   connectedComponent: defineAsyncComponent(async () => {
@@ -106,6 +107,7 @@ async function onInit() {
   <Page auto-content-height>
     <MySetting
       :bind-items="externalLogins"
+      :disable-passkey="!isTrue('Abp.Identity.Passkey.Enabled')"
       @on-bind-init="onInit"
       @on-confirm="onBindComfirm"
     />

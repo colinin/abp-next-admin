@@ -32,8 +32,8 @@ minimumReleaseAge: 0
 
 overrides:
   '@ast-grep/napi': 'catalog:'
-  '@vue/compiler-sfc': 3.5.41
   '@ctrl/tinycolor': 'catalog:'
+  '@vue/compiler-sfc': 3.5.41
   clsx: 'catalog:'
   pinia: 'catalog:'
   prosemirror-view: ^1.42.6
@@ -67,6 +67,7 @@ catalog:
   '@nolebase/vitepress-plugin-git-changelog': ^2.21.1
   '@playwright/test': ^1.64.1
   '@pnpm/workspace.read-manifest': ^1000.3.1
+  '@simplewebauthn/browser': ^14.2.0
   '@stylistic/stylelint-plugin': ^5.3.1
   '@tailwindcss/typography': ^0.5.20
   '@tailwindcss/vite': ^4.3.5

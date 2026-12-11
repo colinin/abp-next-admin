@@ -1,18 +1,21 @@
 ﻿using LINGYUN.Abp.Account.Web.Pages.Account.Components.ProfileManagementGroup.Authenticator;
+using LINGYUN.Abp.Account.Web.Pages.Account.Components.ProfileManagementGroup.Passkey;
 using LINGYUN.Abp.Account.Web.Pages.Account.Components.ProfileManagementGroup.SecurityLog;
 using LINGYUN.Abp.Account.Web.Pages.Account.Components.ProfileManagementGroup.Session;
 using LINGYUN.Abp.Account.Web.Pages.Account.Components.ProfileManagementGroup.TwoFactor;
+using LINGYUN.Abp.Identity.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using System.Threading.Tasks;
 using Volo.Abp.Account.Localization;
 using Volo.Abp.Account.Web.ProfileManagement;
+using Volo.Abp.Settings;
 
 namespace LINGYUN.Abp.Account.Web.ProfileManagement;
 
 public class ProfileManagementPageContributor : IProfileManagementPageContributor
 {
-    public virtual Task ConfigureAsync(ProfileManagementPageCreationContext context)
+    public virtual async Task ConfigureAsync(ProfileManagementPageCreationContext context)
     {
         var l = context.ServiceProvider.GetRequiredService<IStringLocalizer<AccountResource>>();
 
@@ -48,6 +51,16 @@ public class ProfileManagementPageContributor : IProfileManagementPageContributo
             )
         );
 
-        return Task.CompletedTask;
+        var settingProvider = context.ServiceProvider.GetRequiredService<ISettingProvider>();
+        if (await IdentityUserPasskeySettingHelper.IsEnabled(settingProvider))
+        {
+            context.Groups.Add(
+                new ProfileManagementPageGroup(
+                    "LINGYUN.Abp.Account.Passkey",
+                    l["ProfileTab:Passkey"],
+                    typeof(AccountProfilePasskeyManagementGroupViewComponent)
+                )
+            );
+        }
     }
 }

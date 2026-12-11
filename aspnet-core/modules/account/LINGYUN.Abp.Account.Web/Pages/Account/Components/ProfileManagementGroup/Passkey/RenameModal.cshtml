@@ -1,0 +1,22 @@
+@page
+@using LINGYUN.Abp.Account.Web.Pages.Account.Components.ProfileManagementGroup.Passkey
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.Account.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@model RenameModalModel
+@inject IHtmlLocalizer<AccountResource> L
+
+@{
+    Layout = null;
+}
+
+<form method="post" asp-page="/Account/Components/ProfileManagementGroup/Passkey/RenameModal">
+    <abp-modal>
+        <abp-modal-header title="@L["RenamePasskey"].Value"></abp-modal-header>
+        <abp-modal-body>
+            <input asp-for="CredentialId" />
+            <abp-input asp-for="Name" label="@L["PasskeyName"].Value" />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

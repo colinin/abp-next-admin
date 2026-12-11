@@ -19,6 +19,7 @@ const props = defineProps<{
   disableAuthenticator?: boolean;
   disableBind?: boolean;
   disableNotice?: boolean;
+  disablePasskey?: boolean;
   disablePersonalData?: boolean;
   disableSecurity?: boolean;
   disableSession?: boolean;
@@ -47,6 +48,9 @@ const BindSettings = defineAsyncComponent(
 );
 const NoticeSettings = defineAsyncComponent(
   () => import('./components/NoticeSettings.vue'),
+);
+const PasskeySettings = defineAsyncComponent(
+  () => import('./components/PasskeySettings.vue'),
 );
 const SecuritySettings = defineAsyncComponent(
   () => import('./components/SecuritySettings.vue'),
@@ -88,6 +92,10 @@ const basicMenuItems: MenuItem[] = [
     label: $t('abp.account.settings.noticeSettings'),
   },
   {
+    key: 'passkey',
+    label: $t('abp.account.settings.passkeySettings'),
+  },
+  {
     key: 'authenticator',
     label: $t('abp.account.settings.authenticatorSettings'),
   },
@@ -106,6 +114,7 @@ const getEnabledMenus = computed(() => {
     if (x.key === 'authenticator') return !props.disableAuthenticator;
     if (x.key === 'bind') return !props.disableBind;
     if (x.key === 'notice') return !props.disableNotice;
+    if (x.key === 'passkey') return !props.disablePasskey;
     if (x.key === 'personal-data') return !props.disablePersonalData;
     if (x.key === 'security') return !props.disableSecurity;
     if (x.key === 'session') return !props.disableSession;
@@ -222,6 +231,7 @@ onMounted(async () => {
             @change-phone-number="onChangePhoneNumber"
           />
           <NoticeSettings v-else-if="selectedMenuKeys[0] === 'notice'" />
+          <PasskeySettings v-else-if="selectedMenuKeys[0] === 'passkey'" />
           <AuthenticatorSettings
             v-else-if="selectedMenuKeys[0] === 'authenticator'"
           />

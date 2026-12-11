@@ -1,7 +1,8 @@
-﻿using Duende.IdentityModel;
+using Duende.IdentityModel;
 using LINGYUN.Abp.Identity.Session;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using System;
@@ -36,27 +37,35 @@ public class IdentityServerSessionAuthenticationService : AuthenticationService
             return;
         }
 
-        claimsIdentity.AddClaim(new Claim(AbpClaimTypes.SessionId, Guid.NewGuid().ToString()));
-
-        var clientId = principal.FindClientId();
-        if (clientId.IsNullOrWhiteSpace())
+        if (claimsIdentity.FindUserId().HasValue)
         {
-            // 从授权回调中获取客户端Id
-            clientId = FindClientId(context);
+            claimsIdentity.AddClaim(new Claim(AbpClaimTypes.SessionId, Guid.NewGuid().ToString()));
         }
 
         await base.SignInAsync(context, scheme, principal, properties);
 
-        await IdentitySessionManager.SaveSessionAsync(clientId, principal, context.RequestAborted);
+        if (claimsIdentity.FindUserId().HasValue)
+        {
+            var clientId = principal.FindClientId();
+            if (clientId.IsNullOrWhiteSpace())
+            {
+                clientId = FindClientId(context);
+            }
+
+            await IdentitySessionManager.SaveSessionAsync(clientId, principal, context.RequestAborted);
+        }
     }
 
     public async override Task SignOutAsync(HttpContext context, string? scheme, AuthenticationProperties? properties)
     {
-        var sessionId = context.User?.FindSessionId();
-        if (!sessionId.IsNullOrWhiteSpace())
+        if (string.Equals(scheme, IdentityConstants.ApplicationScheme, StringComparison.Ordinal))
         {
-            // Revoke the user session.
-            await IdentitySessionManager.RevokeSessionAsync(sessionId, context.RequestAborted);
+            var sessionId = context.User?.FindSessionId();
+            if (!sessionId.IsNullOrWhiteSpace())
+            {
+                // Revoke the user session.
+                await IdentitySessionManager.RevokeSessionAsync(sessionId, context.RequestAborted);
+            }
         }
 
         await base.SignOutAsync(context, scheme, properties);

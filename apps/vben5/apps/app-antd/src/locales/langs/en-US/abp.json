@@ -107,7 +107,8 @@
       "changeAvatar": "Change Avatar",
       "sessionSettings": "Session Settings",
       "personalDataSettings": "Personal Data Settings",
-      "systemSettings": "System Settings"
+      "systemSettings": "System Settings",
+      "passkeySettings": "Passkey Settings"
     },
     "profile": "My Profile"
   },

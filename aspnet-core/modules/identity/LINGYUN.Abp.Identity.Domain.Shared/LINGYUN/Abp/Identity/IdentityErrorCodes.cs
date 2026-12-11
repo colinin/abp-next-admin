@@ -46,4 +46,24 @@ public class IdentityErrorCodes
     /// 禁止将管理员角色设置为默认角色
     /// </summary>
     public const string ProhibitSetDefaultAdminRole = "Volo.Abp.Identity:020015";
+    /// <summary>
+    /// 当前系统配置已禁用通行密钥
+    /// </summary>
+    public const string PasskeyIsNotEnabled = "Volo.Abp.Identity:020016";
+    /// <summary>
+    /// Passkey注册状态已过期
+    /// </summary>
+    public const string PasskeyRegistrationStateExpired = "Volo.Abp.Identity:020017";
+    /// <summary>
+    /// Passkey注册失败
+    /// </summary>
+    public const string PasskeyRegistrationFailed = "Volo.Abp.Identity:020018";
+    /// <summary>
+    /// Passkey与当前用户不匹配
+    /// </summary>
+    public const string PasskeyRegistrationUserMismatch = "Volo.Abp.Identity:020019";
+    /// <summary>
+    /// 已达到允许的通行密钥上限
+    /// </summary>
+    public const string PasskeyLimitExceeded = "Volo.Abp.Identity:020020";
 }
