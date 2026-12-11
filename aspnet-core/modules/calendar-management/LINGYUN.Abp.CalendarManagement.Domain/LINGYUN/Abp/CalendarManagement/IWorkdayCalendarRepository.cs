@@ -1,11 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Specifications;
 
 namespace LINGYUN.Abp.CalendarManagement;
 
-public interface IWorkdayCalendarRepository : IRepository<WorkdayCalendar, Guid>
+public interface IWorkdayCalendarRepository : IBasicRepository<WorkdayCalendar, Guid>
 {
     /// <summary>
     /// 获取默认工作日历
@@ -38,16 +40,20 @@ public interface IWorkdayCalendarRepository : IRepository<WorkdayCalendar, Guid>
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// 获取工作日历(包含特殊日期)
-    /// </summary>
-    Task<WorkdayCalendar> GetWithDetailsAsync(
-        Guid id,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// 取消默认工作日历
     /// </summary>
     Task UnsetDefaultAsync(
         Guid? excludeId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<int> GetCountAsync(
+        ISpecification<WorkdayCalendar> specification,
+        CancellationToken cancellationToken = default);
+
+    Task<List<WorkdayCalendar>> GetListAsync(
+        ISpecification<WorkdayCalendar> specification,
+        string? sorting = nameof(WorkdayCalendar.Name),
+        int maxResultCount = 10,
+        int skipCount = 0,
         CancellationToken cancellationToken = default);
 }

@@ -1,11 +1,13 @@
+﻿using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Dynamic.Core;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories.EntityFrameworkCore;
 using Volo.Abp.EntityFrameworkCore;
+using Volo.Abp.Specifications;
 
 namespace LINGYUN.Abp.CalendarManagement.EntityFrameworkCore;
 
@@ -23,7 +25,7 @@ public class EfCoreWorkdayCalendarRepository :
         CancellationToken cancellationToken = default)
     {
         var query = includeDetails
-            ? await WithDetailsAsync(x => x.SpecialDates)
+            ? await WithDetailsAsync()
             : await GetQueryableAsync();
 
         return await query
@@ -36,7 +38,7 @@ public class EfCoreWorkdayCalendarRepository :
         CancellationToken cancellationToken = default)
     {
         var query = includeDetails
-            ? await WithDetailsAsync(x => x.SpecialDates)
+            ? await WithDetailsAsync()
             : await GetQueryableAsync();
 
         return await query
@@ -64,23 +66,6 @@ public class EfCoreWorkdayCalendarRepository :
             .FirstOrDefaultAsync(x => x.Date == date, GetCancellationToken(cancellationToken));
     }
 
-    public async virtual Task<WorkdayCalendar> GetWithDetailsAsync(
-        Guid id,
-        CancellationToken cancellationToken = default)
-    {
-        var query = await WithDetailsAsync(x => x.SpecialDates);
-
-        var calendar = await query
-            .FirstOrDefaultAsync(x => x.Id == id, GetCancellationToken(cancellationToken));
-
-        if (calendar == null)
-        {
-            throw new EntityNotFoundException(typeof(WorkdayCalendar), id);
-        }
-
-        return calendar;
-    }
-
     public async virtual Task UnsetDefaultAsync(
         Guid? excludeId = null,
         CancellationToken cancellationToken = default)
@@ -105,5 +90,28 @@ public class EfCoreWorkdayCalendarRepository :
             calendars,
             autoSave: true,
             cancellationToken: GetCancellationToken(cancellationToken));
+    }
+
+    public async virtual Task<int> GetCountAsync(
+        ISpecification<WorkdayCalendar> specification,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Where(specification.ToExpression())
+            .CountAsync(GetCancellationToken(cancellationToken));
+    }
+
+    public async virtual Task<List<WorkdayCalendar>> GetListAsync(
+        ISpecification<WorkdayCalendar> specification,
+        string? sorting = nameof(WorkdayCalendar.Name),
+        int maxResultCount = 10,
+        int skipCount = 0,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetQueryableAsync())
+            .Where(specification.ToExpression())
+            .OrderBy(!sorting.IsNullOrWhiteSpace() ? sorting : nameof(WorkdayCalendar.Name))
+            .PageBy(skipCount, maxResultCount)
+            .ToListAsync(GetCancellationToken(cancellationToken));
     }
 }

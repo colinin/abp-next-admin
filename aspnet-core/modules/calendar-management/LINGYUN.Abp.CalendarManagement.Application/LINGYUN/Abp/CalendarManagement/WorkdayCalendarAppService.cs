@@ -1,8 +1,10 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-using LINGYUN.Abp.Calendar;
+﻿using LINGYUN.Abp.Calendar;
 using Microsoft.AspNetCore.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
@@ -21,51 +23,22 @@ public class WorkdayCalendarAppService : ApplicationService, IWorkdayCalendarApp
 
     public async virtual Task<PagedResultDto<WorkdayCalendarDto>> GetListAsync(GetWorkdayCalendarsInput input)
     {
-        var query = await CalendarRepository.WithDetailsAsync(x => x.SpecialDates);
+        var specification = new GetWorkdayCalendarsSpecification(input);
 
-        query = query
-            .WhereIf(!input.Filter.IsNullOrWhiteSpace(), x => x.Name.Contains(input.Filter!))
-            .WhereIf(input.IsDefault.HasValue, x => x.IsDefault == input.IsDefault);
-
-        var totalCount = await AsyncExecuter.CountAsync(query);
-        var items = await AsyncExecuter.ToListAsync(
-            ApplySorting(query, input.Sorting).PageBy(input));
+        var totalCount = await CalendarRepository.GetCountAsync(specification);
+        var workdayCalendars = await CalendarRepository.GetListAsync(specification,
+            input.Sorting, input.MaxResultCount, input.SkipCount);
 
         return new PagedResultDto<WorkdayCalendarDto>(
             totalCount,
-            items.Select(MapToDto).ToList());
-    }
-
-    protected virtual IQueryable<WorkdayCalendar> ApplySorting(
-        IQueryable<WorkdayCalendar> query,
-        string? sorting)
-    {
-        if (sorting.IsNullOrWhiteSpace())
-        {
-            return query.OrderBy(x => x.Name);
-        }
-
-        var sortingParts = sorting.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var isDescending = sortingParts.Length > 1 &&
-                           "desc".Equals(sortingParts[1], StringComparison.OrdinalIgnoreCase);
-
-        if ("creationTime".Equals(sortingParts[0], StringComparison.OrdinalIgnoreCase))
-        {
-            return isDescending
-                ? query.OrderByDescending(x => x.CreationTime)
-                : query.OrderBy(x => x.CreationTime);
-        }
-
-        return isDescending
-            ? query.OrderByDescending(x => x.Name)
-            : query.OrderBy(x => x.Name);
+            ObjectMapper.Map<List<WorkdayCalendar>, List<WorkdayCalendarDto>>(workdayCalendars));
     }
 
     public async virtual Task<WorkdayCalendarDto> GetAsync(Guid id)
     {
-        var calendar = await CalendarRepository.GetWithDetailsAsync(id);
+        var calendar = await CalendarRepository.GetAsync(id);
 
-        return MapToDto(calendar);
+        return ObjectMapper.Map<WorkdayCalendar, WorkdayCalendarDto>(calendar);
     }
 
     [Authorize(CalendarManagementPermissions.Calendars.Create)]
@@ -101,13 +74,13 @@ public class WorkdayCalendarAppService : ApplicationService, IWorkdayCalendarApp
 
         await CalendarRepository.InsertAsync(calendar, autoSave: true);
 
-        return MapToDto(calendar);
+        return ObjectMapper.Map<WorkdayCalendar, WorkdayCalendarDto>(calendar);
     }
 
     [Authorize(CalendarManagementPermissions.Calendars.Update)]
     public async virtual Task<WorkdayCalendarDto> UpdateAsync(Guid id, CreateUpdateWorkdayCalendarDto input)
     {
-        var calendar = await CalendarRepository.GetWithDetailsAsync(id);
+        var calendar = await CalendarRepository.GetAsync(id);
 
         if (await CalendarRepository.IsNameExistsAsync(input.Name, calendar.Id))
         {
@@ -126,19 +99,48 @@ public class WorkdayCalendarAppService : ApplicationService, IWorkdayCalendarApp
         calendar.SetWorkdays(input.Workdays);
         calendar.SetWorkTimes(input.WorkTimes.Select(x => new WorkTimeRange(x.StartTime, x.EndTime)));
 
-        calendar.ClearSpecialDates();
-        foreach (var specialDate in input.SpecialDates)
+        UpdateSpecialDates(calendar, input.SpecialDates ?? []);
+
+        calendar = await CalendarRepository.UpdateAsync(calendar, autoSave: true);
+
+        return ObjectMapper.Map<WorkdayCalendar, WorkdayCalendarDto>(calendar);
+    }
+
+    protected virtual void UpdateSpecialDates(
+        WorkdayCalendar calendar,
+        IEnumerable<SpecialDateDto> specialDates)
+    {
+        var existingSpecialDates = calendar.SpecialDates.ToDictionary(x => x.Date);
+        var specialDateList = specialDates.ToList();
+        var inputDates = specialDateList.Select(x => x.Date).ToHashSet();
+
+        foreach (var specialDate in specialDateList)
         {
-            calendar.AddSpecialDate(
-                GuidGenerator.Create(),
-                specialDate.Date,
-                specialDate.Type,
-                specialDate.Description);
+            if (existingSpecialDates.TryGetValue(specialDate.Date, out var existing))
+            {
+                if (existing.Type != specialDate.Type ||
+                    !string.Equals(existing.Description, specialDate.Description, StringComparison.Ordinal))
+                {
+                    existing.Update(specialDate.Date, specialDate.Type, specialDate.Description);
+                }
+            }
+            else
+            {
+                calendar.AddSpecialDate(
+                    GuidGenerator.Create(),
+                    specialDate.Date,
+                    specialDate.Type,
+                    specialDate.Description);
+            }
         }
 
-        await CalendarRepository.UpdateAsync(calendar, autoSave: true);
-
-        return MapToDto(calendar);
+        var removedSpecialDates = calendar.SpecialDates
+            .Where(x => !inputDates.Contains(x.Date))
+            .ToList();
+        foreach (var specialDate in removedSpecialDates)
+        {
+            calendar.RemoveSpecialDate(specialDate.Id);
+        }
     }
 
     [Authorize(CalendarManagementPermissions.Calendars.Delete)]
@@ -147,32 +149,21 @@ public class WorkdayCalendarAppService : ApplicationService, IWorkdayCalendarApp
         await CalendarRepository.DeleteAsync(id);
     }
 
-    protected virtual WorkdayCalendarDto MapToDto(WorkdayCalendar calendar)
+    private class GetWorkdayCalendarsSpecification : Volo.Abp.Specifications.Specification<WorkdayCalendar>
     {
-        return new WorkdayCalendarDto
+        protected GetWorkdayCalendarsInput Input { get; }
+        public GetWorkdayCalendarsSpecification(GetWorkdayCalendarsInput input)
         {
-            Id = calendar.Id,
-            Name = calendar.Name,
-            IsDefault = calendar.IsDefault,
-            EnableWorkTimeRestriction = calendar.EnableWorkTimeRestriction,
-            Workdays = calendar.Workdays.ToArray(),
-            WorkTimes = calendar.GetWorkTimes()
-                .Select(x => new WorkTimeRangeDto
-                {
-                    StartTime = x.StartTime,
-                    EndTime = x.EndTime
-                })
-                .ToArray(),
-            SpecialDates = calendar.SpecialDates
-                .Select(x => new SpecialDateDto
-                {
-                    Date = x.Date,
-                    Type = x.Type,
-                    Description = x.Description
-                })
-                .ToArray(),
-            CreationTime = calendar.CreationTime,
-            LastModificationTime = calendar.LastModificationTime
-        };
+            Input = input;
+        }
+
+        public override Expression<Func<WorkdayCalendar, bool>> ToExpression()
+        {
+            Expression<Func<WorkdayCalendar, bool>> expression = _ => true;
+
+            return expression
+                .AndIf(!Input.Filter.IsNullOrWhiteSpace(), x => x.Name.Contains(Input.Filter!))
+                .AndIf(Input.IsDefault.HasValue, x => x.IsDefault == Input.IsDefault);
+        }
     }
 }
