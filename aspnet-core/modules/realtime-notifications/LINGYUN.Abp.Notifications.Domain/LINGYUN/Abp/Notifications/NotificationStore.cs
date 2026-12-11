@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp.DependencyInjection;
+using Volo.Abp.Domain.ChangeTracking;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.ObjectMapping;
 using Volo.Abp.Timing;
@@ -205,7 +206,7 @@ public class NotificationStore : INotificationStore
             if (userSubscribes.Any())
             {
                 await _userSubscribeRepository
-                    .DeleteUserSubscriptionAsync(userSubscribes, cancellationToken);
+                    .DeleteManyAsync(userSubscribes, cancellationToken: cancellationToken);
             }
 
             await unitOfWork.CompleteAsync(cancellationToken);
@@ -231,7 +232,7 @@ public class NotificationStore : INotificationStore
             if (userSubscribesToDelete.Any())
             {
                 await _userSubscribeRepository
-                    .DeleteUserSubscriptionAsync(userSubscribesToDelete, cancellationToken);
+                    .DeleteManyAsync(userSubscribesToDelete, cancellationToken: cancellationToken);
             }
 
             await unitOfWork.CompleteAsync(cancellationToken);
@@ -273,7 +274,7 @@ public class NotificationStore : INotificationStore
             if (userSubscribesToDelete.Any())
             {
                 await _userSubscribeRepository
-                    .DeleteUserSubscriptionAsync(userSubscribesToDelete, cancellationToken);
+                    .DeleteManyAsync(userSubscribesToDelete, cancellationToken: cancellationToken);
             }
 
             var userSubscribesToInsert = new List<UserSubscribe>();
@@ -299,7 +300,7 @@ public class NotificationStore : INotificationStore
             if (userSubscribesToInsert.Any())
             {
                 await _userSubscribeRepository
-                    .InsertUserSubscriptionAsync(userSubscribesToInsert, cancellationToken);
+                    .InsertManyAsync(userSubscribesToInsert, cancellationToken: cancellationToken);
             }
 
             await unitOfWork.CompleteAsync(cancellationToken);
@@ -322,6 +323,7 @@ public class NotificationStore : INotificationStore
         }
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<NotificationInfo> GetNotificationOrNullAsync(
         Guid? tenantId,
         long notificationId,
@@ -336,6 +338,7 @@ public class NotificationStore : INotificationStore
         }
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<List<NotificationSubscriptionInfo>> GetUserSubscriptionsAsync(
         Guid? tenantId,
         string notificationName,
@@ -352,6 +355,7 @@ public class NotificationStore : INotificationStore
         }
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<List<NotificationInfo>> GetUserNotificationsAsync(
         Guid? tenantId,
         Guid userId,
@@ -382,6 +386,7 @@ public class NotificationStore : INotificationStore
         }
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<List<NotificationInfo>> GetUserNotificationsAsync(
         Guid? tenantId,
         Guid userId,
@@ -401,6 +406,7 @@ public class NotificationStore : INotificationStore
         }
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<List<NotificationSubscriptionInfo>> GetUserSubscriptionsAsync(
         Guid? tenantId,
         Guid userId,
@@ -415,6 +421,7 @@ public class NotificationStore : INotificationStore
         }
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<List<NotificationSubscriptionInfo>> GetUserSubscriptionsAsync(
         Guid? tenantId,
         string userName,
@@ -529,7 +536,7 @@ public class NotificationStore : INotificationStore
             }
 
             await _userSubscribeRepository
-                .InsertUserSubscriptionAsync(userSubscribes, cancellationToken);
+                .InsertManyAsync(userSubscribes, cancellationToken: cancellationToken);
 
             await unitOfWork.CompleteAsync(cancellationToken);
         }

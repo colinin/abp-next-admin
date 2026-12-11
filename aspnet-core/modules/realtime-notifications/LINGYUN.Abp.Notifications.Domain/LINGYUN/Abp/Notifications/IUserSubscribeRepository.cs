@@ -74,10 +74,12 @@ public interface IUserSubscribeRepository : IBasicRepository<UserSubscribe, long
         string notificationName,
         CancellationToken cancellationToken = default);
 
+    [Obsolete("This method will be removed soon. Please use InsertManyAsync")]
     Task InsertUserSubscriptionAsync(
         IEnumerable<UserSubscribe> userSubscribes,
         CancellationToken cancellationToken = default);
 
+    [Obsolete("This method will be removed soon. Please use DeleteManyAsync")]
     Task DeleteUserSubscriptionAsync(
         IEnumerable<UserSubscribe> userSubscribes,
         CancellationToken cancellationToken = default);

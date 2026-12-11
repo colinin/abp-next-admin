@@ -225,7 +225,6 @@ public class EfCoreUserNotificationRepository : EfCoreRepository<INotificationsD
                 nf.NotificationTypeName.Contains(filter!))
             .OrderBy(sorting)
             .PageBy(skipCount, maxResultCount)
-            .AsNoTracking()
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
@@ -266,7 +265,6 @@ public class EfCoreUserNotificationRepository : EfCoreRepository<INotificationsD
             .Where(specification.ToExpression())
             .OrderBy(sorting)
             .PageBy(skipCount, maxResultCount)
-            .AsNoTracking()
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 }

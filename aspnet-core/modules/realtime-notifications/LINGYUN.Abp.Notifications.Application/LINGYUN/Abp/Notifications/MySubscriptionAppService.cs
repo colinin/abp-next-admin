@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Domain.ChangeTracking;
 using Volo.Abp.Users;
 
 namespace LINGYUN.Abp.Notifications;
@@ -25,6 +26,7 @@ public class MySubscriptionAppService : AbpNotificationsApplicationServiceBase, 
         NotificationPublishProviderManager = notificationPublishProviderManager;
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<PagedResultDto<UserSubscreNotificationDto>> GetListAsync(SubscriptionsGetByPagedDto input)
     {
         var provider = NormalizeProvider(input.Provider, false);
@@ -45,6 +47,7 @@ public class MySubscriptionAppService : AbpNotificationsApplicationServiceBase, 
                 .ToList());
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<ListResultDto<UserSubscreNotificationDto>> GetAllListAsync()
     {
         var userSubscribes = await NotificationSubscriptionManager
