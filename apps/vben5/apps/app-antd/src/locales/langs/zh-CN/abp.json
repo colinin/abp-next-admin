@@ -107,7 +107,8 @@
       "changeAvatar": "更改头像",
       "sessionSettings": "会话管理",
       "personalDataSettings": "个人信息管理",
-      "systemSettings": "系统设置"
+      "systemSettings": "系统设置",
+      "passkeySettings": "通行密钥"
     },
     "profile": "个人中心"
   },

@@ -29,7 +29,7 @@
     "@abp/settings": "workspace:*",
     "@abp/ui": "workspace:*",
     "@ant-design/icons-vue": "catalog:",
-    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/browser": "catalog:",
     "@vben-core/shadcn-ui": "workspace:*",
     "@vben/common-ui": "workspace:*",
     "@vben/hooks": "workspace:*",

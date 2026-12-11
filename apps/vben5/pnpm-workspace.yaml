@@ -32,8 +32,8 @@ minimumReleaseAge: 0
 
 overrides:
   '@ast-grep/napi': 'catalog:'
-  '@vue/compiler-sfc': 3.5.41
   '@ctrl/tinycolor': 'catalog:'
+  '@vue/compiler-sfc': 3.5.41
   clsx: 'catalog:'
   pinia: 'catalog:'
   prosemirror-view: ^1.42.6

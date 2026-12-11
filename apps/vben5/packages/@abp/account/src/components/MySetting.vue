@@ -93,7 +93,7 @@ const basicMenuItems: MenuItem[] = [
   },
   {
     key: 'passkey',
-    label: $t('abp.account.settings.passkeys.title'),
+    label: $t('abp.account.settings.passkeySettings'),
   },
   {
     key: 'authenticator',
