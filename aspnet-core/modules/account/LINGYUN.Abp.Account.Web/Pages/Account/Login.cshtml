@@ -113,10 +113,23 @@
                         </strong>
                     }
                     <div class="d-grid gap-2">
-                        <abp-button type="submit" button-type="Primary" name="Action" value="Login" class="btn-lg mt-3" id="SubmitButton">@L["Login"]</abp-button>
+                        <abp-button type="submit" button-type="Primary" name="Action" value="Login" class="btn-lg mt-2" id="SubmitButton">
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                            @L["Login"]
+                        </abp-button>
                         @if (Model.ShowCancelButton)
                         {
-                            <abp-button type="submit" button-type="Secondary" formnovalidate="formnovalidate" name="Action" value="Cancel" class="btn-lg mt-3">@L["Cancel"]</abp-button>
+                            <abp-button type="submit" button-type="Secondary" formnovalidate="formnovalidate" name="Action" value="Cancel" class="btn-lg mt-2">
+                                <i class="fa-solid fa-x"></i>
+                                @L["Cancel"]
+                            </abp-button>
+                        }
+                        @if (Model.EnablePasskeyLogin)
+                        {
+                            <abp-button type="button" button-type="Secondary" class="btn-lg mt-2" id="PasskeyLoginButton">
+                                <i class="fa-solid fa-key"></i>
+                                @L["PasskeyLogin"]
+                            </abp-button>
                         }
                     </div>
                 </form>

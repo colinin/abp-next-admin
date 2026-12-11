@@ -83,6 +83,13 @@ public class AbpAccountWebModule : AbpModule
                     OnValidatePrincipal = SecurityStampValidator.ValidatePrincipalAsync
                 };
             });
+        Configure<CookieAuthenticationOptions>(
+            IdentityConstants.TwoFactorUserIdScheme,
+            options =>
+            {
+                options.LoginPath = new PathString("/Account/Login");
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(5.0);
+            });
     }
 
     private void ConfigureProfileManagementPage()
@@ -136,6 +143,11 @@ public class AbpAccountWebModule : AbpModule
                 .Configure(typeof(Pages.Account.ScanQrCodeLoginModel).FullName!, bundle =>
                 {
                     bundle.AddContributors(typeof(QRCodeScriptContributor));
+                });
+            options.ScriptBundles
+                .Configure(typeof(Pages.Account.LoginModel).FullName!, bundle =>
+                {
+                    bundle.AddContributors(typeof(UserPasskeyLoginScriptContributor));
                 });
         });
     }

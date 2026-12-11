@@ -1,8 +1,9 @@
-using LINGYUN.Abp.Account.Dto;
+ï»¿using LINGYUN.Abp.Account.Dto;
 using LINGYUN.Abp.Account.Web.Captcha;
 using LINGYUN.Abp.Account.Web.ExternalProviders;
 using LINGYUN.Abp.Account.Web.Models;
 using LINGYUN.Abp.Identity.QrCode;
+using LINGYUN.Abp.Identity.Settings;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -57,6 +58,7 @@ public class LoginModel : AccountPageModel
     public bool ShowRequireMigrateSeedMessage { get; set; }
     public bool EnableLocalLogin { get; set; }
     public bool EnableQrCodeLogin { get; set; }
+    public bool EnablePasskeyLogin { get; set; }
     public bool EnableCaptcha { get; set; }
     public CaptchaComponent CaptchaComponent { get; private set; } = default!;
     public ICaptchaComponentProvider CaptchaComponentProvider => LazyServiceProvider.LazyGetRequiredService<ICaptchaComponentProvider>();
@@ -108,6 +110,7 @@ public class LoginModel : AccountPageModel
         ExternalProviders = await GetExternalProviders();
 
         EnableLocalLogin = await SettingProvider.IsTrueAsync(AccountSettingNames.EnableLocalLogin);
+        EnablePasskeyLogin = await IdentityUserPasskeySettingHelper.IsEnabled(SettingProvider);
 
         if (IsExternalLoginOnly)
         {
@@ -129,6 +132,42 @@ public class LoginModel : AccountPageModel
         }
 
         return Page();
+    }
+
+    public async virtual Task<IActionResult> OnPostPasskeyLoginAsync([DisableAuditing] string credentialJson)
+    {
+        await IdentityUserPasskeySettingHelper.CheckEnabled(SettingProvider);
+
+        var result = await SignInManager.PasskeySignInAsync(credentialJson);
+
+        await IdentitySecurityLogManager.SaveAsync(new IdentitySecurityLogContext()
+        {
+            Identity = IdentitySecurityLogIdentityConsts.Identity,
+            Action = result.ToIdentitySecurityLogAction(),
+            UserName = CurrentUser.UserName,
+        }.WithProperty("Method", "Passkey"));
+
+        if (result.IsLockedOut)
+        {
+            return await HandleUserLockedOut();
+        }
+
+        if (result.IsNotAllowed)
+        {
+            return await HandleUserNotAllowed();
+        }
+
+        if (!result.Succeeded)
+        {
+            return await HandleUserNameOrPasswordInvalid();
+        }
+
+        if (CurrentUser.Id.HasValue)
+        {
+            await IdentityDynamicClaimsPrincipalContributorCache.ClearAsync(CurrentUser.Id.Value, CurrentUser.TenantId);
+        }
+
+        return await RedirectSafelyAsync(ReturnUrl!, ReturnUrlHash);
     }
 
     public async virtual Task<IActionResult> OnPostAsync(string action)
@@ -338,7 +377,7 @@ public class LoginModel : AccountPageModel
 
     protected virtual Task<IActionResult> TwoFactorLoginResultAsync()
     {
-        // ÖØ¶¨ÏòË«ÒòËØÈÏÖ¤Ò³Ãæ
+        // é‡å®šå‘åŒå› ç´ è®¤è¯é¡µé¢
         return Task.FromResult<IActionResult>(RedirectToPage("SendCode", new
         {
             returnUrl = ReturnUrl,
@@ -447,7 +486,7 @@ public class LoginModel : AccountPageModel
         var notAllowedUser = await GetIdentityUserAsync(Input.UserNameOrEmailAddress);
         if (notAllowedUser != null && await UserManager.CheckPasswordAsync(notAllowedUser, Input.Password))
         {
-            // ÓÃ»§±ØĞëĞŞ¸ÄÃÜÂë
+            // ç”¨æˆ·å¿…é¡»ä¿®æ”¹å¯†ç 
             if (notAllowedUser.ShouldChangePasswordOnNextLogin || await UserManager.ShouldPeriodicallyChangePasswordAsync(notAllowedUser))
             {
                 await StoreChangePasswordUserAsync(notAllowedUser);
@@ -462,7 +501,7 @@ public class LoginModel : AccountPageModel
         }
         if (notAllowedUser != null &&
             !notAllowedUser.EmailConfirmed &&
-            await SettingProvider.IsTrueAsync(IdentitySettingNames.SignIn.RequireConfirmedEmail))
+            await SettingProvider.IsTrueAsync(Volo.Abp.Identity.Settings.IdentitySettingNames.SignIn.RequireConfirmedEmail))
         {
             return await HandleUserEmailConfirm(notAllowedUser);
         }
@@ -557,7 +596,7 @@ public class LoginModel : AccountPageModel
     {
         var redirectUrl = await base.GetRedirectUrlAsync(returnUrl!, returnUrlHash);
 
-        // Ê¹ÓÃÕıÔò±í´ïÊ½ÒÆ³ı LinkUser ²ÎÊı
+        // ä½¿ç”¨æ­£åˆ™è¡¨è¾¾å¼ç§»é™¤ LinkUser å‚æ•°
         redirectUrl = Regex.Replace(redirectUrl, @"[&?]LinkToken=[^&]*", "");
         redirectUrl = Regex.Replace(redirectUrl, @"[&?]LinkUserId=[^&]*", "");
         redirectUrl = Regex.Replace(redirectUrl, @"[&?]LinkTenantId=[^&]*", "");
@@ -594,7 +633,7 @@ public class LoginModel : AccountPageModel
                 return false;
             }
         }
-        // TODO: Ìæ»»¿ò¼Ü¶ÔÓÚ¿Õ¸ñ·ûºÅµÄ±àÂë´íÎó
+        // TODO: æ›¿æ¢æ¡†æ¶å¯¹äºç©ºæ ¼ç¬¦å·çš„ç¼–ç é”™è¯¯
         LinkToken = LinkToken.Replace(" ", "+");
         return await IdentityLinkUserAppService.VerifyLinkTokenAsync(new VerifyLinkTokenInput()
         {
