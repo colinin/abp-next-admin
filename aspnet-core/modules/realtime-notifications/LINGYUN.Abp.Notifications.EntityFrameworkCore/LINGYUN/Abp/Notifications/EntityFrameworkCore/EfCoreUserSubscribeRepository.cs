@@ -147,10 +147,11 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         string? provider,
         CancellationToken cancellationToken = default)
     {
+        // 兼容旧版本订阅记录: Provider 为空表示订阅了所有通知提供者
         return await (await GetDbSetAsync())
             .AnyAsync(x => x.UserId.Equals(userId)
                 && x.NotificationName.Equals(notificationName)
-                && x.Provider == provider,
+                && (x.Provider == provider || x.Provider == null),
                 GetCancellationToken(cancellationToken));
     }
 
@@ -169,7 +170,8 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         return await (await GetDbSetAsync())
              .Distinct()
              .Where(x => x.UserId.Equals(userId))
-             .WhereIf(!provider.IsNullOrWhiteSpace(), x => x.Provider == provider)
+             // 兼容旧版本订阅记录: Provider 为空表示订阅了所有通知提供者
+             .WhereIf(!provider.IsNullOrWhiteSpace(), x => x.Provider == provider || x.Provider == null)
              .OrderBy(sorting)
              .Page(skipCount, maxResultCount)
              .AsNoTracking()
@@ -184,7 +186,8 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         return await (await GetDbSetAsync())
              .Distinct()
              .Where(x => x.UserId.Equals(userId))
-             .WhereIf(!provider.IsNullOrWhiteSpace(), x => x.Provider == provider)
+             // 兼容旧版本订阅记录: Provider 为空表示订阅了所有通知提供者
+             .WhereIf(!provider.IsNullOrWhiteSpace(), x => x.Provider == provider || x.Provider == null)
              .LongCountAsync(GetCancellationToken(cancellationToken));
     }
 }
