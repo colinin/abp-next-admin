@@ -5,6 +5,8 @@ using LINGYUN.Abp.AIManagement.Tools;
 using LINGYUN.Abp.AIManagement.Workspaces;
 using LINGYUN.Abp.BlobManagement;
 using LINGYUN.Abp.BlobManagement.EntityFrameworkCore;
+using LINGYUN.Abp.CalendarManagement;
+using LINGYUN.Abp.CalendarManagement.EntityFrameworkCore;
 using LINGYUN.Abp.DataProtectionManagement;
 using LINGYUN.Abp.DataProtectionManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Demo.Authors;
@@ -115,6 +117,7 @@ public class SingleMigrationsDbContext :
     IDemoDbContext,
     IAIManagementDbContext,
     IBlobManagementDbContext,
+    ICalendarManagementDbContext,
     IPrintDesignerDbContext,
     IElsaNextApprovalFlowDbContext
 {
@@ -278,6 +281,10 @@ public class SingleMigrationsDbContext :
 
     public DbSet<Blob> Blobs { get; set; }
 
+    public DbSet<WorkdayCalendar> WorkdayCalendars { get; set; }
+
+    public DbSet<WorkdayCalendarSpecialDate> WorkdayCalendarSpecialDates { get; set; }
+
     public DbSet<CustomElement> CustomElements { get; set; }
 
     public DbSet<Template> Templates { get; set; }
@@ -315,6 +322,8 @@ public class SingleMigrationsDbContext :
         modelBuilder.ConfigureAIManagement();
 
         modelBuilder.ConfigureBlobManagement();
+
+        modelBuilder.ConfigureCalendarManagement();
 
         modelBuilder.ConfigureElsaNextApprovalFlow();
 

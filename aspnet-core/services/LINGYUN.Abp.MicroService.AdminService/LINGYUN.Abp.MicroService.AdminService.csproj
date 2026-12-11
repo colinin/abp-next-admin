@@ -85,6 +85,9 @@
 		<ProjectReference Include="..\..\modules\auditing\LINGYUN.Abp.Auditing.Application\LINGYUN.Abp.Auditing.Application.csproj" />
 		<ProjectReference Include="..\..\modules\auditing\LINGYUN.Abp.Auditing.HttpApi\LINGYUN.Abp.Auditing.HttpApi.csproj" />
 		<ProjectReference Include="..\..\modules\caching-management\LINGYUN.Abp.CachingManagement.Application\LINGYUN.Abp.CachingManagement.Application.csproj" />
+		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.Application\LINGYUN.Abp.CalendarManagement.Application.csproj" />
+		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.HttpApi\LINGYUN.Abp.CalendarManagement.HttpApi.csproj" />
+		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\caching-management\LINGYUN.Abp.CachingManagement.HttpApi\LINGYUN.Abp.CachingManagement.HttpApi.csproj" />
 		<ProjectReference Include="..\..\modules\caching-management\LINGYUN.Abp.CachingManagement.StackExchangeRedis\LINGYUN.Abp.CachingManagement.StackExchangeRedis.csproj" />
 		<ProjectReference Include="..\..\modules\data-protection\LINGYUN.Abp.DataProtectionManagement.Application\LINGYUN.Abp.DataProtectionManagement.Application.csproj" />

@@ -119,6 +119,7 @@ global using LINGYUN.Abp.Notifications.Common;
 global using LINGYUN.Abp.Notifications.Emailing;
 global using LINGYUN.Abp.Notifications.EntityFrameworkCore;
 global using LINGYUN.Abp.Notifications.Handlers;
+global using LINGYUN.Abp.CalendarManagement;
 global using LINGYUN.Abp.Notifications.SignalR;
 global using LINGYUN.Abp.Notifications.Templating;
 global using LINGYUN.Abp.Notifications.WeChat.MiniProgram;

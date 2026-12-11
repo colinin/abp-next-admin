@@ -55,6 +55,10 @@
       "definitions": "Definitions",
       "sendRecords": "Send Records"
     },
+    "calendarManagement": {
+      "title": "Calendar Management",
+      "workdayCalendars": "Workday Calendars"
+    },
     "localization": {
       "title": "Localization",
       "resources": "Resources",
