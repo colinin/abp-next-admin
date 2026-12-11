@@ -1,7 +1,8 @@
-﻿using Duende.IdentityModel;
+using Duende.IdentityModel;
 using LINGYUN.Abp.Identity.Session;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Options;
 using System;
@@ -57,11 +58,14 @@ public class IdentityServerSessionAuthenticationService : AuthenticationService
 
     public async override Task SignOutAsync(HttpContext context, string? scheme, AuthenticationProperties? properties)
     {
-        var sessionId = context.User?.FindSessionId();
-        if (!sessionId.IsNullOrWhiteSpace())
+        if (string.Equals(scheme, IdentityConstants.ApplicationScheme, StringComparison.Ordinal))
         {
-            // Revoke the user session.
-            await IdentitySessionManager.RevokeSessionAsync(sessionId, context.RequestAborted);
+            var sessionId = context.User?.FindSessionId();
+            if (!sessionId.IsNullOrWhiteSpace())
+            {
+                // Revoke the user session.
+                await IdentitySessionManager.RevokeSessionAsync(sessionId, context.RequestAborted);
+            }
         }
 
         await base.SignOutAsync(context, scheme, properties);
