@@ -682,6 +682,25 @@ public class AbpUINavigationVueVbenAdmin5NavigationDefinitionProvider : Navigati
                multiTenancySides: MultiTenancySides.Host)
             .SetProperty("title", "abp.manage.notifications.sendRecords"));
 
+        var calendarManagement = manage.AddItem(new ApplicationMenu(
+              name: "Vben5CalendarManagement",
+              displayName: "日历管理",
+              url: "/manage/calendar-management",
+              component: "",
+              description: "日历管理",
+              icon: "ant-design:calendar-outlined",
+              multiTenancySides: MultiTenancySides.Both)
+            .SetProperty("title", "abp.manage.calendarManagement.title"));
+        calendarManagement.AddItem(new ApplicationMenu(
+               name: "Vben5CalendarManagementWorkdayCalendars",
+               displayName: "工作日历",
+               url: "/manage/calendar-management/workday-calendars",
+               component: "/calendar-management/workday-calendars/index",
+               icon: "ant-design:calendar-outlined",
+               description: "工作日历",
+               multiTenancySides: MultiTenancySides.Both)
+            .SetProperty("title", "abp.manage.calendarManagement.workdayCalendars"));
+
         manage.AddItem(
             new ApplicationMenu(
                 name: "Vben5ApiDocument",
