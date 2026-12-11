@@ -1,9 +1,15 @@
+﻿using LINGYUN.Abp.Notifications;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Volo.Abp.BackgroundJobs;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Timing;
 
-namespace LINGYUN.Abp.MicroService.AllInOne.BackgroundJobs;
+namespace LINGYUN.Abp.Notifications.Handlers;
 
 public class NotificationPublishJob : AsyncBackgroundJob<NotificationPublishJobArgs>, ITransientDependency
 {
@@ -12,6 +18,7 @@ public class NotificationPublishJob : AsyncBackgroundJob<NotificationPublishJobA
     protected IServiceScopeFactory ServiceScopeFactory { get; }
     protected INotificationStore NotificationStore { get; }
     protected INotificationDataSerializer NotificationDataSerializer { get; }
+
     public NotificationPublishJob(
         IClock clock,
         IOptions<AbpNotificationsPublishOptions> options,
@@ -28,7 +35,13 @@ public class NotificationPublishJob : AsyncBackgroundJob<NotificationPublishJobA
 
     public override async Task ExecuteAsync(NotificationPublishJobArgs args)
     {
-        var providerType = Type.GetType(args.ProviderType)!;
+        var providerType = Type.GetType(args.ProviderType);
+        if (providerType == null)
+        {
+            Logger.LogWarning("Unable to resolve notification publish provider type: {ProviderType}", args.ProviderType);
+            return;
+        }
+
         using (var scope = ServiceScopeFactory.CreateScope())
         {
             if (scope.ServiceProvider.GetRequiredService(providerType) is INotificationPublishProvider publishProvider)

@@ -43,6 +43,7 @@ using LINGYUN.Abp.Notifications;
 using LINGYUN.Abp.Notifications.Common;
 using LINGYUN.Abp.Notifications.Emailing;
 using LINGYUN.Abp.Notifications.EntityFrameworkCore;
+using LINGYUN.Abp.Notifications.Handlers;
 using LINGYUN.Abp.Notifications.SignalR;
 using LINGYUN.Abp.Notifications.WeChat.MiniProgram;
 using LINGYUN.Abp.OpenApi.Authorization;
@@ -148,6 +149,7 @@ namespace PackageName.CompanyName.ProjectName.AIO.Host;
     typeof(AbpMessageServiceEntityFrameworkCoreModule),
     typeof(AbpNotificationsDomainModule),
     typeof(AbpNotificationsApplicationModule),
+    typeof(AbpNotificationsHandlersModule),
     typeof(AbpNotificationsHttpApiModule),
     typeof(AbpNotificationsEntityFrameworkCoreModule),
     typeof(AbpOpenIddictAspNetCoreModule),

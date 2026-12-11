@@ -23,6 +23,54 @@ public interface INotificationSubscriptionManager
         string notificationName,
         CancellationToken cancellationToken = default);
     /// <summary>
+    /// 是否订阅了指定通知提供者
+    /// </summary>
+    /// <param name="tenantId">租户</param>
+    /// <param name="userId">用户标识</param>
+    /// <param name="notificationName">通知名称</param>
+    /// <param name="provider">
+    /// 通知提供者, 为空表示订阅所有通知提供者的记录;
+    /// 指定提供者时, 订阅所有通知提供者的记录也视为已订阅
+    /// </param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<bool> IsSubscribedAsync(
+        Guid? tenantId,
+        Guid userId,
+        string notificationName,
+        string? provider,
+        CancellationToken cancellationToken = default);
+    /// <summary>
+    /// 订阅通知
+    /// </summary>
+    /// <param name="tenantId">租户</param>
+    /// <param name="identifier">用户标识</param>
+    /// <param name="notificationName">通知名称</param>
+    /// <param name="provider">通知提供者, 为空表示订阅所有通知提供者</param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task SubscribeAsync(
+        Guid? tenantId,
+        UserIdentifier identifier,
+        string notificationName,
+        string? provider,
+        CancellationToken cancellationToken = default);
+    /// <summary>
+    /// 取消订阅通知
+    /// </summary>
+    /// <param name="tenantId">租户</param>
+    /// <param name="identifier">用户标识</param>
+    /// <param name="notificationName">通知名称</param>
+    /// <param name="provider">通知提供者, 为空表示取消该通知的所有订阅</param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task UnsubscribeAsync(
+        Guid? tenantId,
+        UserIdentifier identifier,
+        string notificationName,
+        string? provider,
+        CancellationToken cancellationToken = default);
+    /// <summary>
     /// 订阅通知
     /// </summary>
     /// <param name="tenantId">租户</param>
@@ -31,7 +79,7 @@ public interface INotificationSubscriptionManager
     /// <returns></returns>
     Task SubscribeAsync(
         Guid? tenantId,
-        UserIdentifier identifier, 
+        UserIdentifier identifier,
         string notificationName,
         CancellationToken cancellationToken = default);
     /// <summary>
@@ -65,7 +113,7 @@ public interface INotificationSubscriptionManager
     /// <returns></returns>
     Task UnsubscribeAsync(
         Guid? tenantId, 
-        UserIdentifier identifier, 
+        UserIdentifier identifier,
         string notificationName,
         CancellationToken cancellationToken = default);
     /// <summary>

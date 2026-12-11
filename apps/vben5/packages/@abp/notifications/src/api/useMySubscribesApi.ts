@@ -25,11 +25,13 @@ export function useMySubscribesApi() {
   /**
    * 订阅通知
    * @param name 通知名称
+   * @param provider 通知提供者, 为空表示订阅所有通知提供者
    */
-  function subscribeApi(name: string): Promise<void> {
+  function subscribeApi(name: string, provider?: string): Promise<void> {
     return request('/api/notifications/my-subscribes', {
       data: {
         name,
+        provider,
       },
       method: 'POST',
     });
@@ -38,9 +40,14 @@ export function useMySubscribesApi() {
   /**
    * 取消订阅通知
    * @param name 通知名称
+   * @param provider 通知提供者, 为空表示取消该通知的所有订阅
    */
-  function unSubscribeApi(name: string): Promise<void> {
-    return request(`/api/notifications/my-subscribes?name=${name}`, {
+  function unSubscribeApi(name: string, provider?: string): Promise<void> {
+    const query = new URLSearchParams({ name });
+    if (provider) {
+      query.set('provider', provider);
+    }
+    return request(`/api/notifications/my-subscribes?${query.toString()}`, {
       method: 'DELETE',
     });
   }

@@ -1,4 +1,4 @@
-namespace LINGYUN.Abp.MicroService.AllInOne;
+﻿namespace LINGYUN.Abp.MicroService.AllInOne;
 
 [DependsOn(
     // CAP事件总线模块
@@ -93,6 +93,7 @@ namespace LINGYUN.Abp.MicroService.AllInOne;
     typeof(AbpNotificationsDomainModule),
     // 通知模块 应用服务
     typeof(AbpNotificationsApplicationModule),
+    typeof(AbpNotificationsHandlersModule),
     // 通知模块 控制器
     typeof(AbpNotificationsHttpApiModule),
     // 通知模块 实体框架

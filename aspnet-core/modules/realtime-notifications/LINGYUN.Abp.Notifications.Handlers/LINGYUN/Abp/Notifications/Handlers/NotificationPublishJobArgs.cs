@@ -1,6 +1,7 @@
-using LINGYUN.Abp.Notifications;
+﻿using System;
+using System.Collections.Generic;
 
-namespace LINGYUN.Abp.MicroService.AllInOne.BackgroundJobs;
+namespace LINGYUN.Abp.Notifications.Handlers;
 
 public class NotificationPublishJobArgs
 {

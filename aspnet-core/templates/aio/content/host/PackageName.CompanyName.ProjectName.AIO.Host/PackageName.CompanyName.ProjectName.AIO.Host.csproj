@@ -178,6 +178,7 @@
 		<PackageReference Include="LINGYUN.Abp.Notifications.SignalR" />
 		<PackageReference Include="LINGYUN.Abp.Notifications.Application.Contracts" />
 		<PackageReference Include="LINGYUN.Abp.Notifications.Application" />
+		<PackageReference Include="LINGYUN.Abp.Notifications.Handlers" />
 		<PackageReference Include="LINGYUN.Abp.Notifications.Domain.Shared" />
 		<PackageReference Include="LINGYUN.Abp.Notifications.Domain" />
 		<PackageReference Include="LINGYUN.Abp.Notifications.EntityFrameworkCore" />

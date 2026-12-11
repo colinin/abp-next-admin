@@ -29,7 +29,25 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
             .Distinct()
             .Where(x => x.NotificationName.Equals(notificationName))
             .WhereIf(userIds?.Count() > 0, x => userIds!.Contains(x.UserId))
-            .AsNoTracking()
+            .ToListAsync(GetCancellationToken(cancellationToken));
+    }
+
+    public async virtual Task<List<UserSubscribe>> GetUserSubscribesAsync(
+        string notificationName,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetDbSetAsync())
+            .Where(x => x.UserId.Equals(userId) && x.NotificationName.Equals(notificationName))
+            .ToListAsync(GetCancellationToken(cancellationToken));
+    }
+
+    public async virtual Task<List<UserSubscribe>> GetUserSubscribeListAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        return await (await GetDbSetAsync())
+            .Where(x => x.UserId.Equals(userId))
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
@@ -40,7 +58,6 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
     {
         return await (await GetDbSetAsync())
             .Where(x => x.UserId.Equals(userId) && x.NotificationName.Equals(notificationName))
-            .AsNoTracking()
             .FirstOrDefaultAsync(GetCancellationToken(cancellationToken));
     }
 
@@ -62,7 +79,6 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         return await (await GetDbSetAsync())
             .Distinct()
             .Where(x => x.UserName.Equals(userName))
-            .AsNoTracking()
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
@@ -77,27 +93,31 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
+    [Obsolete("This method will be removed soon. Please use InsertManyAsync")]
     public async virtual Task InsertUserSubscriptionAsync(
         IEnumerable<UserSubscribe> userSubscribes,
         CancellationToken cancellationToken = default)
     {
-        await (await GetDbSetAsync()).AddRangeAsync(userSubscribes, GetCancellationToken(cancellationToken));
+        await InsertManyAsync(userSubscribes, cancellationToken: GetCancellationToken(cancellationToken));
     }
 
     public async virtual Task DeleteUserSubscriptionAsync(
         string notificationName,
         CancellationToken cancellationToken = default)
     {
-        var userSubscribes = await (await GetDbSetAsync()).Where(x => x.NotificationName.Equals(notificationName))
+        var userSubscribes = await (await GetDbSetAsync())
+            .Where(x => x.NotificationName.Equals(notificationName))
             .ToListAsync(GetCancellationToken(cancellationToken));
-        (await GetDbSetAsync()).RemoveRange(userSubscribes);
+
+        await DeleteManyAsync(userSubscribes, cancellationToken: GetCancellationToken(cancellationToken));
     }
 
+    [Obsolete("This method will be removed soon. Please use DeleteManyAsync")]
     public async virtual Task DeleteUserSubscriptionAsync(
         IEnumerable<UserSubscribe> userSubscribes,
         CancellationToken cancellationToken = default)
     {
-        await DeleteManyAsync(userSubscribes);
+        await DeleteManyAsync(userSubscribes, cancellationToken: GetCancellationToken(cancellationToken));
     }
 
     public async virtual Task DeleteUserSubscriptionAsync(
@@ -105,9 +125,11 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         IEnumerable<Guid> userIds,
         CancellationToken cancellationToken = default)
     {
-        await DeleteAsync(usr => usr.NotificationName == notificationName && userIds.Contains(usr.UserId),
-            false,
-            GetCancellationToken(cancellationToken));
+        var userSubscribes = await (await GetDbSetAsync())
+            .Where(x => x.NotificationName.Equals(notificationName) && userIds.Contains(x.UserId))
+            .ToListAsync(GetCancellationToken(cancellationToken));
+
+        await DeleteManyAsync(userSubscribes, cancellationToken: GetCancellationToken(cancellationToken));
     }
 
     public async virtual Task<bool> UserSubscribeExistsAysnc(
@@ -116,7 +138,21 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         CancellationToken cancellationToken = default)
     {
         return await (await GetDbSetAsync())
-            .AnyAsync(x => x.UserId.Equals(userId) && x.NotificationName.Equals(notificationName),
+            .Where(x => x.UserId.Equals(userId) && x.NotificationName.Equals(notificationName))
+            .AnyAsync(GetCancellationToken(cancellationToken));
+    }
+
+    public async virtual Task<bool> UserSubscribeExistsAysnc(
+        string notificationName,
+        Guid userId,
+        string? provider,
+        CancellationToken cancellationToken = default)
+    {
+        // 兼容旧版本订阅记录: Provider 为空表示订阅了所有通知提供者
+        return await (await GetDbSetAsync())
+            .AnyAsync(x => x.UserId.Equals(userId)
+                && x.NotificationName.Equals(notificationName)
+                && (x.Provider == provider || x.Provider == null),
                 GetCancellationToken(cancellationToken));
     }
 
@@ -125,6 +161,7 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         string? sorting = nameof(UserSubscribe.Id),
         int skipCount = 1,
         int maxResultCount = 10,
+        string? provider = null,
         CancellationToken cancellationToken = default)
     {
         if (sorting.IsNullOrWhiteSpace())
@@ -134,19 +171,23 @@ public class EfCoreUserSubscribeRepository : EfCoreRepository<INotificationsDbCo
         return await (await GetDbSetAsync())
              .Distinct()
              .Where(x => x.UserId.Equals(userId))
+             // 兼容旧版本订阅记录: Provider 为空表示订阅了所有通知提供者
+             .WhereIf(!provider.IsNullOrWhiteSpace(), x => x.Provider == provider || x.Provider == null)
              .OrderBy(sorting)
              .Page(skipCount, maxResultCount)
-             .AsNoTracking()
              .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
     public async virtual Task<long> GetCountAsync(
         Guid userId,
+        string? provider = null,
         CancellationToken cancellationToken = default)
     {
         return await (await GetDbSetAsync())
              .Distinct()
              .Where(x => x.UserId.Equals(userId))
+             // 兼容旧版本订阅记录: Provider 为空表示订阅了所有通知提供者
+             .WhereIf(!provider.IsNullOrWhiteSpace(), x => x.Provider == provider || x.Provider == null)
              .LongCountAsync(GetCancellationToken(cancellationToken));
     }
 }

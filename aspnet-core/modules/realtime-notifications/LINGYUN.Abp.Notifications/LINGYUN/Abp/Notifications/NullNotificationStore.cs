@@ -81,6 +81,26 @@ public class NullNotificationStore : INotificationStore, ISingletonDependency
     }
 
     public Task DeleteUserSubscriptionAsync(
+        Guid? tenantId,
+        Guid userId,
+        string notificationName,
+        string? provider,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task ReplaceUserSubscriptionsAsync(
+        Guid? tenantId,
+        UserIdentifier identifier,
+        string notificationName,
+        IEnumerable<string?> providers,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.CompletedTask;
+    }
+
+    public Task DeleteUserSubscriptionAsync(
         Guid? tenantId, 
         IEnumerable<UserIdentifier> identifiers, 
         string notificationName,
@@ -182,6 +202,7 @@ public class NullNotificationStore : INotificationStore, ISingletonDependency
         Guid? tenantId, 
         UserIdentifier identifier,
         string notificationName,
+        string? provider = null,
         CancellationToken cancellationToken = default)
     {
         return Task.CompletedTask;
@@ -191,6 +212,7 @@ public class NullNotificationStore : INotificationStore, ISingletonDependency
         Guid? tenantId,
         IEnumerable<UserIdentifier> identifiers, 
         string notificationName,
+        string? provider = null,
         CancellationToken cancellationToken = default)
     {
         return Task.CompletedTask;
@@ -200,6 +222,16 @@ public class NullNotificationStore : INotificationStore, ISingletonDependency
         Guid? tenantId, 
         Guid userId, 
         string notificationName,
+        CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult(false);
+    }
+
+    public Task<bool> IsSubscribedAsync(
+        Guid? tenantId,
+        Guid userId,
+        string notificationName,
+        string? provider,
         CancellationToken cancellationToken = default)
     {
         return Task.FromResult(false);

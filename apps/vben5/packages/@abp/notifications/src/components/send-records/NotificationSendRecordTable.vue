@@ -92,8 +92,8 @@ const formOptions: VbenFormProps = {
         allowClear: true,
         api: getAssignableProvidersApi,
         resultField: 'items',
-        lableField: 'name',
-        valueField: 'name',
+        labelField: 'name',
+        valueField: 'value',
       },
     },
     {

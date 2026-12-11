@@ -1,4 +1,8 @@
-import type { ExtensibleObject, IHasExtraProperties } from '@abp/core';
+import type {
+  ExtensibleObject,
+  IHasExtraProperties,
+  NameValue,
+} from '@abp/core';
 
 import type {
   NotificationContentType,
@@ -11,6 +15,8 @@ interface NotificationDto {
   displayName: string;
   lifetime: NotificationLifetime;
   name: string;
+  /** 通知提供者, 为空表示所有通知提供者都可以发布通知 */
+  providers: string[];
   type: NotificationType;
 }
 
@@ -20,9 +26,7 @@ interface NotificationGroupDto {
   notifications: NotificationDto[];
 }
 
-interface NotificationProviderDto {
-  name: string;
-}
+type NotificationProviderDto = NameValue<string>;
 
 interface NotificationTemplateDto {
   content?: string;

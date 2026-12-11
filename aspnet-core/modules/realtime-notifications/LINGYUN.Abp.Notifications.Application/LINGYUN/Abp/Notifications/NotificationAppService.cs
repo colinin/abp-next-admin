@@ -78,7 +78,8 @@ public class NotificationAppService : AbpNotificationsApplicationServiceBase, IN
                     Description = notification.Description?.Localize(StringLocalizerFactory) ?? notification.Name,
                     Lifetime = notification.NotificationLifetime,
                     Type = notification.NotificationType,
-                    ContentType = notification.ContentType
+                    ContentType = notification.ContentType,
+                    Providers = notification.Providers
                 };
 
                 notificationGroup.Notifications.Add(notificationChildren);

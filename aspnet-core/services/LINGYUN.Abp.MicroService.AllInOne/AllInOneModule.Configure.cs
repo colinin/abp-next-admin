@@ -27,7 +27,7 @@ public partial class AllInOneModule
             options.SnowflakeIdOptions.DatacenterId = 1;
         });
 
-        if (configuration.GetValue<bool>("App:ShowPii"))
+        if (configuration.GetValue("App:ShowPii", false))
         {
             IdentityModelEventSource.ShowPII = true;
         }
@@ -38,7 +38,7 @@ public partial class AllInOneModule
         PreConfigure<CapOptions>(options =>
         {
             options.UseDashboard();
-            if (!configuration.GetValue<bool>("CAP:IsEnabled"))
+            if (!configuration.GetValue("CAP:IsEnabled", false))
             {
                 options
                     .UseInMemoryStorage()
@@ -289,7 +289,7 @@ public partial class AllInOneModule
 
     private void ConfigureTextTemplating(IConfiguration configuration)
     {
-        if (configuration.GetValue<bool>("TextTemplating:IsDynamicStoreEnabled"))
+        if (configuration.GetValue("TextTemplating:IsDynamicStoreEnabled", true))
         {
             Configure<AbpTextTemplatingCachingOptions>(options =>
             {
@@ -300,7 +300,7 @@ public partial class AllInOneModule
 
     private void ConfigureFeatureManagement(IConfiguration configuration)
     {
-        if (configuration.GetValue<bool>("FeatureManagement:IsDynamicStoreEnabled"))
+        if (configuration.GetValue("FeatureManagement:IsDynamicStoreEnabled", true))
         {
             Configure<FeatureManagementOptions>(options =>
             {
@@ -316,7 +316,7 @@ public partial class AllInOneModule
 
     private void ConfigureSettingManagement(IConfiguration configuration)
     {
-        if (configuration.GetValue<bool>("SettingManagement:IsDynamicStoreEnabled"))
+        if (configuration.GetValue("SettingManagement:IsDynamicStoreEnabled", true))
         {
             Configure<SettingManagementOptions>(options =>
             {
@@ -327,7 +327,7 @@ public partial class AllInOneModule
 
     private void ConfigureWebhooksManagement(IConfiguration configuration)
     {
-        if (configuration.GetValue<bool>("WebhooksManagement:IsDynamicStoreEnabled"))
+        if (configuration.GetValue("WebhooksManagement:IsDynamicStoreEnabled", true))
         {
             Configure<WebhooksManagementOptions>(options =>
             {
@@ -390,7 +390,7 @@ public partial class AllInOneModule
 
     private void ConfigurePermissionManagement(IConfiguration configuration)
     {
-        if (configuration.GetValue<bool>("PermissionManagement:IsDynamicStoreEnabled"))
+        if (configuration.GetValue("PermissionManagement:IsDynamicStoreEnabled", true))
         {
             Configure<PermissionManagementOptions>(options =>
             {
@@ -416,7 +416,7 @@ public partial class AllInOneModule
 
     private void ConfigureNotificationManagement(IConfiguration configuration)
     {
-        if (configuration.GetValue<bool>("NotificationsManagement:IsDynamicStoreEnabled"))
+        if (configuration.GetValue("NotificationsManagement:IsDynamicStoreEnabled", true))
         {
             Configure<AbpNotificationsManagementOptions>(options =>
             {
@@ -449,7 +449,7 @@ public partial class AllInOneModule
             });
         });
 
-        if (configuration.GetValue<bool>("AIManagement:IsDynamicStoreEnabled"))
+        if (configuration.GetValue("AIManagement:IsDynamicStoreEnabled", true))
         {
             Configure<AIManagementOptions>(options =>
             {

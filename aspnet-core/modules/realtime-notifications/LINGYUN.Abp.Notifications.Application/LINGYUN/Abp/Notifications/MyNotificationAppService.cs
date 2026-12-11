@@ -5,6 +5,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Domain.ChangeTracking;
 using Volo.Abp.Users;
 
 namespace LINGYUN.Abp.Notifications;
@@ -57,6 +58,7 @@ public class MyNotificationAppService : AbpNotificationsApplicationServiceBase, 
         return ObjectMapper.Map<UserNotificationInfo, UserNotificationDto>(notification);
     }
 
+    [DisableEntityChangeTracking]
     public async virtual Task<PagedResultDto<UserNotificationDto>> GetListAsync(UserNotificationGetByPagedDto input)
     {
         Expression<Func<UserNotificationInfo, bool>> expression = _ => true;

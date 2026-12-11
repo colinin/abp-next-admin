@@ -490,7 +490,9 @@ public partial class MicroServiceApplicationsSingleModule
 
     private void ConfigureNotificationManagement(IConfiguration configuration)
     {
-        if (configuration.GetValue<bool>("NotificationsManagement:IsDynamicStoreEnabled"))
+        // 默认启用数据库中的动态通知定义,
+        // 否则通过管理端创建的通知定义不会被加载, 订阅列表等接口将无法返回全部通知数据
+        if (configuration.GetValue("NotificationsManagement:IsDynamicStoreEnabled", true))
         {
             Configure<AbpNotificationsManagementOptions>(options =>
             {

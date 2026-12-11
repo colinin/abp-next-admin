@@ -141,6 +141,24 @@ public class NotificationDefinitionManager :
 
     protected override Task MergeGroupDefinitionAsync(NotificationGroupDefinition targetGroupDefinition, NotificationGroupDefinition sourceGroupDefinition)
     {
+        if (sourceGroupDefinition.DisplayName != null)
+        {
+            targetGroupDefinition.DisplayName = sourceGroupDefinition.DisplayName;
+        }
+
+        if (sourceGroupDefinition.Description != null)
+        {
+            targetGroupDefinition.Description = sourceGroupDefinition.Description;
+        }
+
+        targetGroupDefinition.AllowSubscriptionToClients =
+            targetGroupDefinition.AllowSubscriptionToClients || sourceGroupDefinition.AllowSubscriptionToClients;
+
+        foreach (var property in sourceGroupDefinition.Properties)
+        {
+            targetGroupDefinition.Properties[property.Key] = property.Value;
+        }
+
         foreach (var sourceNotification in sourceGroupDefinition.Notifications)
         {
             var existingNotification = targetGroupDefinition.GetNotificationOrNull(sourceNotification.Name);

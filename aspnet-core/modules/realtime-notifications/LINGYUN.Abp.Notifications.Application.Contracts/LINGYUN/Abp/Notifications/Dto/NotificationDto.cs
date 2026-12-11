@@ -1,4 +1,6 @@
-﻿namespace LINGYUN.Abp.Notifications;
+﻿using System.Collections.Generic;
+
+namespace LINGYUN.Abp.Notifications;
 
 public class NotificationDto
 {
@@ -26,4 +28,11 @@ public class NotificationDto
     /// 通知内容类型
     /// </summary>
     public NotificationContentType ContentType { get; set; }
+    /// <summary>
+    /// 通知提供者
+    /// </summary>
+    /// <remarks>
+    /// 为空表示所有通知提供者都可以发布通知
+    /// </remarks>
+    public List<string> Providers { get; set; } = new List<string>();
 }

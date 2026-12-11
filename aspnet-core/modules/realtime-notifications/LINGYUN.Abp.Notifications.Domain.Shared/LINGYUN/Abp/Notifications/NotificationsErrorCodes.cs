@@ -55,4 +55,14 @@ public class NotificationsErrorCodes
 
         public const string NameNotFount = Prefix + "404";
     }
+
+    public static class Subscription
+    {
+        private const string Prefix = Namespace + ":004";
+
+        /// <summary>
+        /// 不受支持的通知提供者
+        /// </summary>
+        public const string ProviderNotSupported = Prefix + "400";
+    }
 }

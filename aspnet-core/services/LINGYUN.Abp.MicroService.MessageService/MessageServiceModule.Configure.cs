@@ -9,7 +9,7 @@ using LINGYUN.Abp.Serilog.Enrichers.Application;
 using LINGYUN.Abp.Serilog.Enrichers.UniqueId;
 using LINGYUN.Abp.TextTemplating;
 using LINGYUN.Abp.Wrapper;
-using LINGYUN.Abp.MicroService.MessageService.BackgroundJobs;
+using LINGYUN.Abp.Notifications.Handlers;
 using Medallion.Threading;
 using Medallion.Threading.Redis;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
