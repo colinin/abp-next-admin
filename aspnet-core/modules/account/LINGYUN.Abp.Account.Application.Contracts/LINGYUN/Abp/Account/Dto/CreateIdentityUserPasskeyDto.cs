@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Volo.Abp.Auditing;
 using Volo.Abp.Identity;
 using Volo.Abp.Validation;
 
@@ -10,6 +11,7 @@ public class CreateIdentityUserPasskeyDto
     /// Base64Url编码的凭据标识
     /// </summary>
     [Required]
+    [DisableAuditing]
     [DynamicStringLength(typeof(IdentityUserPasskeyConsts), nameof(IdentityUserPasskeyConsts.MaxCredentialIdLength))]
     public string CredentialId { get; set; } = default!;
 
@@ -17,18 +19,21 @@ public class CreateIdentityUserPasskeyDto
     /// Base64Url编码的公钥
     /// </summary>
     [Required]
+    [DisableAuditing]
     public string PublicKey { get; set; } = default!;
 
     /// <summary>
     /// Base64Url编码的认证器数据
     /// </summary>
     [Required]
+    [DisableAuditing]
     public string AttestationObject { get; set; } = default!;
 
     /// <summary>
     /// 客户端数据JSON
     /// </summary>
     [Required]
+    [DisableAuditing]
     public string ClientDataJson { get; set; } = default!;
 
     /// <summary>
