@@ -372,14 +372,14 @@
     <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.HttpApi.Client/LINGYUN.Abp.CalendarManagement.HttpApi.Client.csproj" />
     <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.HttpApi/LINGYUN.Abp.CalendarManagement.HttpApi.csproj" />
   </Folder>
-  <Folder Name="/modules/operation-rate-limiting-management/">
-    <Project Path="modules/operation-rate-limiting-management/LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts/LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts.csproj" />
-    <Project Path="modules/operation-rate-limiting-management/LINGYUN.Abp.OperationRateLimitingManagement.Application/LINGYUN.Abp.OperationRateLimitingManagement.Application.csproj" />
-    <Project Path="modules/operation-rate-limiting-management/LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared/LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared.csproj" />
-    <Project Path="modules/operation-rate-limiting-management/LINGYUN.Abp.OperationRateLimitingManagement.Domain/LINGYUN.Abp.OperationRateLimitingManagement.Domain.csproj" />
-    <Project Path="modules/operation-rate-limiting-management/LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore/LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore.csproj" />
-    <Project Path="modules/operation-rate-limiting-management/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.Client/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.Client.csproj" />
-    <Project Path="modules/operation-rate-limiting-management/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.csproj" />
+  <Folder Name="/modules/operation-rate-limiting/">
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts/LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Application/LINGYUN.Abp.OperationRateLimitingManagement.Application.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared/LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Domain/LINGYUN.Abp.OperationRateLimitingManagement.Domain.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore/LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.Client/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.Client.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.csproj" />
   </Folder>  <Folder Name="/modules/caching-management/">
     <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application.Contracts/LINGYUN.Abp.CachingManagement.Application.Contracts.csproj" />
     <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application/LINGYUN.Abp.CachingManagement.Application.csproj" />
