@@ -1,79 +1,68 @@
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
+using Volo.Abp.Caching;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Entities.Events;
 using Volo.Abp.EventBus;
-using Volo.Abp.MultiTenancy;
 using Volo.Abp.Threading;
+using Volo.Abp.Timing;
 
 namespace LINGYUN.Abp.OperationRateLimitingManagement;
 
-/// <summary>
-/// Keeps the tenant-aware policy cache in sync with policy changes.
-/// </summary>
 public class OperationRateLimitingDynamicPolicyStoreCacheInvalidator :
-    ILocalEventHandler<EntityCreatedEventData<OperationRateLimitingPolicyRecord>>,
-    ILocalEventHandler<EntityUpdatedEventData<OperationRateLimitingPolicyRecord>>,
-    ILocalEventHandler<EntityDeletedEventData<OperationRateLimitingPolicyRecord>>,
+    ILocalEventHandler<EntityChangedEventData<OperationRateLimitingPolicyRecord>>,
+    ILocalEventHandler<EntityChangedEventData<OperationRateLimitingRuleRecord>>,
     ITransientDependency
 {
-    protected IOperationRateLimitingPolicyRecordRepository PolicyRepository { get; }
+    protected IOperationRateLimitingDynamicPolicyStoreInMemoryCache StoreCache { get; }
 
-    protected IOperationRateLimitingDynamicPolicyStoreCache StoreCache { get; }
+    protected IClock Clock { get; }
 
-    protected ICurrentTenant CurrentTenant { get; }
+    protected IDistributedCache DistributedCache { get; }
+
+    protected AbpDistributedCacheOptions CacheOptions { get; }
 
     public OperationRateLimitingDynamicPolicyStoreCacheInvalidator(
-        IOperationRateLimitingPolicyRecordRepository policyRepository,
-        IOperationRateLimitingDynamicPolicyStoreCache storeCache,
-        ICurrentTenant currentTenant)
+        IClock clock,
+        IDistributedCache distributedCache,
+        IOperationRateLimitingDynamicPolicyStoreInMemoryCache storeCache,
+        IOptions<AbpDistributedCacheOptions> cacheOptions)
     {
-        PolicyRepository = policyRepository;
+        Clock = clock;
+        DistributedCache = distributedCache;
         StoreCache = storeCache;
-        CurrentTenant = currentTenant;
+        CacheOptions = cacheOptions.Value;
     }
 
     public async virtual Task HandleEventAsync(
-        EntityCreatedEventData<OperationRateLimitingPolicyRecord> eventData)
+        EntityChangedEventData<OperationRateLimitingPolicyRecord> eventData)
     {
-        await SetPolicyAsync(eventData.Entity.Id);
+        await RemoveStampInDistributedCacheAsync();
     }
 
     public async virtual Task HandleEventAsync(
-        EntityUpdatedEventData<OperationRateLimitingPolicyRecord> eventData)
+        EntityChangedEventData<OperationRateLimitingRuleRecord> eventData)
     {
-        await SetPolicyAsync(eventData.Entity.Id);
+        await RemoveStampInDistributedCacheAsync();
     }
 
-    public async virtual Task HandleEventAsync(
-        EntityDeletedEventData<OperationRateLimitingPolicyRecord> eventData)
+    protected async virtual Task RemoveStampInDistributedCacheAsync()
     {
-        using (CurrentTenant.Change(eventData.Entity.TenantId))
+        using (await StoreCache.SyncSemaphore.LockAsync())
         {
-            using (await StoreCache.SyncSemaphore.LockAsync())
-            {
-                await StoreCache.RemovePolicyAsync(eventData.Entity.Id);
-            }
+            var cacheKey = GetCommonStampCacheKey();
+
+            await DistributedCache.RemoveAsync(cacheKey);
+
+            StoreCache.CacheStamp = Guid.NewGuid().ToString();
+            StoreCache.LastCheckTime = Clock.Now.AddMinutes(-5);
         }
     }
 
-    protected async virtual Task SetPolicyAsync(Guid policyId)
+    protected virtual string GetCommonStampCacheKey()
     {
-        // Load the full aggregate from the host database so rule changes are reflected.
-        OperationRateLimitingPolicyRecord policy;
-        using (CurrentTenant.Change(null))
-        {
-            policy = await PolicyRepository.GetAsync(policyId, includeDetails: true);
-        }
-
-        // ABP hybrid cache keys are tenant-aware; switch to the target tenant
-        // so the corresponding tenant cache is updated.
-        using (CurrentTenant.Change(policy.TenantId))
-        {
-            using (await StoreCache.SyncSemaphore.LockAsync())
-            {
-                await StoreCache.SetPolicyAsync(policy.Id, policy.ToPolicy());
-            }
-        }
+        return $"{CacheOptions.KeyPrefix}_AbpInMemoryOperationRateLimitingPolicyCacheStamp";
     }
 }

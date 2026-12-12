@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
-using Volo.Abp.Threading;
 
 namespace LINGYUN.Abp.OperationRateLimitingManagement;
 
@@ -20,14 +19,10 @@ public class OperationRateLimitingPolicyAppService :
 {
     protected IOperationRateLimitingPolicyRecordRepository PolicyRepository { get; }
 
-    protected IOperationRateLimitingDynamicPolicyStoreCache StoreCache { get; }
-
     public OperationRateLimitingPolicyAppService(
-        IOperationRateLimitingPolicyRecordRepository policyRepository,
-        IOperationRateLimitingDynamicPolicyStoreCache storeCache)
+        IOperationRateLimitingPolicyRecordRepository policyRepository)
     {
         PolicyRepository = policyRepository;
-        StoreCache = storeCache;
     }
 
     public async virtual Task<PagedResultDto<OperationRateLimitingPolicyDto>> GetListAsync(
@@ -100,7 +95,6 @@ public class OperationRateLimitingPolicyAppService :
                     .Select(ToDefinition));
 
             await PolicyRepository.InsertAsync(policy, autoSave: true);
-            await UpdateCacheAsync(policy, policy.TenantId);
 
             return ToDto(policy);
         }
@@ -114,7 +108,6 @@ public class OperationRateLimitingPolicyAppService :
         using (CurrentTenant.Change(null))
         {
             var policy = await PolicyRepository.GetAsync(id, includeDetails: true);
-            var previousTenantId = policy.TenantId;
 
             if (await PolicyRepository.IsNameExistsAsync(
                     input.TenantId,
@@ -136,7 +129,6 @@ public class OperationRateLimitingPolicyAppService :
                     .Select(ToDefinition));
 
             await PolicyRepository.UpdateAsync(policy, autoSave: true);
-            await UpdateCacheAsync(policy, previousTenantId);
 
             return ToDto(policy);
         }
@@ -147,42 +139,7 @@ public class OperationRateLimitingPolicyAppService :
     {
         using (CurrentTenant.Change(null))
         {
-            var policy = await PolicyRepository.GetAsync(id);
-            var tenantId = policy.TenantId;
-
             await PolicyRepository.DeleteAsync(id);
-
-            using (CurrentTenant.Change(tenantId))
-            {
-                using (await StoreCache.SyncSemaphore.LockAsync())
-                {
-                    await StoreCache.RemovePolicyAsync(id);
-                }
-            }
-        }
-    }
-
-    protected virtual async Task UpdateCacheAsync(
-        OperationRateLimitingPolicyRecord policy,
-        Guid? previousTenantId = null)
-    {
-        if (previousTenantId != policy.TenantId)
-        {
-            using (CurrentTenant.Change(previousTenantId))
-            {
-                using (await StoreCache.SyncSemaphore.LockAsync())
-                {
-                    await StoreCache.RemovePolicyAsync(policy.Id);
-                }
-            }
-        }
-
-        using (CurrentTenant.Change(policy.TenantId))
-        {
-            using (await StoreCache.SyncSemaphore.LockAsync())
-            {
-                await StoreCache.SetPolicyAsync(policy.Id, policy.ToPolicy());
-            }
         }
     }
 

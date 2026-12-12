@@ -15,7 +15,9 @@
 
 	<ItemGroup>
 		<PackageReference Include="Volo.Abp.Caching" />
+		<PackageReference Include="Volo.Abp.DistributedLocking.Abstractions" />
 		<PackageReference Include="Volo.Abp.Ddd.Domain" />
+		<PackageReference Include="Volo.Abp.Timing" />
 	</ItemGroup>
 
 	<ItemGroup>
