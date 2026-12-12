@@ -1,0 +1,26 @@
+{
+  "culture": "en",
+  "texts": {
+    "Permission:OperationRateLimitingManagement": "Operation Rate Limiting Management",
+    "Permission:Policies": "Policies",
+    "Permission:Create": "Create",
+    "Permission:Update": "Update",
+    "Permission:Delete": "Delete",
+    "OperationRateLimitingManagement:001001": "The policy {Name} already exists for the target tenant!",
+    "Policies": "Operation Rate Limiting Policies",
+    "Policy": "Policy",
+    "DisplayName:TenantId": "Tenant",
+    "DisplayName:Name": "Name",
+    "DisplayName:DisplayName": "Display Name",
+    "DisplayName:ErrorCode": "Error Code",
+    "DisplayName:IsEnabled": "Enabled",
+    "DisplayName:Rules": "Rules",
+    "DisplayName:Algorithm": "Algorithm",
+    "DisplayName:Duration": "Duration",
+    "DisplayName:MaxCount": "Max Count",
+    "DisplayName:PartitionType": "Partition Type",
+    "DisplayName:PartitionResolverName": "Partition Resolver",
+    "DisplayName:IsMultiTenancyEnabled": "Include Tenant In Counter",
+    "DisplayName:Properties": "Properties"
+  }
+}

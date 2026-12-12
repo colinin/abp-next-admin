@@ -1,0 +1,26 @@
+{
+  "culture": "zh-Hans",
+  "texts": {
+    "Permission:OperationRateLimitingManagement": "操作限流管理",
+    "Permission:Policies": "限流策略",
+    "Permission:Create": "创建",
+    "Permission:Update": "修改",
+    "Permission:Delete": "删除",
+    "OperationRateLimitingManagement:001001": "目标租户下已存在名为 {Name} 的限流策略!",
+    "Policies": "操作限流策略",
+    "Policy": "策略",
+    "DisplayName:TenantId": "租户",
+    "DisplayName:Name": "名称",
+    "DisplayName:DisplayName": "显示名称",
+    "DisplayName:ErrorCode": "错误代码",
+    "DisplayName:IsEnabled": "是否启用",
+    "DisplayName:Rules": "规则",
+    "DisplayName:Algorithm": "算法",
+    "DisplayName:Duration": "时间窗口",
+    "DisplayName:MaxCount": "最大次数",
+    "DisplayName:PartitionType": "分区类型",
+    "DisplayName:PartitionResolverName": "分区解析器",
+    "DisplayName:IsMultiTenancyEnabled": "计数器包含租户",
+    "DisplayName:Properties": "扩展属性"
+  }
+}
