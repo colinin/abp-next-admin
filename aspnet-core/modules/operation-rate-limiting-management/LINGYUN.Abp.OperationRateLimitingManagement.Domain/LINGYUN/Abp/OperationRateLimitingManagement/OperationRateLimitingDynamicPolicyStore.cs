@@ -34,12 +34,15 @@ public class OperationRateLimitingDynamicPolicyStore :
 
     protected AbpDistributedCacheOptions CacheOptions { get; }
 
+    protected OperationRateLimitingManagementOptions Options { get; }
+
     public OperationRateLimitingDynamicPolicyStore(
         IOperationRateLimitingPolicyRecordRepository policyRepository,
         IOperationRateLimitingDynamicPolicyStoreInMemoryCache storeCache,
         ICurrentTenant currentTenant,
         IDistributedCache distributedCache,
         IOptions<AbpDistributedCacheOptions> cacheOptions,
+        IOptions<OperationRateLimitingManagementOptions> options,
         IAbpDistributedLock distributedLock)
     {
         PolicyRepository = policyRepository;
@@ -47,12 +50,18 @@ public class OperationRateLimitingDynamicPolicyStore :
         CurrentTenant = currentTenant;
         DistributedCache = distributedCache;
         CacheOptions = cacheOptions.Value;
+        Options = options.Value;
         DistributedLock = distributedLock;
     }
 
     public async virtual Task<IReadOnlyList<OperationRateLimitingPolicy>> GetPoliciesAsync(
         CancellationToken cancellationToken = default)
     {
+        if (!Options.IsDynamicOperationRateLimitingPolicyStoreEnabled)
+        {
+            return Array.Empty<OperationRateLimitingPolicy>();
+        }
+
         using (await StoreCache.SyncSemaphore.LockAsync())
         {
             await EnsureCacheIsUptoDateAsync(cancellationToken);
@@ -65,6 +74,11 @@ public class OperationRateLimitingDynamicPolicyStore :
         CancellationToken cancellationToken = default)
     {
         Check.NotNull(name, nameof(name));
+
+        if (!Options.IsDynamicOperationRateLimitingPolicyStoreEnabled)
+        {
+            return null;
+        }
 
         using (await StoreCache.SyncSemaphore.LockAsync())
         {
