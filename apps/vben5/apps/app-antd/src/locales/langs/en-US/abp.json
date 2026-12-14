@@ -59,6 +59,10 @@
       "title": "Calendar Management",
       "workdayCalendars": "Workday Calendars"
     },
+    "operationRateLimiting": {
+      "title": "Operation Rate Limiting",
+      "policies": "Policies"
+    },
     "localization": {
       "title": "Localization",
       "resources": "Resources",

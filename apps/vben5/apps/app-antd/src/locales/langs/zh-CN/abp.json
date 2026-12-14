@@ -59,6 +59,10 @@
       "title": "日历管理",
       "workdayCalendars": "工作日历"
     },
+    "operationRateLimiting": {
+      "title": "操作限流",
+      "policies": "限流策略"
+    },
     "localization": {
       "title": "本地化管理",
       "resources": "资源管理",

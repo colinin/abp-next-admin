@@ -41,6 +41,7 @@
     "@abp/identity": "workspace:*",
     "@abp/localization": "workspace:*",
     "@abp/notifications": "workspace:*",
+    "@abp/operation-rate-limiting": "workspace:*",
     "@abp/openiddict": "workspace:*",
     "@abp/permissions": "workspace:*",
     "@abp/platform": "workspace:*",
