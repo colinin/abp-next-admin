@@ -307,12 +307,12 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
     public async virtual Task SendPhoneSigninCodeAsync(SendPhoneSigninCodeDto input)
     {
         var securityTokenCacheKey = SecurityTokenCacheItem.CalculateSmsCacheKey(input.PhoneNumber, "PhoneNumberSignin");
-        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
+        //var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
         var interval = await SettingProvider.GetAsync(IdentitySettingNames.User.SmsRepetInterval, 1);
-        if (securityTokenCacheItem != null)
-        {
-            throw new UserFriendlyException(L["SendRepeatSmsVerifyCode", interval]);
-        }
+        //if (securityTokenCacheItem != null)
+        //{
+        //    throw new UserFriendlyException(L["SendRepeatSmsVerifyCode", interval]);
+        //}
         // 传递 isConfirmed 验证过的用户才允许通过手机登录
         var user = await GetUserByPhoneNumberAsync(input.PhoneNumber, isConfirmed: true);
         // 登录验证手机号需要使用二次自带的认证
@@ -322,7 +322,7 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
         // 发送登录验证码短信
         await SecurityCodeSender.SendAsync(input.PhoneNumber, code, template!);
         // 缓存登录验证码状态,防止同一手机号重复发送
-        securityTokenCacheItem = new SecurityTokenCacheItem(code, user.Id, user.SecurityStamp);
+        var securityTokenCacheItem = new SecurityTokenCacheItem(code, user.Id, user.SecurityStamp);
         await SecurityTokenCache
             .SetAsync(securityTokenCacheKey, securityTokenCacheItem,
                 new DistributedCacheEntryOptions

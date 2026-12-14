@@ -1,5 +1,7 @@
 ﻿using LINGYUN.Abp.AspNetCore.Wrapper;
+using LINGYUN.Abp.OperationRateLimiting;
 using LINGYUN.Abp.Wrapper;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +32,23 @@ public class AbpExceptionPageWrapResultFilter: AbpExceptionPageFilter, ITransien
         var wrapResultChecker = context.GetRequiredService<IWrapResultChecker>();
         if (!wrapResultChecker.WrapOnException(context))
         {
+            // 额外处理一下 RFC 6585 Too Many Requests
+            if (!context.ExceptionHandled &&
+                !context.HttpContext.Response.HasStarted &&
+                context.Exception is AbpOperationRateLimitingException rateLimitingException)
+            {
+                if (rateLimitingException.Status.RetryAfter.HasValue)
+                {
+                    // 当前窗口重置时间(秒)
+                    var retryAfter = ((int)Math.Ceiling(rateLimitingException.Status.RetryAfter.Value.TotalSeconds)).ToString();
+                    context.HttpContext.Response.Headers.Append("Retry-After", retryAfter);
+                    context.HttpContext.Response.Headers.Append("RateLimit-Reset", retryAfter);
+                }
+                // 当前时间窗口内允许的最大请求数
+                context.HttpContext.Response.Headers.Append("RateLimit-Limit", rateLimitingException.Status.MaxCount.ToString());
+                // 当前窗口内剩余的可用请求数
+                context.HttpContext.Response.Headers.Append("RateLimit-Remaining", rateLimitingException.Status.RemainingCount.ToString());
+            }
             await base.HandleAndWrapException(context);
             return;
         }
@@ -91,10 +110,11 @@ public class AbpExceptionPageWrapResultFilter: AbpExceptionPageFilter, ITransien
             statusCodFinder.GetStatusCode(context.HttpContext, context.Exception!));
         exceptionWrapHandler.CreateFor(exceptionWrapContext).Wrap(exceptionWrapContext);
 
-        var wrapperHeaders = new Dictionary<string, string>()
-            {
-                { AbpHttpWrapConsts.AbpWrapResult, "true" }
-            };
+        var wrapperHeaders = new Dictionary<string, string>(exceptionWrapContext.Headers)
+        {
+            { AbpHttpWrapConsts.AbpWrapResult, "true" }
+        };
+
         var responseWrapperContext = new HttpResponseWrapperContext(
             context.HttpContext,
             (int)wrapOptions.HttpStatusCode,

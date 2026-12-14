@@ -3,7 +3,17 @@
 public static class PlatformErrorCodes
 {
     private const string Namespace = "Platform";
-
+    /// <summary>
+    /// 发送邮件过于频繁
+    /// </summary>
+    public const string SendEmailRepeatedly = Namespace + ":01101";
+    /// <summary>
+    /// 发送短信过于频繁
+    /// </summary>
+    public const string SendSmsRepeatedly = Namespace + ":01102";
+    /// <summary>
+    /// 版本文件未找到
+    /// </summary>
     public const string VersionFileNotFound = Namespace + ":01404";
     /// <summary>
     /// 包版本不能降级

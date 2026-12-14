@@ -69,7 +69,8 @@ public class OperationRateLimitingChecker : IOperationRateLimitingChecker, ITran
         if (policy.Rules.Count == 1)
         {
             var singleStatuses = await EvaluateRulesAsync(policy, context, consume: true, now, cancellationToken);
-            ThrowIfDenied(policy, policyName, singleStatuses, context);
+
+            ThrowIfRuleStatusDenied(policy, policyName, singleStatuses, context);
 
             return BuildStatus(policyName, singleStatuses);
         }
@@ -77,7 +78,8 @@ public class OperationRateLimitingChecker : IOperationRateLimitingChecker, ITran
         // Phase 1: pre-check every rule without incrementing, so a request that is already
         // blocked does not consume quota of the other rules.
         var statuses = await EvaluateRulesAsync(policy, context, consume: false, now, cancellationToken);
-        ThrowIfDenied(policy, policyName, statuses, context);
+
+        ThrowIfRuleStatusDenied(policy, policyName, statuses, context);
 
         // Phase 2: increment every counter. This phase is not an atomic transaction across
         // all counters: a concurrent request may exhaust a later rule, in which case the
@@ -92,7 +94,7 @@ public class OperationRateLimitingChecker : IOperationRateLimitingChecker, ITran
                 now,
                 cancellationToken);
 
-            ThrowIfDenied(policy, policyName, statuses, context);
+            ThrowIfRuleStatusDenied(policy, policyName, statuses, context);
         }
 
         return BuildStatus(policyName, statuses);
@@ -288,7 +290,7 @@ public class OperationRateLimitingChecker : IOperationRateLimitingChecker, ITran
         return statuses;
     }
 
-    protected virtual void ThrowIfDenied(
+    protected virtual void ThrowIfRuleStatusDenied(
         OperationRateLimitingPolicy policy,
         string policyName,
         List<OperationRateLimitingRuleStatus> statuses,

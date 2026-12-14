@@ -7,7 +7,7 @@ namespace LINGYUN.Abp.Wrapper;
 
 public class DefaultExceptionWrapHandler : IExceptionWrapHandler
 {
-    public void Wrap(ExceptionWrapContext context)
+    public virtual void Wrap(ExceptionWrapContext context)
     {
         if (context.Exception is IHasErrorCode exceptionWithErrorCode)
         {

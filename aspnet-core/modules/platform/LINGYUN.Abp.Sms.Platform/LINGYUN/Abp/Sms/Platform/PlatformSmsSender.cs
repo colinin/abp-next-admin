@@ -1,4 +1,5 @@
-﻿using LINGYUN.Platform.Messages;
+﻿using LINGYUN.Abp.OperationRateLimiting;
+using LINGYUN.Platform.Messages;
 using LINGYUN.Platform.Messages.Integration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Threading.Tasks;
@@ -12,13 +13,19 @@ namespace LINGYUN.Abp.Sms.Platform;
 public class PlatformSmsSender : ISmsSender
 {
     private readonly ISmsMessageIntegrationService _service;
-    public PlatformSmsSender(ISmsMessageIntegrationService service)
+    private readonly IOperationRateLimitingChecker _operationRateLimitingChecker;
+    public PlatformSmsSender(
+        ISmsMessageIntegrationService service,
+        IOperationRateLimitingChecker operationRateLimitingChecker)
     {
         _service = service;
+        _operationRateLimitingChecker = operationRateLimitingChecker;
     }
 
     public async virtual Task SendAsync(SmsMessage smsMessage)
     {
+        await _operationRateLimitingChecker.CheckAsync("SendSmsCode", smsMessage.PhoneNumber);
+
         var createInput = new SmsMessageCreateDto(
             smsMessage.PhoneNumber,
             smsMessage.Text);
