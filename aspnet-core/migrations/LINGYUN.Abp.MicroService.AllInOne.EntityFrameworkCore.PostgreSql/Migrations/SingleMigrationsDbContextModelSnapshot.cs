@@ -3077,6 +3077,128 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.PostgreSql.Migra
                     b.ToTable("AppUserSubscribes", (string)null);
                 });
 
+            modelBuilder.Entity("LINGYUN.Abp.OperationRateLimitingManagement.OperationRateLimitingPolicyRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("ConcurrencyStamp");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("DeletionTime");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ExtraProperties")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ExtraProperties");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_OperationRateLimiting_Policy_Name");
+
+                    b.ToTable("AbpOperationRateLimitingPolicies", (string)null);
+                });
+
+            modelBuilder.Entity("LINGYUN.Abp.OperationRateLimitingManagement.OperationRateLimitingRuleRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Algorithm")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<TimeSpan>("Duration")
+                        .HasColumnType("interval");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<bool>("IsMultiTenancyEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MaxCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("PartitionResolverName")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<byte>("PartitionType")
+                        .HasColumnType("smallint");
+
+                    b.Property<Guid>("PolicyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Properties")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PolicyId", "Name")
+                        .HasDatabaseName("IX_OperationRateLimiting_Rule_Policy_Name");
+
+                    b.ToTable("AbpOperationRateLimitingRules", (string)null);
+                });
+
             modelBuilder.Entity("LINGYUN.Abp.PrintDesigner.CustomElements.CustomElement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -7359,6 +7481,15 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.PostgreSql.Migra
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("LINGYUN.Abp.OperationRateLimitingManagement.OperationRateLimitingRuleRecord", b =>
+                {
+                    b.HasOne("LINGYUN.Abp.OperationRateLimitingManagement.OperationRateLimitingPolicyRecord", null)
+                        .WithMany("Rules")
+                        .HasForeignKey("PolicyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LINGYUN.Abp.PrintDesigner.CustomElements.CustomElementData", b =>
                 {
                     b.HasOne("LINGYUN.Abp.PrintDesigner.CustomElements.CustomElement", null)
@@ -7706,6 +7837,11 @@ namespace LINGYUN.Abp.MicroService.AllInOne.EntityFrameworkCore.PostgreSql.Migra
             modelBuilder.Entity("LINGYUN.Abp.Gdpr.GdprRequest", b =>
                 {
                     b.Navigation("Infos");
+                });
+
+            modelBuilder.Entity("LINGYUN.Abp.OperationRateLimitingManagement.OperationRateLimitingPolicyRecord", b =>
+                {
+                    b.Navigation("Rules");
                 });
 
             modelBuilder.Entity("LINGYUN.Abp.PrintDesigner.CustomElements.CustomElement", b =>

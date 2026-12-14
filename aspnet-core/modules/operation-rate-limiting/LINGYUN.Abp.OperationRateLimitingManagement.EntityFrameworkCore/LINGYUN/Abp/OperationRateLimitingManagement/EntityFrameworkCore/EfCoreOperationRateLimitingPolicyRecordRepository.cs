@@ -22,41 +22,35 @@ public class EfCoreOperationRateLimitingPolicyRecordRepository :
     }
 
     public async virtual Task<OperationRateLimitingPolicyRecord?> FindByNameAsync(
-        Guid? tenantId,
         string name,
         CancellationToken cancellationToken = default)
     {
         return await (await WithDetailsAsync())
             .FirstOrDefaultAsync(
-                policy => policy.TenantId == tenantId && policy.Name == name,
+                policy => policy.Name == name,
                 GetCancellationToken(cancellationToken));
     }
 
     public async virtual Task<bool> IsNameExistsAsync(
-        Guid? tenantId,
         string name,
         Guid? excludeId = null,
         CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
             .AnyAsync(
-                policy => policy.TenantId == tenantId &&
-                          policy.Name == name &&
+                policy => policy.Name == name &&
                           (excludeId == null || policy.Id != excludeId),
                 GetCancellationToken(cancellationToken));
     }
 
     public async virtual Task<List<OperationRateLimitingPolicyRecord>> GetListAsync(
-        Guid? tenantId,
         CancellationToken cancellationToken = default)
     {
         return await (await WithDetailsAsync())
-            .Where(policy => policy.TenantId == tenantId)
             .ToListAsync(GetCancellationToken(cancellationToken));
     }
 
     public async virtual Task<List<OperationRateLimitingPolicyRecord>> GetListAsync(
-        Guid? tenantId,
         string? filter,
         string? sorting = null,
         int maxResultCount = 10,
@@ -64,7 +58,6 @@ public class EfCoreOperationRateLimitingPolicyRecordRepository :
         CancellationToken cancellationToken = default)
     {
         var query = (await WithDetailsAsync())
-            .Where(policy => policy.TenantId == tenantId)
             .WhereIf(
                 !filter.IsNullOrWhiteSpace(),
                 policy => policy.Name.Contains(filter!) ||
@@ -77,12 +70,10 @@ public class EfCoreOperationRateLimitingPolicyRecordRepository :
     }
 
     public async virtual Task<long> GetCountAsync(
-        Guid? tenantId,
         string? filter,
         CancellationToken cancellationToken = default)
     {
         return await (await GetQueryableAsync())
-            .Where(policy => policy.TenantId == tenantId)
             .WhereIf(
                 !filter.IsNullOrWhiteSpace(),
                 policy => policy.Name.Contains(filter!) ||

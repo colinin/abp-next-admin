@@ -1,4 +1,4 @@
-using LINGYUN.Abp.OperationRateLimitingManagement.Localization;
+﻿using LINGYUN.Abp.OperationRateLimiting.Localization;
 using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.Localization;
@@ -25,7 +25,7 @@ public class AbpOperationRateLimitingManagementHttpApiModule : AbpModule
         PreConfigure<AbpMvcDataAnnotationsLocalizationOptions>(options =>
         {
             options.AddAssemblyResource(
-                typeof(OperationRateLimitingManagementResource),
+                typeof(OperationRateLimitingResource),
                 typeof(AbpOperationRateLimitingManagementApplicationContractsModule).Assembly);
         });
     }
@@ -35,7 +35,7 @@ public class AbpOperationRateLimitingManagementHttpApiModule : AbpModule
         Configure<AbpLocalizationOptions>(options =>
         {
             options.Resources
-                .Get<OperationRateLimitingManagementResource>()
+                .Get<OperationRateLimitingResource>()
                 .AddBaseTypes(typeof(AbpValidationResource));
         });
     }

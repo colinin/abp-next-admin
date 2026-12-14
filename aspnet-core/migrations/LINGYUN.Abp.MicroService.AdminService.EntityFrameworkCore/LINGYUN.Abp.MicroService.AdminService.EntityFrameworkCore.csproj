@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<Import Project="..\..\..\configureawait.props" />
 	<Import Project="..\..\..\common.props" />
@@ -26,6 +26,7 @@
 		<ProjectReference Include="..\..\framework\common\LINGYUN.Abp.Data.DbMigrator\LINGYUN.Abp.Data.DbMigrator.csproj" />
 		<ProjectReference Include="..\..\framework\efcore\LINGYUN.Abp.EntityFrameworkCore.MySQL.Microting\LINGYUN.Abp.EntityFrameworkCore.MySQL.Microting.csproj" />
 		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore.csproj" />
+		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\data-protection\LINGYUN.Abp.DataProtectionManagement.EntityFrameworkCore\LINGYUN.Abp.DataProtectionManagement.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\permissions-management\LINGYUN.Abp.PermissionManagement.EntityFrameworkCore\LINGYUN.Abp.PermissionManagement.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\print-designer\LINGYUN.Abp.PrintDesigner.EntityFrameworkCore\LINGYUN.Abp.PrintDesigner.EntityFrameworkCore.csproj" />

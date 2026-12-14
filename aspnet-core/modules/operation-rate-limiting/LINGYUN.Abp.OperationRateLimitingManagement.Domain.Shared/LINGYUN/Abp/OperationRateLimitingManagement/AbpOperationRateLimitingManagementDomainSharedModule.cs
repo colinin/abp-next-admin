@@ -1,4 +1,5 @@
-using LINGYUN.Abp.OperationRateLimitingManagement.Localization;
+﻿using LINGYUN.Abp.OperationRateLimiting;
+using LINGYUN.Abp.OperationRateLimiting.Localization;
 using Volo.Abp.Domain;
 using Volo.Abp.Localization;
 using Volo.Abp.Localization.ExceptionHandling;
@@ -9,7 +10,8 @@ namespace LINGYUN.Abp.OperationRateLimitingManagement;
 
 [DependsOn(
     typeof(AbpDddDomainSharedModule),
-    typeof(AbpLocalizationModule)
+    typeof(AbpLocalizationModule),
+    typeof(AbpOperationRateLimitingAbstractionsModule)
 )]
 public class AbpOperationRateLimitingManagementDomainSharedModule : AbpModule
 {
@@ -23,7 +25,7 @@ public class AbpOperationRateLimitingManagementDomainSharedModule : AbpModule
         Configure<AbpLocalizationOptions>(options =>
         {
             options.Resources
-                .Add<OperationRateLimitingManagementResource>("en")
+                .Get<OperationRateLimitingResource>()
                 .AddVirtualJson("/LINGYUN/Abp/OperationRateLimitingManagement/Localization/Resources");
         });
 
@@ -31,7 +33,7 @@ public class AbpOperationRateLimitingManagementDomainSharedModule : AbpModule
         {
             options.MapCodeNamespace(
                 OperationRateLimitingManagementErrorCodes.Namespace,
-                typeof(OperationRateLimitingManagementResource));
+                typeof(OperationRateLimitingResource));
         });
     }
 }

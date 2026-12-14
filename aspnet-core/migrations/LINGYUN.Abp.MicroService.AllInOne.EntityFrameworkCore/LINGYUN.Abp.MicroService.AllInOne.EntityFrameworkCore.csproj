@@ -22,6 +22,7 @@
 		<ProjectReference Include="..\..\modules\ai\LINGYUN.Abp.AIManagement.EntityFrameworkCore\LINGYUN.Abp.AIManagement.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\blob-management\LINGYUN.Abp.BlobManagement.EntityFrameworkCore\LINGYUN.Abp.BlobManagement.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore.csproj" />
+		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

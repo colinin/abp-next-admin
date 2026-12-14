@@ -1,4 +1,4 @@
-namespace LINGYUN.Abp.MicroService.AllInOne;
+﻿namespace LINGYUN.Abp.MicroService.AllInOne;
 
 [DependsOn(
     // CAP事件总线模块
@@ -93,13 +93,24 @@ namespace LINGYUN.Abp.MicroService.AllInOne;
     typeof(AbpNotificationsDomainModule),
     // 通知模块 应用服务
     typeof(AbpNotificationsApplicationModule),
-    typeof(AbpNotificationsHandlersModule),
-    typeof(AbpCalendarManagementApplicationModule),
-    typeof(AbpCalendarManagementHttpApiModule),
     // 通知模块 控制器
     typeof(AbpNotificationsHttpApiModule),
+    // 通知模块 事件处理器
+    typeof(AbpNotificationsHandlersModule),
     // 通知模块 实体框架
     typeof(AbpNotificationsEntityFrameworkCoreModule),
+
+    // 日历模块 应用服务
+    typeof(AbpCalendarManagementApplicationModule),
+    // 日历模块 控制器
+    typeof(AbpCalendarManagementHttpApiModule),
+
+    // 操作限流模块 应用服务
+    typeof(AbpOperationRateLimitingManagementApplicationModule),
+    // 操作限流模块 控制器
+    typeof(AbpOperationRateLimitingManagementHttpApiModule),
+    // 操作限流模块 Redis集成
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
 
     // OpenIddict扩展模块 应用服务
     typeof(AbpOpenIddictApplicationModule),
@@ -519,6 +530,7 @@ public partial class AllInOneModule : AbpModule
         ConfigureWebhooksManagement(configuration);
         ConfigurePermissionManagement(configuration);
         ConfigureNotificationManagement(configuration);
+        ConfigureOperationRateLimitingManagement(configuration);
         ConfigureCors(context.Services, configuration);
         ConfigureSwagger(context.Services, configuration);
         ConfigureCaching(context.Services, configuration);

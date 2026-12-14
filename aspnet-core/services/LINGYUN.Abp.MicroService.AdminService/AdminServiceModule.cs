@@ -26,6 +26,7 @@ using LINGYUN.Abp.LocalizationManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Logging.Serilog.Elasticsearch;
 using LINGYUN.Abp.Logging.Serilog.OpenObserve;
 using LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore;
+using LINGYUN.Abp.OperationRateLimitingManagement;
 using LINGYUN.Abp.PermissionManagement;
 using LINGYUN.Abp.PermissionManagement.HttpApi;
 using LINGYUN.Abp.PermissionManagement.OrganizationUnits;
@@ -106,6 +107,8 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpCachingManagementStackExchangeRedisModule),
     typeof(AbpCalendarManagementApplicationModule),
     typeof(AbpCalendarManagementHttpApiModule),
+    typeof(AbpOperationRateLimitingManagementApplicationModule),
+    typeof(AbpOperationRateLimitingManagementHttpApiModule),
     typeof(AbpPrintDesignerApplicationModule),
     typeof(AbpPrintDesignerHttpApiModule),
     typeof(AbpProjectManagementApplicationModule),

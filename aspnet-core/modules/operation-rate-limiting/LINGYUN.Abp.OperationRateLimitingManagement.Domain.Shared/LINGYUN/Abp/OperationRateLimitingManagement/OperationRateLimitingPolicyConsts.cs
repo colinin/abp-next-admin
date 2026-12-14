@@ -1,16 +1,16 @@
-namespace LINGYUN.Abp.OperationRateLimitingManagement;
+﻿namespace LINGYUN.Abp.OperationRateLimitingManagement;
 
 public static class OperationRateLimitingPolicyConsts
 {
-    public const int MaxNameLength = 128;
+    public static int MaxNameLength { get; set; } = 128;
 
-    public const int MaxDisplayNameLength = 256;
+    public static int MaxDisplayNameLength { get; set; } = 256;
 
-    public const int MaxErrorCodeLength = 128;
+    public static int MaxErrorCodeLength { get; set; } = 128;
 
-    public const int MaxAlgorithmLength = 64;
+    public static int MaxAlgorithmLength { get; set; } = 64;
 
-    public const int MaxRuleNameLength = 128;
+    public static int MaxRuleNameLength { get; set; } = 128;
 
-    public const int MaxPartitionResolverNameLength = 128;
+    public static int MaxPartitionResolverNameLength { get; set; } = 128;
 }

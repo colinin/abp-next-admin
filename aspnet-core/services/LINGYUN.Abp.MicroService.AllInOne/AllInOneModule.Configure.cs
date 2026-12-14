@@ -1,4 +1,5 @@
-﻿using VoloAbpExceptionHandlingOptions = Volo.Abp.AspNetCore.ExceptionHandling.AbpExceptionHandlingOptions;
+﻿using LINGYUN.Abp.OperationRateLimiting;
+using VoloAbpExceptionHandlingOptions = Volo.Abp.AspNetCore.ExceptionHandling.AbpExceptionHandlingOptions;
 
 namespace LINGYUN.Abp.MicroService.AllInOne;
 
@@ -294,6 +295,7 @@ public partial class AllInOneModule
             Configure<AbpTextTemplatingCachingOptions>(options =>
             {
                 options.IsDynamicTemplateDefinitionStoreEnabled = true;
+                options.SaveStaticTemplateDefinitionToDatabase = true;
             });
         }
     }
@@ -305,6 +307,7 @@ public partial class AllInOneModule
             Configure<FeatureManagementOptions>(options =>
             {
                 options.IsDynamicFeatureStoreEnabled = true;
+                options.SaveStaticFeaturesToDatabase = true;
             });
         }
         Configure<FeatureManagementOptions>(options =>
@@ -321,6 +324,7 @@ public partial class AllInOneModule
             Configure<SettingManagementOptions>(options =>
             {
                 options.IsDynamicSettingStoreEnabled = true;
+                options.SaveStaticSettingsToDatabase = true;
             });
         }
     }
@@ -332,6 +336,7 @@ public partial class AllInOneModule
             Configure<WebhooksManagementOptions>(options =>
             {
                 options.IsDynamicWebhookStoreEnabled = true;
+                options.SaveStaticWebhooksToDatabase = true;
             });
         }
     }
@@ -395,6 +400,7 @@ public partial class AllInOneModule
             Configure<PermissionManagementOptions>(options =>
             {
                 options.IsDynamicPermissionStoreEnabled = true;
+                options.SaveStaticPermissionsToDatabase = true;
             });
         }
         Configure<PermissionManagementOptions>(options =>
@@ -421,6 +427,41 @@ public partial class AllInOneModule
             Configure<AbpNotificationsManagementOptions>(options =>
             {
                 options.IsDynamicNotificationsStoreEnabled = true;
+                options.SaveStaticNotificationsToDatabase = true;
+            });
+        }
+    }
+
+    private void ConfigureOperationRateLimitingManagement(IConfiguration configuration)
+    {
+        if (configuration.GetValue("OperationRateLimitingManagement:IsDynamicStoreEnabled", true))
+        {
+            Configure<OperationRateLimitingManagementOptions>(options =>
+            {
+                options.IsDynamicOperationRateLimitingPolicyStoreEnabled = true;
+                options.SaveStaticOperationRateLimitingPoliciesToDatabase = true;
+            });
+
+            Configure<AbpOperationRateLimitingOptions>(options =>
+            {
+                options.AddPolicy("SendSmsCode", policy =>
+                {
+                    policy.WithFixedWindow(
+                        TimeSpan.FromMinutes(1),
+                        maxCount: 1)
+                    .WithMultiTenancy()
+                    .PartitionByParameter()
+                    .WithErrorCode(PlatformErrorCodes.SendSmsRepeatedly);
+                });
+                options.AddPolicy("SendEmailCode", policy =>
+                {
+                    policy.WithFixedWindow(
+                        TimeSpan.FromMinutes(1),
+                        maxCount: 10)
+                    .WithMultiTenancy()
+                    .PartitionByParameter()
+                    .WithErrorCode(PlatformErrorCodes.SendEmailRepeatedly);
+                });
             });
         }
     }

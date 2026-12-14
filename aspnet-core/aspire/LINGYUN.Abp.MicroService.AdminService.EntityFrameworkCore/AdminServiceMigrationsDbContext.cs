@@ -1,6 +1,8 @@
 using LINGYUN.Abp.DataProtectionManagement;
 using LINGYUN.Abp.CalendarManagement.EntityFrameworkCore;
 using LINGYUN.Abp.DataProtectionManagement.EntityFrameworkCore;
+using LINGYUN.Abp.OperationRateLimitingManagement;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
 using LINGYUN.Abp.PrintDesigner.CustomElements;
 using LINGYUN.Abp.PrintDesigner.EntityFrameworkCore;
 using LINGYUN.Abp.PrintDesigner.Templates;
@@ -30,6 +32,7 @@ public class AdminServiceMigrationsDbContext :
     ISettingManagementDbContext,
     IPermissionManagementDbContext,
     IAbpDataProtectionManagementDbContext,
+    IOperationRateLimitingManagementDbContext,
     IPrintDesignerDbContext
 {
     #region Entities from the modules
@@ -68,6 +71,10 @@ public class AdminServiceMigrationsDbContext :
 
     public DbSet<Template> Templates { get; set; }
 
+    public DbSet<OperationRateLimitingPolicyRecord> Policies { get; set; }
+
+    public DbSet<OperationRateLimitingRuleRecord> Rules { get; set; }
+
     #endregion
 
     public AdminServiceMigrationsDbContext(DbContextOptions<AdminServiceMigrationsDbContext> options)
@@ -87,6 +94,7 @@ public class AdminServiceMigrationsDbContext :
         modelBuilder.ConfigurePermissionManagement();
         modelBuilder.ConfigureDataProtectionManagement();
         modelBuilder.ConfigureCalendarManagement();
+        modelBuilder.ConfigureOperationRateLimitingManagement();
         modelBuilder.ConfigurePrintDesigner();
     }
 }

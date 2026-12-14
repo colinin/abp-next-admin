@@ -1,4 +1,4 @@
-using LINGYUN.Abp.OperationRateLimitingManagement.Localization;
+﻿using LINGYUN.Abp.OperationRateLimiting.Localization;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Localization;
 using Volo.Abp.MultiTenancy;
@@ -11,7 +11,7 @@ public class OperationRateLimitingManagementPermissionDefinitionProvider : Permi
     {
         var group = context.AddGroup(
             OperationRateLimitingManagementPermissions.GroupName,
-            L("Permission:OperationRateLimitingManagement"));
+            L("Permission:OperationRateLimiting"));
 
         var policies = group.AddPermission(
             OperationRateLimitingManagementPermissions.Policies.Default,
@@ -34,6 +34,6 @@ public class OperationRateLimitingManagementPermissionDefinitionProvider : Permi
 
     private static LocalizableString L(string name)
     {
-        return LocalizableString.Create<OperationRateLimitingManagementResource>(name);
+        return LocalizableString.Create<OperationRateLimitingResource>(name);
     }
 }

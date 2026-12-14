@@ -22,6 +22,7 @@ using LINGYUN.Abp.FeatureManagement.HttpApi;
 using LINGYUN.Abp.IP2Region;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.Logging.Serilog.Elasticsearch;
+using LINGYUN.Abp.OperationRateLimitingManagement;
 using LINGYUN.Abp.PermissionManagement;
 using LINGYUN.Abp.PermissionManagement.HttpApi;
 using LINGYUN.Abp.PermissionManagement.OrganizationUnits;
@@ -88,6 +89,8 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpCachingManagementStackExchangeRedisModule),
     typeof(AbpCalendarManagementApplicationModule),
     typeof(AbpCalendarManagementHttpApiModule),
+    typeof(AbpOperationRateLimitingManagementApplicationModule),
+    typeof(AbpOperationRateLimitingManagementHttpApiModule),
     typeof(AbpPrintDesignerApplicationModule),
     typeof(AbpPrintDesignerHttpApiModule),
     typeof(AbpPermissionManagementDomainOrganizationUnitsModule), // 组织机构权限管理

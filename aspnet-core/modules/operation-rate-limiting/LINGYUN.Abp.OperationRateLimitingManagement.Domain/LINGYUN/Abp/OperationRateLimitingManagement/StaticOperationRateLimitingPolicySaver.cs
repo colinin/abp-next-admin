@@ -45,7 +45,7 @@ public class StaticOperationRateLimitingPolicySaver :
 
         using (CurrentTenant.Change(null))
         {
-            var existingPolicies = (await PolicyRepository.GetListAsync(null))
+            var existingPolicies = (await PolicyRepository.GetListAsync())
                 .ToDictionary(policy => policy.Name, StringComparer.OrdinalIgnoreCase);
 
             foreach (var staticPolicy in staticPolicies)
@@ -53,7 +53,6 @@ public class StaticOperationRateLimitingPolicySaver :
                 if (existingPolicies.TryGetValue(staticPolicy.Name, out var existingPolicy))
                 {
                     existingPolicy.Update(
-                        null,
                         staticPolicy.Name,
                         staticPolicy.DisplayName,
                         staticPolicy.ErrorCode,
@@ -66,7 +65,6 @@ public class StaticOperationRateLimitingPolicySaver :
                 {
                     var policy = new OperationRateLimitingPolicyRecord(
                         GuidGenerator.Create(),
-                        null,
                         staticPolicy.Name,
                         staticPolicy.DisplayName,
                         staticPolicy.ErrorCode,

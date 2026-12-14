@@ -1,4 +1,5 @@
 using LINGYUN.Abp.CalendarManagement.EntityFrameworkCore;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
 using LINGYUN.Abp.DataProtectionManagement.EntityFrameworkCore;
 using LINGYUN.Abp.PrintDesigner.EntityFrameworkCore;
 using LINGYUN.Abp.ProjectManagement.EntityFrameworkCore;
@@ -34,6 +35,7 @@ public class AdminServiceMigrationsDbContext : AbpDbContext<AdminServiceMigratio
         modelBuilder.ConfigurePermissionManagement();
         modelBuilder.ConfigureDataProtectionManagement();
         modelBuilder.ConfigureCalendarManagement();
+        modelBuilder.ConfigureOperationRateLimitingManagement();
         modelBuilder.ConfigurePrintDesigner();
         modelBuilder.ConfigureProjectManagement();
 

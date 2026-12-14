@@ -30,30 +30,12 @@ public class OperationRateLimitingPolicyAppService :
     {
         using (CurrentTenant.Change(null))
         {
-            long totalCount;
-            List<OperationRateLimitingPolicyRecord> policies;
-
-            if (input.TenantId.HasValue)
-            {
-                totalCount = await PolicyRepository.GetCountAsync(
-                    input.TenantId,
-                    input.Filter);
-                policies = await PolicyRepository.GetListAsync(
-                    input.TenantId,
-                    input.Filter,
-                    input.Sorting,
-                    input.MaxResultCount,
-                    input.SkipCount);
-            }
-            else
-            {
-                totalCount = await PolicyRepository.GetAllCountAsync(input.Filter);
-                policies = await PolicyRepository.GetAllListAsync(
-                    input.Filter,
-                    input.Sorting,
-                    input.MaxResultCount,
-                    input.SkipCount);
-            }
+            var totalCount = await PolicyRepository.GetCountAsync(input.Filter);
+            var policies = await PolicyRepository.GetListAsync(
+                input.Filter,
+                input.Sorting,
+                input.MaxResultCount,
+                input.SkipCount);
 
             return new PagedResultDto<OperationRateLimitingPolicyDto>(
                 totalCount,
@@ -77,7 +59,7 @@ public class OperationRateLimitingPolicyAppService :
     {
         using (CurrentTenant.Change(null))
         {
-            if (await PolicyRepository.IsNameExistsAsync(input.TenantId, input.Name))
+            if (await PolicyRepository.IsNameExistsAsync(input.Name))
             {
                 throw new BusinessException(
                     OperationRateLimitingManagementErrorCodes.PolicyNameAlreadyExists)
@@ -86,7 +68,6 @@ public class OperationRateLimitingPolicyAppService :
 
             var policy = new OperationRateLimitingPolicyRecord(
                 GuidGenerator.Create(),
-                input.TenantId,
                 input.Name,
                 input.DisplayName,
                 input.ErrorCode,
@@ -94,7 +75,7 @@ public class OperationRateLimitingPolicyAppService :
                 (input.Rules ?? new List<OperationRateLimitingRuleDto>())
                     .Select(ToDefinition));
 
-            await PolicyRepository.InsertAsync(policy, autoSave: true);
+            policy = await PolicyRepository.InsertAsync(policy, autoSave: true);
 
             return ToDto(policy);
         }
@@ -109,10 +90,7 @@ public class OperationRateLimitingPolicyAppService :
         {
             var policy = await PolicyRepository.GetAsync(id, includeDetails: true);
 
-            if (await PolicyRepository.IsNameExistsAsync(
-                    input.TenantId,
-                    input.Name,
-                    policy.Id))
+            if (await PolicyRepository.IsNameExistsAsync(input.Name, policy.Id))
             {
                 throw new BusinessException(
                     OperationRateLimitingManagementErrorCodes.PolicyNameAlreadyExists)
@@ -120,7 +98,6 @@ public class OperationRateLimitingPolicyAppService :
             }
 
             policy.Update(
-                input.TenantId,
                 input.Name,
                 input.DisplayName,
                 input.ErrorCode,
@@ -128,7 +105,7 @@ public class OperationRateLimitingPolicyAppService :
                 (input.Rules ?? new List<OperationRateLimitingRuleDto>())
                     .Select(ToDefinition));
 
-            await PolicyRepository.UpdateAsync(policy, autoSave: true);
+            policy = await PolicyRepository.UpdateAsync(policy, autoSave: true);
 
             return ToDto(policy);
         }
@@ -149,7 +126,6 @@ public class OperationRateLimitingPolicyAppService :
         return new OperationRateLimitingPolicyDto
         {
             Id = policy.Id,
-            TenantId = policy.TenantId,
             Name = policy.Name,
             DisplayName = policy.DisplayName,
             ErrorCode = policy.ErrorCode,

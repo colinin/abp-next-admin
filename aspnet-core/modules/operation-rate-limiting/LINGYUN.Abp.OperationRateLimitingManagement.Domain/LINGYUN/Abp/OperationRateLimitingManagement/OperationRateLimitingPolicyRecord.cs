@@ -11,17 +11,11 @@ namespace LINGYUN.Abp.OperationRateLimitingManagement;
 /// Persisted operation rate limiting policy.
 /// </summary>
 /// <remarks>
+/// Policies are managed in the host database and are shared by the host and all tenants.
 /// The entity intentionally does not implement <see cref="Volo.Abp.MultiTenancy.IMultiTenant"/>.
-/// The policy is managed in the host database, and the target tenant is stored in
-/// <see cref="TenantId"/> and filtered explicitly by the store.
 /// </remarks>
 public class OperationRateLimitingPolicyRecord : FullAuditedAggregateRoot<Guid>
 {
-    /// <summary>
-    /// Target tenant. <see langword="null"/> means the policy applies to the host.
-    /// </summary>
-    public Guid? TenantId { get; private set; }
-
     public string Name { get; private set; } = default!;
 
     public string? DisplayName { get; private set; }
@@ -38,7 +32,6 @@ public class OperationRateLimitingPolicyRecord : FullAuditedAggregateRoot<Guid>
 
     public OperationRateLimitingPolicyRecord(
         Guid id,
-        Guid? tenantId,
         string name,
         string? displayName = null,
         string? errorCode = null,
@@ -46,8 +39,6 @@ public class OperationRateLimitingPolicyRecord : FullAuditedAggregateRoot<Guid>
         IEnumerable<OperationRateLimitingRuleDefinition>? rules = null)
         : base(id)
     {
-        TenantId = tenantId;
-
         SetName(name);
         SetDisplayName(displayName);
         SetErrorCode(errorCode);
@@ -56,15 +47,12 @@ public class OperationRateLimitingPolicyRecord : FullAuditedAggregateRoot<Guid>
     }
 
     public virtual void Update(
-        Guid? tenantId,
         string name,
         string? displayName = null,
         string? errorCode = null,
         bool isEnabled = true,
         IEnumerable<OperationRateLimitingRuleDefinition>? rules = null)
     {
-        TenantId = tenantId;
-
         SetName(name);
         SetDisplayName(displayName);
         SetErrorCode(errorCode);

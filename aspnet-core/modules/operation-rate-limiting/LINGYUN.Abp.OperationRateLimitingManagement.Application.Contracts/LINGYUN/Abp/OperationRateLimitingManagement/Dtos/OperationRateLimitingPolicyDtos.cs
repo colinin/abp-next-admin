@@ -3,17 +3,18 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Validation;
 
 namespace LINGYUN.Abp.OperationRateLimitingManagement.Dtos;
 
 public class OperationRateLimitingRuleDto
 {
     [Required]
-    [StringLength(OperationRateLimitingPolicyConsts.MaxRuleNameLength)]
+    [DynamicStringLength(typeof(OperationRateLimitingPolicyConsts), nameof(OperationRateLimitingPolicyConsts.MaxRuleNameLength))]
     public string Name { get; set; } = default!;
 
     [Required]
-    [StringLength(OperationRateLimitingPolicyConsts.MaxAlgorithmLength)]
+    [DynamicStringLength(typeof(OperationRateLimitingPolicyConsts), nameof(OperationRateLimitingPolicyConsts.MaxAlgorithmLength))]
     public string Algorithm { get; set; } = default!;
 
     public TimeSpan Duration { get; set; }
@@ -23,12 +24,12 @@ public class OperationRateLimitingRuleDto
 
     public OperationRateLimitingPartitionType PartitionType { get; set; }
 
-    [StringLength(OperationRateLimitingPolicyConsts.MaxPartitionResolverNameLength)]
+    [DynamicStringLength(typeof(OperationRateLimitingPolicyConsts), nameof(OperationRateLimitingPolicyConsts.MaxPartitionResolverNameLength))]
     public string? PartitionResolverName { get; set; }
 
     public bool IsMultiTenancyEnabled { get; set; }
 
-    [StringLength(OperationRateLimitingPolicyConsts.MaxErrorCodeLength)]
+    [DynamicStringLength(typeof(OperationRateLimitingPolicyConsts), nameof(OperationRateLimitingPolicyConsts.MaxErrorCodeLength))]
     public string? ErrorCode { get; set; }
 
     public Dictionary<string, string> Properties { get; set; } = new();
@@ -36,8 +37,6 @@ public class OperationRateLimitingRuleDto
 
 public class OperationRateLimitingPolicyDto : AuditedEntityDto<Guid>
 {
-    public Guid? TenantId { get; set; }
-
     public string Name { get; set; } = default!;
 
     public string? DisplayName { get; set; }
@@ -51,16 +50,14 @@ public class OperationRateLimitingPolicyDto : AuditedEntityDto<Guid>
 
 public abstract class OperationRateLimitingPolicyCreateOrUpdateDto
 {
-    public Guid? TenantId { get; set; }
-
     [Required]
-    [StringLength(OperationRateLimitingPolicyConsts.MaxNameLength)]
+    [DynamicStringLength(typeof(OperationRateLimitingPolicyConsts), nameof(OperationRateLimitingPolicyConsts.MaxNameLength))]
     public string Name { get; set; } = default!;
 
-    [StringLength(OperationRateLimitingPolicyConsts.MaxDisplayNameLength)]
+    [DynamicStringLength(typeof(OperationRateLimitingPolicyConsts), nameof(OperationRateLimitingPolicyConsts.MaxDisplayNameLength))]
     public string? DisplayName { get; set; }
 
-    [StringLength(OperationRateLimitingPolicyConsts.MaxErrorCodeLength)]
+    [DynamicStringLength(typeof(OperationRateLimitingPolicyConsts), nameof(OperationRateLimitingPolicyConsts.MaxErrorCodeLength))]
     public string? ErrorCode { get; set; }
 
     public bool IsEnabled { get; set; } = true;
@@ -78,7 +75,5 @@ public class UpdateOperationRateLimitingPolicyDto : OperationRateLimitingPolicyC
 
 public class GetOperationRateLimitingPoliciesInput : PagedAndSortedResultRequestDto
 {
-    public Guid? TenantId { get; set; }
-
     public string? Filter { get; set; }
 }

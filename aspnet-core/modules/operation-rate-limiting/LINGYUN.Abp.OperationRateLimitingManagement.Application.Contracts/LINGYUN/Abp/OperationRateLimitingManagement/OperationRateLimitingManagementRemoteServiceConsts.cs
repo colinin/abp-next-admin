@@ -1,8 +1,8 @@
-namespace LINGYUN.Abp.OperationRateLimitingManagement;
+﻿namespace LINGYUN.Abp.OperationRateLimitingManagement;
 
 public static class OperationRateLimitingManagementRemoteServiceConsts
 {
-    public const string RemoteServiceName = "OperationRateLimitingManagement";
+    public const string RemoteServiceName = "OperationRateLimiting";
 
-    public const string ModuleName = "operation-rate-limiting-management";
+    public const string ModuleName = "operation-rate-limiting";
 }
