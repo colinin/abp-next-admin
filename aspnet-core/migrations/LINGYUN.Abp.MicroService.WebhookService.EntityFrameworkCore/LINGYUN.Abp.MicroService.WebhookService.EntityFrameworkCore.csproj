@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<Import Project="..\..\..\configureawait.props" />
 	<Import Project="..\..\..\common.props" />
@@ -24,6 +24,6 @@
 		<ProjectReference Include="..\..\framework\\common\LINGYUN.Abp.Data.DbMigrator\LINGYUN.Abp.Data.DbMigrator.csproj" />
 		<ProjectReference Include="..\..\modules\saas\LINGYUN.Abp.Saas.EntityFrameworkCore\LINGYUN.Abp.Saas.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\webhooks\LINGYUN.Abp.WebhooksManagement.EntityFrameworkCore\LINGYUN.Abp.WebhooksManagement.EntityFrameworkCore.csproj" />
-	</ItemGroup>
-
+		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore.csproj" />
+</ItemGroup>
 </Project>

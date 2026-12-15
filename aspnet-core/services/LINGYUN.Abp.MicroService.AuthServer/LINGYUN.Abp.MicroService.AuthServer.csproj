@@ -65,7 +65,8 @@
 		<ProjectReference Include="..\..\framework\telemetry\LINGYUN.Abp.Telemetry.SkyWalking\LINGYUN.Abp.Telemetry.SkyWalking.csproj" />
 		<ProjectReference Include="..\..\framework\tenants\LINGYUN.Abp.AspNetCore.MultiTenancy\LINGYUN.Abp.AspNetCore.MultiTenancy.csproj" />
 		<ProjectReference Include="..\..\framework\tenants\LINGYUN.Abp.AspNetCore.Mvc.UI.MultiTenancy\LINGYUN.Abp.AspNetCore.Mvc.UI.MultiTenancy.csproj" />
-	</ItemGroup>
+		<ProjectReference Include="..\..\framework\operation-rate-limiting\LINGYUN.Abp.OperationRateLimiting.StackExchangeRedis\LINGYUN.Abp.OperationRateLimiting.StackExchangeRedis.csproj" />
+</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\migrations\LINGYUN.Abp.MicroService.AuthServer.EntityFrameworkCore\LINGYUN.Abp.MicroService.AuthServer.EntityFrameworkCore.csproj" />

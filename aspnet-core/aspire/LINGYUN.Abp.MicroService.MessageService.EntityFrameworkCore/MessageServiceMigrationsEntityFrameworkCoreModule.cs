@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.Data.DbMigrator;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
+using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.MessageService.EntityFrameworkCore;
 using LINGYUN.Abp.Notifications.EntityFrameworkCore;
 using LINGYUN.Abp.Quartz.PostgresSqlInstaller;
@@ -25,6 +26,7 @@ namespace LINGYUN.Abp.MicroService.MessageService;
     typeof(AbpSettingManagementEntityFrameworkCoreModule),
     typeof(AbpPermissionManagementEntityFrameworkCoreModule),
     typeof(AbpFeatureManagementEntityFrameworkCoreModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCorePostgreSqlModule),
     typeof(AbpDataDbMigratorModule)
     )]

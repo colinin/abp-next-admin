@@ -68,7 +68,6 @@ namespace LINGYUN.Abp.MicroService.AdminService;
 [DependsOn(
     typeof(AbpSaasEntityFrameworkCoreModule),
     typeof(AbpCalendarManagementEntityFrameworkCoreModule),
-    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpSettingManagementEntityFrameworkCoreModule),
     typeof(AbpDataProtectionManagementEntityFrameworkCoreModule),
     typeof(AbpPermissionManagementEntityFrameworkCoreModule),
@@ -78,6 +77,7 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpTextTemplatingEntityFrameworkCoreModule),
     typeof(AbpPrintDesignerEntityFrameworkCoreModule),
     typeof(AbpProjectManagementEntityFrameworkCoreModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCorePostgreSqlModule),
     typeof(AbpDataDbMigratorModule)
     )]

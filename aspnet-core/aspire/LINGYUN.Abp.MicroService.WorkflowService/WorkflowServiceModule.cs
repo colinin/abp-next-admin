@@ -1,3 +1,4 @@
+using LINGYUN.Abp.OperationRateLimiting.Redis;
 using LINGYUN.Abp.AspNetCore.Authentication;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
@@ -128,6 +129,7 @@ namespace LINGYUN.Abp.MicroService.WorkflowService;
     typeof(AbpTextTemplatingScribanModule),
     typeof(AbpDataDbMigratorModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
     typeof(AbpAspNetCoreMvcModule),
     typeof(AbpAspNetCoreMvcUiPackagesWrapperModule),
     typeof(AbpAspNetCoreComponentsServerMudBlazorBasicThemeModule),

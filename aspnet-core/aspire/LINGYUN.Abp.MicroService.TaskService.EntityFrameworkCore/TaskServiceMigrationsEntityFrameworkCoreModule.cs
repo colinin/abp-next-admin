@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.Data.DbMigrator;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
+using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.Quartz.PostgresSqlInstaller;
 using LINGYUN.Abp.Saas.EntityFrameworkCore;
 using LINGYUN.Abp.TaskManagement.EntityFrameworkCore;
@@ -14,6 +15,7 @@ namespace LINGYUN.Abp.MicroService.TaskService;
     typeof(AbpQuartzPostgresSqlInstallerModule),
     typeof(AbpSaasEntityFrameworkCoreModule),
     typeof(TaskManagementEntityFrameworkCoreModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCorePostgreSqlModule),
     typeof(AbpDataDbMigratorModule)
     )]

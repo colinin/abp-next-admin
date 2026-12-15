@@ -58,18 +58,19 @@
 		<ProjectReference Include="..\..\framework\common\LINGYUN.Abp.AspNetCore.Authentication\LINGYUN.Abp.AspNetCore.Authentication.csproj" />
 		<ProjectReference Include="..\..\framework\wx-pusher\LINGYUN.Abp.WxPusher.SettingManagement\LINGYUN.Abp.WxPusher.SettingManagement.csproj" />
 		<ProjectReference Include="..\..\modules\blob-management\LINGYUN.Abp.BlobManagement.SettingManagement\LINGYUN.Abp.BlobManagement.SettingManagement.csproj" />
-	</ItemGroup>
+		<ProjectReference Include="..\..\framework\operation-rate-limiting\LINGYUN.Abp.OperationRateLimiting.StackExchangeRedis\LINGYUN.Abp.OperationRateLimiting.StackExchangeRedis.csproj" />
+</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore\LINGYUN.Abp.MicroService.AdminService.EntityFrameworkCore.csproj" />
+		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.Application\LINGYUN.Abp.OperationRateLimitingManagement.Application.csproj" />
+		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.HttpApi\LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.csproj" />
 		<ProjectReference Include="..\..\modules\auditing\LINGYUN.Abp.Auditing.Application\LINGYUN.Abp.Auditing.Application.csproj" />
 		<ProjectReference Include="..\..\modules\auditing\LINGYUN.Abp.Auditing.HttpApi\LINGYUN.Abp.Auditing.HttpApi.csproj" />
 		<ProjectReference Include="..\..\modules\caching-management\LINGYUN.Abp.CachingManagement.Application\LINGYUN.Abp.CachingManagement.Application.csproj" />
 		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.Application\LINGYUN.Abp.CalendarManagement.Application.csproj" />
 		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.HttpApi\LINGYUN.Abp.CalendarManagement.HttpApi.csproj" />
 		<ProjectReference Include="..\..\modules\calendar-management\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore\LINGYUN.Abp.CalendarManagement.EntityFrameworkCore.csproj" />
-		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.Application\LINGYUN.Abp.OperationRateLimitingManagement.Application.csproj" />
-		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.HttpApi\LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.csproj" />
 		<ProjectReference Include="..\..\modules\caching-management\LINGYUN.Abp.CachingManagement.HttpApi\LINGYUN.Abp.CachingManagement.HttpApi.csproj" />
 		<ProjectReference Include="..\..\modules\caching-management\LINGYUN.Abp.CachingManagement.StackExchangeRedis\LINGYUN.Abp.CachingManagement.StackExchangeRedis.csproj" />
 		<ProjectReference Include="..\..\modules\data-protection\LINGYUN.Abp.DataProtectionManagement.Application\LINGYUN.Abp.DataProtectionManagement.Application.csproj" />

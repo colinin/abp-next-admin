@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.Data.DbMigrator;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
+using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.EntityFrameworkCore.MySQL;
 using LINGYUN.Abp.Quartz.MySqlInstaller;
 using LINGYUN.Abp.Saas.EntityFrameworkCore;
@@ -17,6 +18,7 @@ namespace LINGYUN.Abp.MicroService.TaskService.EntityFrameworkCore;
     typeof(AbpQuartzMySqlInstallerModule),
     typeof(AbpSaasEntityFrameworkCoreModule),
     typeof(TaskManagementEntityFrameworkCoreModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCoreMySQLMicrotingModule),
     typeof(AbpSettingManagementEntityFrameworkCoreModule),
     typeof(AbpPermissionManagementEntityFrameworkCoreModule),

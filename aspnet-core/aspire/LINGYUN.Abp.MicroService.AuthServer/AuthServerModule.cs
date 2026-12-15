@@ -1,3 +1,4 @@
+using LINGYUN.Abp.OperationRateLimiting.Redis;
 using LINGYUN.Abp.Account;
 using LINGYUN.Abp.Account.Web.AliyunCaptcha;
 using LINGYUN.Abp.Account.Web.LazyCaptcha;
@@ -68,6 +69,7 @@ namespace LINGYUN.Abp.MicroService.AuthServer;
     typeof(AbpAspNetCoreMvcUiPackagesWrapperModule),
     typeof(AbpAutofacModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
     typeof(AbpIdentityAspNetCoreModule),
     typeof(AbpOpenIddictSmsModule),
     typeof(AbpOpenIddictWeChatModule),

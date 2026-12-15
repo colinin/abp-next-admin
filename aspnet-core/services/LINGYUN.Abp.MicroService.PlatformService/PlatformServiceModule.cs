@@ -1,4 +1,6 @@
-﻿using LINGYUN.Abp.AspNetCore.Authentication;
+using LINGYUN.Abp.OperationRateLimiting.Redis;
+using LINGYUN.Abp.OperationRateLimitingManagement;
+using LINGYUN.Abp.AspNetCore.Authentication;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 using LINGYUN.Abp.AspNetCore.Session;
@@ -103,6 +105,7 @@ namespace LINGYUN.Abp.MicroService.PlatformService;
     // typeof(AbpFeaturesClientModule),// 当需要客户端特性限制时取消注释此模块
     // typeof(AbpFeaturesValidationRedisClientModule),// 当需要客户端特性限制时取消注释此模块
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
     typeof(AbpLocalizationCultureMapModule),
     typeof(AbpTelemetryOpenTelemetryModule),
     typeof(AbpTelemetrySkyWalkingModule),
@@ -155,6 +158,11 @@ public partial class PlatformServiceModule : AbpModule
         }
         ConfigureDistributedLocking(context.Services, configuration);
         ConfigureSecurity(context.Services, configuration, hostingEnvironment.IsDevelopment());
+
+        Configure<OperationRateLimitingManagementOptions>(options =>
+        {
+            options.SaveStaticOperationRateLimitingPoliciesToDatabase = true;
+        });
 
         ConfigurePlatformModule(context.Services);
     }

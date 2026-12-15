@@ -1,3 +1,4 @@
+using LINGYUN.Abp.OperationRateLimiting.Redis;
 using LINGYUN.Abp.Aliyun.SettingManagement;
 using LINGYUN.Abp.AspNetCore.Authentication;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
@@ -109,6 +110,7 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpEmailingPlatformModule),
     typeof(AbpExporterMiniSoftwareModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
     typeof(AbpLocalizationCultureMapModule),
     typeof(AbpAspNetCoreSessionModule),
     typeof(AbpAspNetCoreMvcWrapperModule),

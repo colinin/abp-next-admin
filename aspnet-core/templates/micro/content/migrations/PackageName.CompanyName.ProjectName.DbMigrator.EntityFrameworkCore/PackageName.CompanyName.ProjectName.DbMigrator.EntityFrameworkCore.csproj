@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<Import Project="../../common.props" />
 	<Import Project="../../configureawait.props" />
@@ -21,6 +21,7 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
 		<PackageReference Include="LINGYUN.Abp.Data.DbMigrator" />
+		<PackageReference Include="LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore" />
 		<PackageReference Include="LINGYUN.Abp.Saas.EntityFrameworkCore" />
 		<PackageReference Include="LINGYUN.Abp.EntityFrameworkCore.MySQL.Microting" Condition="'$(MySQL)'=='true'" />
 		<PackageReference Include="Volo.Abp.EntityFrameworkCore.SqlServer" Condition="'$(SqlServer)'=='true'" />
