@@ -36,6 +36,9 @@
                     }
                     if (jqXHR.getResponseHeader('_AbpErrorFormat') === 'true') {
                         abp.ajax.handleAbpErrorResponse(jqXHR, userOptions, $dfd);
+                    } if (jqXHR.getResponseHeader('_AbpWrapResult') === 'true') {
+                        var responseJSON = jqXHR.responseJSON ? jqXHR.responseJSON : JSON.parse(jqXHR.responseText);
+                        abp.ajax.handleWrapAbpErrorResponse(jqXHR, responseJSON, userOptions, $dfd);
                     } else {
                         abp.ajax.handleNonAbpErrorResponse(jqXHR, userOptions, $dfd);
                     }
@@ -52,13 +55,18 @@
         /**
          * 处理重复请求异常
          * 异常包含标准 429 Retry-After 头时,执行调用方逻辑
+         * @param {any} jqXHR 请求响应数据
+         * @param {any} error 错误响应数据
+         * @param {any} callback 用户回调函数, 类型: (retryAfter: number, error: any): void
          */
-        handleRetryAfterError(jqXHR, callback) {
+        handleRetryAfterError(jqXHR, error, callback) {
             if (jqXHR?.getResponseHeader && callback) {
-                var retryAfterHeader = jqXHR.getResponseHeader('retry-after');
-                if (retryAfterHeader) {
-                    var retryAfter = Number(retryAfterHeader);
-                    Number.isInteger(retryAfter) && callback(retryAfter);
+                // https://learn.microsoft.com/en-us/microsoft-cloud/dev/dev-proxy/concepts/retry-after-header#how-to-handle-retry-after
+                var value = jqXHR.getResponseHeader('retry-after');
+                if (value) {
+                    const seconds = Number(value);
+                    const retryAfter = Number.isNaN(seconds) ? Date.parse(value) - Date.now() : seconds;
+                    !Number.isNaN(retryAfter) && callback(retryAfter, error);
                 }
             }
         },
@@ -89,7 +97,7 @@
 
             /** 处理用户传递的重复请求异常 */
             if (userOptions.handleRetryAfterError) {
-                abp.ajax.handleRetryAfterError(jqXHR, userOptions.handleRetryAfterError);
+                abp.ajax.handleRetryAfterError(jqXHR, error, userOptions.handleRetryAfterError);
             }
 
             abp.ajax.logError(error);

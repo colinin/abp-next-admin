@@ -19,6 +19,7 @@ global using LINGYUN.Abp.AspNetCore.HttpOverrides;
 global using LINGYUN.Abp.AspNetCore.MultiTenancy;
 global using LINGYUN.Abp.AspNetCore.Mvc.Idempotent.Wrapper;
 global using LINGYUN.Abp.AspNetCore.Mvc.UI.MultiTenancy;
+global using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
 global using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 global using LINGYUN.Abp.AspNetCore.Session;
 global using LINGYUN.Abp.AspNetCore.SignalR.JwtToken;

@@ -59,6 +59,8 @@
 
     // MVC Theme
     typeof(AbpAspNetCoreMvcUiLeptonXLiteThemeModule),
+    // Wrapper JS
+    typeof(AbpAspNetCoreMvcUiPackagesWrapperModule),
     // Blazor Server MudBlazor 基础主题
     typeof(AbpAspNetCoreComponentsServerMudBlazorBasicThemeModule),
 
