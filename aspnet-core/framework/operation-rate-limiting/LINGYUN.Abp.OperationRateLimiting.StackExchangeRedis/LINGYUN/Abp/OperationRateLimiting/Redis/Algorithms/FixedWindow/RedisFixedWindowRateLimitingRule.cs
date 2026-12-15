@@ -1,6 +1,7 @@
-﻿using StackExchange.Redis;
+using StackExchange.Redis;
 using System;
 using System.Threading.Tasks;
+using LINGYUN.Abp.OperationRateLimiting.Algorithms.FixedWindow;
 
 namespace LINGYUN.Abp.OperationRateLimiting.Redis.Algorithms.FixedWindow;
 
@@ -19,8 +20,10 @@ public class RedisFixedWindowRateLimitingRule : StackExchangeRedisOperationRateL
     {
         var nowMs = context.Now.ToUnixTimeMilliseconds();
         var windowMs = Math.Max(1L, (long)context.Rule.Duration.TotalMilliseconds);
-        var windowStartMs = nowMs - nowMs % windowMs;
-        var ttlMs = Math.Max(1, windowStartMs + windowMs - nowMs);
+        var useUnixEpoch = context.Rule.GetAlignment() == FixedWindowAlignment.UnixEpoch;
+        var ttlMs = useUnixEpoch
+            ? Math.Max(1, windowMs - nowMs % windowMs)
+            : windowMs;
 
         var result = await Executor.EvaluateAsync(
             ScriptPath,
@@ -30,7 +33,9 @@ public class RedisFixedWindowRateLimitingRule : StackExchangeRedisOperationRateL
                 context.Rule.MaxCount,
                 context.Consume ? 1 : 0,
                 ttlMs,
-                ttlMs
+                ttlMs,
+                windowMs,
+                useUnixEpoch ? 1 : 0
             },
             context.CancellationToken);
 
