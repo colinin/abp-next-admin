@@ -10,6 +10,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<None Remove="Localization\Resources\*.json" />
 		<EmbeddedResource Include="Localization\Resources\*.json" />
 	</ItemGroup>
 
