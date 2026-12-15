@@ -1,4 +1,4 @@
-﻿using LINGYUN.Abp.Account;
+using LINGYUN.Abp.Account;
 using LINGYUN.Abp.Account.Web.AliyunCaptcha;
 using LINGYUN.Abp.Account.Web.LazyCaptcha;
 using LINGYUN.Abp.Account.Web.OAuth;
@@ -7,6 +7,7 @@ using LINGYUN.Abp.Account.Web.TencentCaptcha;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.MultiTenancy;
 using LINGYUN.Abp.AspNetCore.Mvc.UI.MultiTenancy;
+using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 using LINGYUN.Abp.AspNetCore.Session;
 using LINGYUN.Abp.AuditLogging.Elasticsearch;
@@ -64,6 +65,7 @@ namespace LINGYUN.Abp.MicroService.AuthServer;
     typeof(AbpGdprHttpApiModule),
     typeof(AbpGdprWebModule),
     typeof(AbpAspNetCoreMvcUiLeptonXLiteThemeModule),
+    typeof(AbpAspNetCoreMvcUiPackagesWrapperModule),
     typeof(AbpAutofacModule),
     typeof(AbpCachingStackExchangeRedisModule),
     typeof(AbpIdentityAspNetCoreModule),
