@@ -1,5 +1,4 @@
-using LINGYUN.Abp.OperationRateLimiting.Redis;
-using LINGYUN.Abp.OperationRateLimitingManagement;
+﻿using LINGYUN.Abp.AspNetCore.Authentication;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 using LINGYUN.Abp.AspNetCore.Session;
@@ -13,7 +12,6 @@ using LINGYUN.Abp.BlobManagement.MimeCheck;
 using LINGYUN.Abp.BlobManagement.Minio;
 using LINGYUN.Abp.BlobManagement.Tencent;
 using LINGYUN.Abp.BlobStoring.BlobManagement;
-using LINGYUN.Abp.AspNetCore.Authentication;
 using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.Dynamic.Definitions;
 using LINGYUN.Abp.EventBus.CAP;
@@ -24,6 +22,7 @@ using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.LocalizationManagement.EntityFrameworkCore;
 using LINGYUN.Abp.MicroService.PlatformService.BackgroundWorkers;
 using LINGYUN.Abp.Notifications;
+using LINGYUN.Abp.OperationRateLimiting.Redis;
 using LINGYUN.Abp.Saas.EntityFrameworkCore;
 using LINGYUN.Abp.Serilog.Enrichers.Application;
 using LINGYUN.Abp.Serilog.Enrichers.UniqueId;
@@ -143,11 +142,6 @@ public partial class PlatformServiceModule : AbpModule
         ConfigureSwagger(context.Services, configuration);
         ConfigureDistributedLocking(context.Services, configuration);
         ConfigureSecurity(context.Services, configuration, hostingEnvironment.IsDevelopment());
-
-        Configure<OperationRateLimitingManagementOptions>(options =>
-        {
-            options.SaveStaticOperationRateLimitingPoliciesToDatabase = true;
-        });
 
         ConfigurePlatformModule(context.Services);
     }
