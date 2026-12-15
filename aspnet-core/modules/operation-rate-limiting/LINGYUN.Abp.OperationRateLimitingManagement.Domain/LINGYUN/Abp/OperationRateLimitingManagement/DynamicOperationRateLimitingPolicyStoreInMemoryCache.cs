@@ -11,8 +11,8 @@ using Volo.Abp.DependencyInjection;
 
 namespace LINGYUN.Abp.OperationRateLimitingManagement;
 
-public class OperationRateLimitingDynamicPolicyStoreInMemoryCache :
-    IOperationRateLimitingDynamicPolicyStoreInMemoryCache,
+public class DynamicOperationRateLimitingPolicyStoreInMemoryCache :
+    IDynamicOperationRateLimitingPolicyStoreInMemoryCache,
     ISingletonDependency
 {
     protected ConcurrentBag<OperationRateLimitingPolicy> Policies { get; } = new ConcurrentBag<OperationRateLimitingPolicy>();

@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Caching.Distributed;
+﻿using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 using System;
 using System.Threading.Tasks;
@@ -11,12 +11,12 @@ using Volo.Abp.Timing;
 
 namespace LINGYUN.Abp.OperationRateLimitingManagement;
 
-public class OperationRateLimitingDynamicPolicyStoreCacheInvalidator :
+public class DynamicOperationRateLimitingPolicyStoreCacheInvalidator :
     ILocalEventHandler<EntityChangedEventData<OperationRateLimitingPolicyRecord>>,
     ILocalEventHandler<EntityChangedEventData<OperationRateLimitingRuleRecord>>,
     ITransientDependency
 {
-    protected IOperationRateLimitingDynamicPolicyStoreInMemoryCache StoreCache { get; }
+    protected IDynamicOperationRateLimitingPolicyStoreInMemoryCache StoreCache { get; }
 
     protected IClock Clock { get; }
 
@@ -24,10 +24,10 @@ public class OperationRateLimitingDynamicPolicyStoreCacheInvalidator :
 
     protected AbpDistributedCacheOptions CacheOptions { get; }
 
-    public OperationRateLimitingDynamicPolicyStoreCacheInvalidator(
+    public DynamicOperationRateLimitingPolicyStoreCacheInvalidator(
         IClock clock,
         IDistributedCache distributedCache,
-        IOperationRateLimitingDynamicPolicyStoreInMemoryCache storeCache,
+        IDynamicOperationRateLimitingPolicyStoreInMemoryCache storeCache,
         IOptions<AbpDistributedCacheOptions> cacheOptions)
     {
         Clock = clock;

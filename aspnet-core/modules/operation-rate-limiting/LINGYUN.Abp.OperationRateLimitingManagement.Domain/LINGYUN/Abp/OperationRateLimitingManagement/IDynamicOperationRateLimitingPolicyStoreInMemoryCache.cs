@@ -1,4 +1,4 @@
-using LINGYUN.Abp.OperationRateLimiting;
+﻿using LINGYUN.Abp.OperationRateLimiting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -9,7 +9,7 @@ namespace LINGYUN.Abp.OperationRateLimitingManagement;
 /// <summary>
 /// Per-process cache of the dynamic policy definitions loaded from the host database.
 /// </summary>
-public interface IOperationRateLimitingDynamicPolicyStoreInMemoryCache
+public interface IDynamicOperationRateLimitingPolicyStoreInMemoryCache
 {
     string? CacheStamp { get; set; }
 

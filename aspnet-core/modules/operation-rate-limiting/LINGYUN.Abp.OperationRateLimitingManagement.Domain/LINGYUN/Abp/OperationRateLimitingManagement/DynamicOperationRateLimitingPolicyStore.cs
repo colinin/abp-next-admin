@@ -1,4 +1,4 @@
-using LINGYUN.Abp.OperationRateLimiting;
+﻿using LINGYUN.Abp.OperationRateLimiting;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 using System;
@@ -18,13 +18,13 @@ namespace LINGYUN.Abp.OperationRateLimitingManagement;
 /// Loads dynamic policies from the host database into the in-memory cache.
 /// </summary>
 [Dependency(ReplaceServices = true)]
-public class OperationRateLimitingDynamicPolicyStore :
+public class DynamicOperationRateLimitingPolicyStore :
     IDynamicOperationRateLimitingPolicyStore,
     ITransientDependency
 {
     protected IOperationRateLimitingPolicyRecordRepository PolicyRepository { get; }
 
-    protected IOperationRateLimitingDynamicPolicyStoreInMemoryCache StoreCache { get; }
+    protected IDynamicOperationRateLimitingPolicyStoreInMemoryCache StoreCache { get; }
 
     protected ICurrentTenant CurrentTenant { get; }
 
@@ -36,9 +36,9 @@ public class OperationRateLimitingDynamicPolicyStore :
 
     protected OperationRateLimitingManagementOptions Options { get; }
 
-    public OperationRateLimitingDynamicPolicyStore(
+    public DynamicOperationRateLimitingPolicyStore(
         IOperationRateLimitingPolicyRecordRepository policyRepository,
-        IOperationRateLimitingDynamicPolicyStoreInMemoryCache storeCache,
+        IDynamicOperationRateLimitingPolicyStoreInMemoryCache storeCache,
         ICurrentTenant currentTenant,
         IDistributedCache distributedCache,
         IOptions<AbpDistributedCacheOptions> cacheOptions,
@@ -62,7 +62,7 @@ public class OperationRateLimitingDynamicPolicyStore :
             return Array.Empty<OperationRateLimitingPolicy>();
         }
 
-        using (await StoreCache.SyncSemaphore.LockAsync())
+        using (await StoreCache.SyncSemaphore.LockAsync(cancellationToken))
         {
             await EnsureCacheIsUptoDateAsync(cancellationToken);
             return StoreCache.GetPolicies();
@@ -80,7 +80,7 @@ public class OperationRateLimitingDynamicPolicyStore :
             return null;
         }
 
-        using (await StoreCache.SyncSemaphore.LockAsync())
+        using (await StoreCache.SyncSemaphore.LockAsync(cancellationToken))
         {
             await EnsureCacheIsUptoDateAsync(cancellationToken);
             return StoreCache.GetPolicyOrNull(name);
@@ -140,7 +140,10 @@ public class OperationRateLimitingDynamicPolicyStore :
         }
 
         await using (var commonLockHandle = await DistributedLock
-            .TryAcquireAsync(GetCommonDistributedLockKey(), TimeSpan.FromMinutes(2)))
+            .TryAcquireAsync(
+                GetCommonDistributedLockKey(), 
+                TimeSpan.FromMinutes(2),
+                cancellationToken))
         {
             if (commonLockHandle == null)
             {

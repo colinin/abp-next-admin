@@ -1,10 +1,9 @@
+﻿using LINGYUN.Abp.Dynamic.Definitions;
+using Microsoft.Extensions.Options;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Options;
 using Volo.Abp.DependencyInjection;
-using LINGYUN.Abp.Dynamic.Definitions;
 
 namespace LINGYUN.Abp.OperationRateLimiting;
 
@@ -39,16 +38,13 @@ public class OperationRateLimitingPolicyManager :
         var dynamicPolicy = await DynamicStore.GetOrNullAsync(name, cancellationToken);
 
         // The merge mutates the target definition, never mutate a definition owned by a store.
-        return await GetDefinitionAsync(staticPolicy?.Clone(), dynamicPolicy);
+        return await GetDefinitionAsync(staticPolicy, dynamicPolicy);
     }
 
     public virtual async Task<IReadOnlyList<OperationRateLimitingPolicy>> GetPoliciesAsync(
         CancellationToken cancellationToken = default)
     {
-        var staticPolicies = (await StaticStore.GetPoliciesAsync(cancellationToken))
-            .Select(policy => policy.Clone())
-            .ToList();
-
+        var staticPolicies = await StaticStore.GetPoliciesAsync(cancellationToken);
         var dynamicPolicies = await DynamicStore.GetPoliciesAsync(cancellationToken);
 
         return await GetDefinitionsAsync(staticPolicies, dynamicPolicies);
@@ -69,9 +65,7 @@ public class OperationRateLimitingPolicyManager :
 
         if (sourceDefinition.Rules.Count > 0)
         {
-            targetDefinition.Rules = sourceDefinition.Rules
-                .Select(rule => rule.Clone())
-                .ToList();
+            targetDefinition.Rules = sourceDefinition.Rules;
         }
 
         return Task.FromResult(targetDefinition);
