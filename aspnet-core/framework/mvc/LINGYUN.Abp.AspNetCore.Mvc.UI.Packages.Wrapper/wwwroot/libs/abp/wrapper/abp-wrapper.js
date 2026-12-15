@@ -36,7 +36,7 @@
                     }
                     if (jqXHR.getResponseHeader('_AbpErrorFormat') === 'true') {
                         abp.ajax.handleAbpErrorResponse(jqXHR, userOptions, $dfd);
-                    } if (jqXHR.getResponseHeader('_AbpWrapResult') === 'true') {
+                    } else if (jqXHR.getResponseHeader('_AbpWrapResult') === 'true') {
                         var responseJSON = jqXHR.responseJSON ? jqXHR.responseJSON : JSON.parse(jqXHR.responseText);
                         abp.ajax.handleWrapAbpErrorResponse(jqXHR, responseJSON, userOptions, $dfd);
                     } else {
@@ -68,6 +68,30 @@
                     const retryAfter = Number.isNaN(seconds) ? Date.parse(value) - Date.now() : seconds;
                     !Number.isNaN(retryAfter) && callback(retryAfter, error);
                 }
+            }
+        },
+        /** 重写abp原生错误处理函数,增加RetryAfter异常处理 */
+        handleAbpErrorResponse: function (jqXHR, userOptions, $dfd) {
+            var messagePromise = null;
+
+            var responseJSON = jqXHR.responseJSON ? jqXHR.responseJSON : JSON.parse(jqXHR.responseText);
+
+            if (userOptions.abpHandleError !== false) {
+                messagePromise = abp.ajax.showError(responseJSON.error);
+            }
+
+            /** 处理用户传递的重复请求异常 */
+            if (userOptions.handleRetryAfterError) {
+                abp.ajax.handleRetryAfterError(jqXHR, responseJSON, userOptions.handleRetryAfterError);
+            }
+
+            abp.ajax.logError(responseJSON.error);
+
+            $dfd && $dfd.reject(responseJSON.error, jqXHR);
+            userOptions.error && userOptions.error(responseJSON.error, jqXHR);
+
+            if (jqXHR.status === 401 && userOptions.abpHandleError !== false) {
+                abp.ajax.handleUnAuthorizedRequest(messagePromise);
             }
         },
         /** 处理请求包装结果 */
