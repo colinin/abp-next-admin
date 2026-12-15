@@ -53,7 +53,7 @@
     $.extend(abp.ajax, {
         ...abpAjax,
         /**
-         * 处理重复请求异常
+         * 处理To Many Requests
          * 异常包含标准 429 Retry-After 头时,执行调用方逻辑
          * @param {any} jqXHR 请求响应数据
          * @param {any} error 错误响应数据
@@ -80,7 +80,6 @@
                 messagePromise = abp.ajax.showError(responseJSON.error);
             }
 
-            /** 处理用户传递的重复请求异常 */
             if (userOptions.handleRetryAfterError) {
                 abp.ajax.handleRetryAfterError(jqXHR, responseJSON, userOptions.handleRetryAfterError);
             }
@@ -119,7 +118,6 @@
                 messagePromise = abp.ajax.showError(error);
             }
 
-            /** 处理用户传递的重复请求异常 */
             if (userOptions.handleRetryAfterError) {
                 abp.ajax.handleRetryAfterError(jqXHR, error, userOptions.handleRetryAfterError);
             }
