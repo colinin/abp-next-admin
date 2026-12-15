@@ -1,12 +1,9 @@
 ﻿using LINGYUN.Abp.OperationRateLimiting;
 using LINGYUN.Platform;
 using LINGYUN.Platform.HttpApi.Client;
-using LINGYUN.Platform.Localization;
 using System;
 using Volo.Abp.Emailing;
-using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
-using Volo.Abp.VirtualFileSystem;
 
 namespace LINGYUN.Abp.Emailing.Platform;
 
@@ -24,7 +21,8 @@ public class AbpEmailingPlatformModule : AbpModule
             {
                 policy.WithFixedWindow(
                     TimeSpan.FromMinutes(1),
-                    maxCount: 10)
+                    maxCount: 5)
+                .WithName("SEC_RULE1")
                 .WithMultiTenancy()
                 .PartitionByParameter()
                 .WithErrorCode(PlatformErrorCodes.SendEmailRepeatedly);
