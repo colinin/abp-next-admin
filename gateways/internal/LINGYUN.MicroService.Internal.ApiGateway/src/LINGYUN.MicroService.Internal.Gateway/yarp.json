@@ -1,4 +1,4 @@
-﻿{
+{
   "ReverseProxy": {
     "Routes": {
       "ai-management-route": {
@@ -110,6 +110,24 @@
           },
           {
             "ResponseHeadersAllowed": "_AbpWrapResult;_AbpDontWrapResult;_AbpErrorFormat"
+          }
+        ]
+      },
+      "my-passkeys-route": {
+        "ClusterId": "auth-server-cluster",
+        "Match": {
+          "Path": "/api/account/my-passkeys/{**everything}"
+        },
+        "Transforms": [
+          {
+            "HeaderPrefix": "X-Forwarded-",
+            "X-Forwarded": "Append"
+          },
+          {
+            "ResponseHeadersAllowed": "_AbpWrapResult;_AbpDontWrapResult;_AbpErrorFormat"
+          },
+          {
+            "ResponseHeadersCopy": true
           }
         ]
       },
@@ -297,6 +315,36 @@
         "ClusterId": "admin-service-cluster",
         "Match": {
           "Path": "/api/v2/setting-management/{**everything}"
+        },
+        "Transforms": [
+          {
+            "HeaderPrefix": "X-Forwarded-",
+            "X-Forwarded": "Append"
+          },
+          {
+            "ResponseHeadersAllowed": "_AbpWrapResult;_AbpDontWrapResult;_AbpErrorFormat"
+          }
+        ]
+      },
+      "calendar-management-route": {
+        "ClusterId": "admin-service-cluster",
+        "Match": {
+          "Path": "/api/calendar-management/{**everything}"
+        },
+        "Transforms": [
+          {
+            "HeaderPrefix": "X-Forwarded-",
+            "X-Forwarded": "Append"
+          },
+          {
+            "ResponseHeadersAllowed": "_AbpWrapResult;_AbpDontWrapResult;_AbpErrorFormat"
+          }
+        ]
+      },
+      "operation-rate-limiting-route": {
+        "ClusterId": "admin-service-cluster",
+        "Match": {
+          "Path": "/api/operation-rate-limiting/{**everything}"
         },
         "Transforms": [
           {
