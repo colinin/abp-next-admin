@@ -1,4 +1,4 @@
-using LINGYUN.Abp.OperationRateLimiting;
+﻿using LINGYUN.Abp.OperationRateLimiting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,21 +47,11 @@ public class StaticOperationRateLimitingPolicySaver :
         {
             var existingPolicies = (await PolicyRepository.GetListAsync())
                 .ToDictionary(policy => policy.Name, StringComparer.OrdinalIgnoreCase);
+            var newPolicies = new List<OperationRateLimitingPolicyRecord>();
 
             foreach (var staticPolicy in staticPolicies)
             {
-                if (existingPolicies.TryGetValue(staticPolicy.Name, out var existingPolicy))
-                {
-                    existingPolicy.Update(
-                        staticPolicy.Name,
-                        staticPolicy.DisplayName,
-                        staticPolicy.ErrorCode,
-                        staticPolicy.IsEnabled,
-                        staticPolicy.Rules);
-
-                    await PolicyRepository.UpdateAsync(existingPolicy, autoSave: true);
-                }
-                else
+                if (!existingPolicies.ContainsKey(staticPolicy.Name))
                 {
                     var policy = new OperationRateLimitingPolicyRecord(
                         GuidGenerator.Create(),
@@ -71,8 +61,13 @@ public class StaticOperationRateLimitingPolicySaver :
                         staticPolicy.IsEnabled,
                         staticPolicy.Rules);
 
-                    await PolicyRepository.InsertAsync(policy, autoSave: true);
+                    newPolicies.Add(policy);
                 }
+            }
+
+            if (newPolicies.Count > 0)
+            {
+                await PolicyRepository.InsertManyAsync(newPolicies, autoSave: true);
             }
         }
     }
