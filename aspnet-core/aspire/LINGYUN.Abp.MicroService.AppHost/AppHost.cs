@@ -1,3 +1,4 @@
+﻿using Aspire.Hosting.Dotnet;
 using Microsoft.Extensions.Hosting;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -57,22 +58,22 @@ var rabbitmq = builder.AddRabbitMQ("rabbitmq",
     .WithEndpoint(5672, 5672, name: "rabbitmq-amqp", isProxied: false)
     .WithEndpoint(15672, 15672, name: "rabbitmq-management", isProxied: false);
 
-IResourceBuilder<ProjectResource> AddDotNetProject<TDbMigrator, TProject>(
+IResourceBuilder<DotnetProjectResource> AddDotNetProject(
     IDistributedApplicationBuilder builder, 
+    string servicePath,
+    string migratorPath,
     string servicePrefix,
     int port,
     string portName,
     string serviceSuffix = "Service",
     string migratorSuffix = "Migrator",
-    params IResourceBuilder<ProjectResource>[]? waitProjects) 
-    where TDbMigrator : IProjectMetadata, new()
-    where TProject : IProjectMetadata, new()
+    params IResourceBuilder<DotnetProjectResource>[]? waitProjects)
 {
-    IResourceBuilder<ProjectResource> service;
+    IResourceBuilder<DotnetProjectResource> service;
     if (builder.Environment.IsDevelopment())
     {
         var dbMigrator = builder
-            .AddProject<TDbMigrator>($"{servicePrefix}{migratorSuffix}")
+            .AddDotnetProject($"{servicePrefix}{migratorSuffix}", migratorPath)
             .WithReference(abpDb, "Default")
             .WithReference(redis, "Redis")
             .WithReference(elasticsearch, "Elasticsearch")
@@ -81,7 +82,8 @@ IResourceBuilder<ProjectResource> AddDotNetProject<TDbMigrator, TProject>(
             .WaitFor(abpDb)
             .WithReplicas(1);
 
-        service = builder.AddProject<TProject>($"{servicePrefix}{serviceSuffix}")
+        service = builder
+            .AddDotnetProject($"{servicePrefix}{serviceSuffix}", servicePath)
             .WithHttpEndpoint(port: port, name: portName)
             .WithExternalHttpEndpoints()
             .WithReference(abpDb, "Default")
@@ -96,7 +98,8 @@ IResourceBuilder<ProjectResource> AddDotNetProject<TDbMigrator, TProject>(
     }
     else
     {
-        service = builder.AddProject<TProject>($"{servicePrefix}{serviceSuffix}")
+        service = builder
+            .AddDotnetProject($"{servicePrefix}{serviceSuffix}", servicePath)
             .WithHttpEndpoint(port: port, name: portName)
             .WithExternalHttpEndpoints()
             .WithReference(abpDb, "Default")
@@ -121,9 +124,9 @@ IResourceBuilder<ProjectResource> AddDotNetProject<TDbMigrator, TProject>(
 }
 
 // LocalizationService
-var localizationService = AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_LocalizationService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_LocalizationService>(
+var localizationService = AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.LocalizationService\\LINGYUN.Abp.MicroService.LocalizationService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.LocalizationService.DbMigrator\\LINGYUN.Abp.MicroService.LocalizationService.DbMigrator.csproj",
     builder:            builder, 
     servicePrefix:      "Localization",
     serviceSuffix:      "Service",
@@ -133,9 +136,9 @@ var localizationService = AddDotNetProject<
     .WithHttpHealthCheck("/health/service");
 
 // AuthServer
-var authServer = AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_AuthServer_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_AuthServer>(
+var authServer = AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.AuthServer\\LINGYUN.Abp.MicroService.AuthServer.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.AuthServer.DbMigrator\\LINGYUN.Abp.MicroService.AuthServer.DbMigrator.csproj",
     builder:            builder,
     servicePrefix:      "Auth",
     serviceSuffix:      "Server",
@@ -145,9 +148,9 @@ var authServer = AddDotNetProject<
     waitProjects:        localizationService);
 
 // AdminService
-var adminService = AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_AdminService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_AdminService>(
+var adminService = AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.AdminService\\LINGYUN.Abp.MicroService.AdminService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.AdminService.DbMigrator\\LINGYUN.Abp.MicroService.AdminService.DbMigrator.csproj",
     builder:            builder,
     servicePrefix:      "Admin",
     serviceSuffix:      "Service",
@@ -157,9 +160,9 @@ var adminService = AddDotNetProject<
     waitProjects:        authServer);
 
 // IdentityService
-AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_AuthServer_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_IdentityService>(
+AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.IdentityService\\LINGYUN.Abp.MicroService.IdentityService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.AuthServer.DbMigrator\\LINGYUN.Abp.MicroService.AuthServer.DbMigrator.csproj",
     builder:            builder,
     servicePrefix:      "Identity",
     serviceSuffix:      "Service",
@@ -169,9 +172,9 @@ AddDotNetProject<
     waitProjects:        authServer);
 
 // TaskService
-var taskService = AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_TaskService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_TaskService>(
+var taskService = AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.TaskService\\LINGYUN.Abp.MicroService.TaskService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.TaskService.DbMigrator\\LINGYUN.Abp.MicroService.TaskService.DbMigrator.csproj",
     builder:            builder, 
     servicePrefix:      "Task", 
     serviceSuffix:      "Service",
@@ -182,9 +185,9 @@ var taskService = AddDotNetProject<
     .WithHttpHealthCheck("/health/service");
 
 // MessageService
-AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_MessageService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_MessageService>(
+AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.MessageService\\LINGYUN.Abp.MicroService.MessageService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.MessageService.DbMigrator\\LINGYUN.Abp.MicroService.MessageService.DbMigrator.csproj",
     builder:            builder, 
     servicePrefix:      "Message",
     serviceSuffix:      "Service",
@@ -194,9 +197,9 @@ AddDotNetProject<
     waitProjects:        taskService);
 
 // WebhookService
-AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_WebhookService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_WebhookService>(
+AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.WebhookService\\LINGYUN.Abp.MicroService.WebhookService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.WebhookService.DbMigrator\\LINGYUN.Abp.MicroService.WebhookService.DbMigrator.csproj",
     builder:            builder, 
     servicePrefix:      "Webhook",
     serviceSuffix:      "Service",
@@ -206,9 +209,9 @@ AddDotNetProject<
     waitProjects:        taskService);
 
 // PlatformService
-AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_PlatformService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_PlatformService>(
+AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.PlatformService\\LINGYUN.Abp.MicroService.PlatformService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.PlatformService.DbMigrator\\LINGYUN.Abp.MicroService.PlatformService.DbMigrator.csproj",
     builder:            builder, 
     servicePrefix:      "Platform", 
     serviceSuffix:      "Service",
@@ -218,7 +221,7 @@ AddDotNetProject<
     waitProjects:        adminService);
 
 // WeChatService
-builder.AddProject<Projects.LINGYUN_Abp_MicroService_WeChatService>("WeChatService")
+builder.AddDotnetProject("WeChatService", "..\\LINGYUN.Abp.MicroService.WeChatService\\LINGYUN.Abp.MicroService.WeChatService.csproj")
     .WithHttpEndpoint(port: 30060, name: "wechat")
     .WithExternalHttpEndpoints()
     .WithReference(abpDb, "Default")
@@ -232,31 +235,31 @@ builder.AddProject<Projects.LINGYUN_Abp_MicroService_WeChatService>("WeChatServi
     .WaitFor(localizationService);
 
 // WorkflowService
-AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_WorkflowService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_WorkflowService>(
-    builder: builder,
-    servicePrefix: "Workflow",
-    serviceSuffix: "Service",
-    migratorSuffix: "Migrator",
-    port: 30050,
-    portName: "workflow",
-    waitProjects: taskService);
+AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.WorkflowService\\LINGYUN.Abp.MicroService.WorkflowService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.WorkflowService.DbMigrator\\LINGYUN.Abp.MicroService.WorkflowService.DbMigrator.csproj",
+    builder:            builder,
+    servicePrefix:      "Workflow",
+    serviceSuffix:      "Service",
+    migratorSuffix:     "Migrator",
+    port:               30050,
+    portName:           "workflow",
+    waitProjects:       taskService);
 
 // AIService
-AddDotNetProject<
-    Projects.LINGYUN_Abp_MicroService_AIService_DbMigrator,
-    Projects.LINGYUN_Abp_MicroService_AIService>(
-    builder: builder,
-    servicePrefix: "AI",
-    serviceSuffix: "Service",
-    migratorSuffix: "Migrator",
-    port: 30070,
-    portName: "ai",
-    waitProjects: localizationService);
+AddDotNetProject(
+    servicePath:        "..\\LINGYUN.Abp.MicroService.AIService\\LINGYUN.Abp.MicroService.AIService.csproj",
+    migratorPath:       "..\\LINGYUN.Abp.MicroService.AIService.DbMigrator\\LINGYUN.Abp.MicroService.AIService.DbMigrator.csproj",
+    builder:            builder,
+    servicePrefix:      "AI",
+    serviceSuffix:      "Service",
+    migratorSuffix:     "Migrator",
+    port:               30070,
+    portName:           "ai",
+    waitProjects:       localizationService);
 
 // ApiGateway
-var apigateway = builder.AddProject<Projects.LINGYUN_Abp_MicroService_ApiGateway>("ApiGateway")
+var apigateway = builder.AddDotnetProject("ApiGateway", "..\\LINGYUN.Abp.MicroService.ApiGateway\\LINGYUN.Abp.MicroService.ApiGateway.csproj")
     .WithHttpEndpoint(port: 30000, name: "gateway")
     .WithExternalHttpEndpoints()
     .WithReference(redis, "Redis")
