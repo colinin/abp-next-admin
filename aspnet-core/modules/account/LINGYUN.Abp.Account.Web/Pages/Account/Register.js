@@ -24,21 +24,28 @@
         abp.ui.setBusy({ busy: true });
         authService.sendEmailRegisterCode({
             emailAddress: formModel.input.emailAddress,
+        }, {
+            handleRetryAfterError(retryAfter) {
+                handleSendButtonCountDown(button, retryAfter)
+            },
         }).then(function () {
             abp.ui.clearBusy();
-            sendEmailVerifyCodeCountDown = sendEmailVerifyCodeInternal * 60;
-            sendEmailVerifyCodeTimer = setInterval(function () {
-                button.prop('disabled', true);
-                button.text(`${sendEmailVerifyCodeCountDown}`);
-                if (sendEmailVerifyCodeCountDown === 0) {
-                    clearInterval(sendEmailVerifyCodeTimer);
-                    button.prop('disabled', false);
-                    button.text(l('SendVerifyCode'));
-                }
-                sendEmailVerifyCodeCountDown--;
-            }, 1000);
+            handleSendButtonCountDown(button, sendEmailVerifyCodeInternal * 60);
         }).catch(function () {
             abp.ui.clearBusy();
         });
     });
+
+    function handleSendButtonCountDown(button, countDown) {
+        button.prop('disabled', true);
+        sendEmailVerifyCodeTimer = setInterval(function () {
+            button.text(`${countDown}`);
+            if (countDown === 0) {
+                clearInterval(sendEmailVerifyCodeTimer);
+                button.prop('disabled', false);
+                button.text(l('SendVerifyCode'));
+            }
+            countDown--;
+        }, 1000);
+    }
 });

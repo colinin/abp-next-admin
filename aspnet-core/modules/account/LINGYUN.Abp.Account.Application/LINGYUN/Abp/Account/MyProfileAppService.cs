@@ -172,12 +172,6 @@ public class MyProfileAppService : AccountApplicationServiceBase, IMyProfileAppS
     public async virtual Task SendChangePhoneNumberCodeAsync(SendChangePhoneNumberCodeInput input)
     {
         var securityTokenCacheKey = SecurityTokenCacheItem.CalculateSmsCacheKey(input.NewPhoneNumber, "SmsChangePhoneNumber");
-        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
-        var interval = await SettingProvider.GetAsync(Identity.Settings.IdentitySettingNames.User.SmsRepetInterval, 1);
-        if (securityTokenCacheItem != null)
-        {
-            throw new UserFriendlyException(L["SendRepeatSmsVerifyCode", interval]);
-        }
 
         // 是否已有用户使用手机号绑定
         if (await UserRepository.IsPhoneNumberConfirmedAsync(input.NewPhoneNumber))
@@ -191,7 +185,8 @@ public class MyProfileAppService : AccountApplicationServiceBase, IMyProfileAppS
         // 发送验证码
         await SmsSecurityCodeSender.SendAsync(input.NewPhoneNumber, token, template!);
 
-        securityTokenCacheItem = new SecurityTokenCacheItem(token, user.Id, user.ConcurrencyStamp);
+        var interval = await SettingProvider.GetAsync(Identity.Settings.IdentitySettingNames.User.SmsRepetInterval, 1);
+        var securityTokenCacheItem = new SecurityTokenCacheItem(token, user.Id, user.ConcurrencyStamp);
         await SecurityTokenCache
             .SetAsync(securityTokenCacheKey, securityTokenCacheItem,
                 new DistributedCacheEntryOptions
@@ -226,12 +221,8 @@ public class MyProfileAppService : AccountApplicationServiceBase, IMyProfileAppS
 
     public async virtual Task SendEmailConfirmLinkAsync(SendEmailConfirmCodeDto input)
     {
-        var user = await UserManager.FindByEmailAsync(input.Email);
-
-        if (user == null)
-        {
-            throw new UserFriendlyException(L["Volo.Account:InvalidEmailAddress", input.Email]);
-        }
+        var user = await UserManager.FindByEmailAsync(input.Email)
+            ?? throw new UserFriendlyException(L["Volo.Account:InvalidEmailAddress", input.Email]);
 
         if (user.EmailConfirmed)
         {
