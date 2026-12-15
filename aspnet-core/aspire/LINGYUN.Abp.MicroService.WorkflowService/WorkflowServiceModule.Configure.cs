@@ -4,6 +4,7 @@ using Elsa.Persistence.EFCore.Extensions;
 using Elsa.Studio.Authentication.OpenIdConnect.HttpMessageHandlers;
 using Elsa.Studio.Workflows.Designer.Extensions;
 using LINGYUN.Abp.ElsaNext.Studio.Blazor;
+using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.LocalizationManagement;
 using LINGYUN.Abp.MicroService.WorkflowService.Extensions;
@@ -38,6 +39,8 @@ using Volo.Abp.AspNetCore.Components.Web;
 using Volo.Abp.AspNetCore.Components.Web.Theming.MudBlazor.Routing;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.AntiForgery;
+using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Bundling;
 using Volo.Abp.Auditing;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.Caching;
@@ -276,6 +279,15 @@ public partial class WorkflowServiceModule
         Configure<AbpAspNetCoreMvcOptions>(options =>
         {
             options.ExposeIntegrationServices = true;
+        });
+
+        Configure<AbpBundlingOptions>(options =>
+        {
+            options.ScriptBundles
+                .Configure(StandardBundles.Scripts.Global, bundle =>
+                {
+                    bundle.AddContributors(typeof(AjaxWrapperScriptContributor));
+                });
         });
 
         Configure<AbpNavigationOptions>(options =>
