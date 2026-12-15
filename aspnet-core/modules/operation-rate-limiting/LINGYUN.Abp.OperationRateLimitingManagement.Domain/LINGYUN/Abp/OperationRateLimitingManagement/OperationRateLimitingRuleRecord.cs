@@ -88,4 +88,110 @@ public class OperationRateLimitingRuleRecord : Entity<Guid>
             Properties = new Dictionary<string, string>(Properties, StringComparer.Ordinal)
         };
     }
+
+    public virtual bool HasSameData(OperationRateLimitingRuleDefinition definition)
+    {
+        Check.NotNull(definition, nameof(definition));
+
+        return string.Equals(Name, definition.Name ?? string.Empty, StringComparison.Ordinal) &&
+               string.Equals(Algorithm, definition.Algorithm, StringComparison.Ordinal) &&
+               Duration == definition.Duration &&
+               MaxCount == definition.MaxCount &&
+               PartitionType == definition.PartitionType &&
+               string.Equals(PartitionResolverName, definition.PartitionResolverName, StringComparison.Ordinal) &&
+               IsMultiTenancyEnabled == definition.IsMultiTenancyEnabled &&
+               string.Equals(ErrorCode, definition.ErrorCode, StringComparison.Ordinal) &&
+               HasSameProperties(definition.Properties);
+    }
+
+    public virtual void Patch(OperationRateLimitingRuleDefinition definition)
+    {
+        Check.NotNull(definition, nameof(definition));
+
+        var name = Check.Length(
+            definition.Name,
+            nameof(definition.Name),
+            OperationRateLimitingPolicyConsts.MaxRuleNameLength) ?? string.Empty;
+
+        if (!string.Equals(Name, name, StringComparison.Ordinal))
+        {
+            Name = name;
+        }
+
+        var algorithm = Check.NotNullOrWhiteSpace(
+            definition.Algorithm,
+            nameof(definition.Algorithm),
+            OperationRateLimitingPolicyConsts.MaxAlgorithmLength);
+
+        if (!string.Equals(Algorithm, algorithm, StringComparison.Ordinal))
+        {
+            Algorithm = algorithm;
+        }
+
+        if (Duration != definition.Duration)
+        {
+            Duration = definition.Duration;
+        }
+
+        if (MaxCount != definition.MaxCount)
+        {
+            MaxCount = definition.MaxCount;
+        }
+
+        if (PartitionType != definition.PartitionType)
+        {
+            PartitionType = definition.PartitionType;
+        }
+
+        var partitionResolverName = Check.Length(
+            definition.PartitionResolverName,
+            nameof(definition.PartitionResolverName),
+            OperationRateLimitingPolicyConsts.MaxPartitionResolverNameLength);
+
+        if (!string.Equals(PartitionResolverName, partitionResolverName, StringComparison.Ordinal))
+        {
+            PartitionResolverName = partitionResolverName;
+        }
+
+        if (IsMultiTenancyEnabled != definition.IsMultiTenancyEnabled)
+        {
+            IsMultiTenancyEnabled = definition.IsMultiTenancyEnabled;
+        }
+
+        var errorCode = Check.Length(
+            definition.ErrorCode,
+            nameof(definition.ErrorCode),
+            OperationRateLimitingPolicyConsts.MaxErrorCodeLength);
+
+        if (!string.Equals(ErrorCode, errorCode, StringComparison.Ordinal))
+        {
+            ErrorCode = errorCode;
+        }
+
+        if (!HasSameProperties(definition.Properties))
+        {
+            Properties = new Dictionary<string, string>(
+                definition.Properties,
+                StringComparer.Ordinal);
+        }
+    }
+
+    protected virtual bool HasSameProperties(Dictionary<string, string> properties)
+    {
+        if (Properties.Count != properties.Count)
+        {
+            return false;
+        }
+
+        foreach (var property in properties)
+        {
+            if (!Properties.TryGetValue(property.Key, out var value) ||
+                !string.Equals(value, property.Value, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

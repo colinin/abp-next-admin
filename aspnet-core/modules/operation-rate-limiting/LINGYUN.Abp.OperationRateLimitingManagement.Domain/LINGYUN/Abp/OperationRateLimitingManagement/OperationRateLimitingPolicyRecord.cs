@@ -91,21 +91,44 @@ public class OperationRateLimitingPolicyRecord : FullAuditedAggregateRoot<Guid>
 
     public virtual void SetRules(IEnumerable<OperationRateLimitingRuleDefinition>? rules)
     {
-        Rules.Clear();
+        var definitions = rules?.ToList() ?? new List<OperationRateLimitingRuleDefinition>();
+        var unmatchedRules = Rules.ToList();
 
-        if (rules == null)
+        foreach (var definition in definitions)
         {
-            return;
+            var existingRule = FindRuleForPatch(unmatchedRules, definition);
+            if (existingRule != null)
+            {
+                existingRule.Patch(definition);
+                unmatchedRules.Remove(existingRule);
+            }
+            else
+            {
+                Rules.Add(
+                    new OperationRateLimitingRuleRecord(
+                        Guid.NewGuid(),
+                        Id,
+                        definition));
+            }
         }
 
-        foreach (var rule in rules)
+        foreach (var rule in unmatchedRules)
         {
-            Rules.Add(
-                new OperationRateLimitingRuleRecord(
-                    Guid.NewGuid(),
-                    Id,
-                    rule));
+            Rules.Remove(rule);
         }
+    }
+
+    protected virtual OperationRateLimitingRuleRecord? FindRuleForPatch(
+        List<OperationRateLimitingRuleRecord> rules,
+        OperationRateLimitingRuleDefinition definition)
+    {
+        if (!string.IsNullOrWhiteSpace(definition.Name))
+        {
+            return rules.FirstOrDefault(rule =>
+                string.Equals(rule.Name, definition.Name, StringComparison.Ordinal));
+        }
+
+        return rules.FirstOrDefault(rule => string.IsNullOrWhiteSpace(rule.Name));
     }
 
     public virtual OperationRateLimitingPolicy ToPolicy()
