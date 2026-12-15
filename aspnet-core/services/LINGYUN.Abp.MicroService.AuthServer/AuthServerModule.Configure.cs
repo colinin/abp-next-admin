@@ -1,4 +1,4 @@
-using DotNetCore.CAP;
+﻿using DotNetCore.CAP;
 using LINGYUN.Abp.AspNetCore.MultiTenancy;
 using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
 using LINGYUN.Abp.Identity;
@@ -187,7 +187,7 @@ public partial class AuthServerModule
         Configure<AbpBundlingOptions>(options =>
         {
             options.ScriptBundles
-                .Configure(StandardBundles.Scripts.Global, bundle =>
+                .Configure(LeptonXLiteThemeBundles.Scripts.Global, bundle =>
                 {
                     bundle.AddContributors(typeof(AjaxWrapperScriptContributor));
                 });
