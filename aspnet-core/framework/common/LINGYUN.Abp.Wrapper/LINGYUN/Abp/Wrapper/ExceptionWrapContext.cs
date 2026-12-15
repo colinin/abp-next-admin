@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Net;
 using Volo.Abp.Http;
@@ -47,6 +48,12 @@ namespace LINGYUN.Abp.Wrapper
         {
             ErrorInfo.Data ??= new Dictionary<string, object>();
             ErrorInfo.Data[key] = value;
+            return this;
+        }
+
+        public ExceptionWrapContext WithData(IDictionary? data)
+        {
+            ErrorInfo.Data = data;
             return this;
         }
 

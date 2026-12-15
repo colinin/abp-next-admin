@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 
 namespace LINGYUN.Abp.Wrapper;
 
@@ -9,16 +10,18 @@ public class WrapResult: WrapResult<object>
     public WrapResult(
         string code,
         string message,
-        string? details = null)
-        : base(code, message, details)
+        string? details = null,
+        IDictionary? errorData = null)
+        : base(code, message, details, errorData)
     {
     }
 
     public WrapResult(
         string code,
         object result,
-        string message = "OK")
-        : base(code, result, message)
+        string message = "OK",
+        IDictionary? errorData = null)
+        : base(code, result, message, errorData)
     {
     }
 }

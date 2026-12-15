@@ -42,12 +42,12 @@ public class AbpExceptionPageWrapResultFilter: AbpExceptionPageFilter, ITransien
                     // 当前窗口重置时间(秒)
                     var retryAfter = ((int)Math.Ceiling(rateLimitingException.Status.RetryAfter.Value.TotalSeconds)).ToString();
                     context.HttpContext.Response.Headers.Append("Retry-After", retryAfter);
-                    context.HttpContext.Response.Headers.Append("RateLimit-Reset", retryAfter);
+                    context.HttpContext.Response.Headers.Append("X-RateLimit-Reset", retryAfter);
                 }
                 // 当前时间窗口内允许的最大请求数
-                context.HttpContext.Response.Headers.Append("RateLimit-Limit", rateLimitingException.Status.MaxCount.ToString());
+                context.HttpContext.Response.Headers.Append("X-RateLimit-Limit", rateLimitingException.Status.MaxCount.ToString());
                 // 当前窗口内剩余的可用请求数
-                context.HttpContext.Response.Headers.Append("RateLimit-Remaining", rateLimitingException.Status.RemainingCount.ToString());
+                context.HttpContext.Response.Headers.Append("X-RateLimit-Remaining", rateLimitingException.Status.RemainingCount.ToString());
             }
             await base.HandleAndWrapException(context);
             return;
@@ -58,6 +58,7 @@ public class AbpExceptionPageWrapResultFilter: AbpExceptionPageFilter, ITransien
         var exceptionToErrorInfoConverter = context.GetRequiredService<IExceptionToErrorInfoConverter>();
         var remoteServiceErrorInfo = exceptionToErrorInfoConverter.Convert(context.Exception!, options =>
         {
+            options.SendExceptionDataToClientTypes = exceptionHandlingOptions.SendExceptionDataToClientTypes;
             options.SendExceptionsDetailsToClients = exceptionHandlingOptions.SendExceptionsDetailsToClients;
             options.SendStackTraceToClients = exceptionHandlingOptions.SendStackTraceToClients;
         });
@@ -125,7 +126,8 @@ public class AbpExceptionPageWrapResultFilter: AbpExceptionPageFilter, ITransien
         context.Result = new ObjectResult(new WrapResult(
             exceptionWrapContext.ErrorInfo.Code!,
             exceptionWrapContext.ErrorInfo.Message!,
-            exceptionWrapContext.ErrorInfo.Details));
+            exceptionWrapContext.ErrorInfo.Details,
+            exceptionWrapContext.ErrorInfo.Data));
 
         context.Exception = null; //Handled!
     }

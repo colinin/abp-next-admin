@@ -134,7 +134,8 @@ public class AbpExceptionHandlingWrapperMiddleware : IMiddleware, ITransientDepe
         var wrapResult = new WrapResult(
             exceptionWrapContext.ErrorInfo.Code!,
             exceptionWrapContext.ErrorInfo.Message!,
-            exceptionWrapContext.ErrorInfo.Details);
+            exceptionWrapContext.ErrorInfo.Details,
+            exceptionWrapContext.ErrorInfo.Data);
         await httpContext.Response.WriteAsync(jsonSerializer.Serialize(wrapResult));
     }
 

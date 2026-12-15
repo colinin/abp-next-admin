@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 
 namespace LINGYUN.Abp.Wrapper;
 
@@ -22,6 +23,10 @@ public class WrapResult<TResult>
     /// </summary>
     public string? Details { get; set; }
     /// <summary>
+    /// Error data.
+    /// </summary>
+    public IDictionary? ErrorData { get; set; }
+    /// <summary>
     /// 返回值
     /// </summary>
     public TResult? Result { get; set; }
@@ -29,20 +34,24 @@ public class WrapResult<TResult>
     public WrapResult(
         string code,
         string message,
-        string? details = null)
+        string? details = null,
+        IDictionary? errorData = null)
     {
         Code = code;
         Message = message;
         Details = details;
+        ErrorData = errorData;
     }
 
     public WrapResult(
         string code,
         TResult result,
-        string message = "OK")
+        string message = "OK",
+        IDictionary? errorData = null)
     {
         Code = code;
         Result = result;
         Message = message;
+        ErrorData = errorData;
     }
 }

@@ -39,5 +39,10 @@ public class DefaultExceptionWrapHandler : IExceptionWrapHandler
             var wrapperOptions = context.ServiceProvider.GetRequiredService<IOptions<AbpWrapperOptions>>().Value;
             context.WithCode(wrapperOptions.CodeWithUnhandled);
         }
+
+        if (context.ErrorInfo.Data != null)
+        {
+            context.WithData(context.ErrorInfo.Data);
+        }
     }
 }
