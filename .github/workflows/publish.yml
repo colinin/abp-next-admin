@@ -3,28 +3,25 @@ name: "Publish"
 on:
   pull_request:
     branches: [ main ]
-env:
-  DOTNET_VERSION: "10.0.302"
 
 jobs:
   publish:
     name: "Publish"
-    runs-on: "windows-latest"
+    runs-on: ubuntu-latest
+
     steps:
-    - uses: actions/checkout@v3
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: ${{ env.DOTNET_VERSION }}
-    - name: Install NuGet
-      uses: nuget/setup-nuget@v1
-      with:
-        nuget-version: '5.x'
-    - name: Pack All Packages
-      run: .\build-aspnetcore-publish-sln.ps1 -f
-      working-directory: .\build
-      shell: powershell
-    - name: Publish Packages
-      run: ..\..\build\package-aspnetcore-publish.ps1
-      working-directory: .\aspnet-core\LocalNuget
- 
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup-dotnet-pwsh
+
+      - name: Pack All Packages
+        run: ./build-aspnetcore-publish-sln.ps1 -f
+        working-directory: ./build
+        shell: pwsh
+
+      - name: Publish Packages
+        run: ../../build/package-aspnetcore-publish.ps1
+        working-directory: ./aspnet-core/LocalNuget
+        shell: pwsh

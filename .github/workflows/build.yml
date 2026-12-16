@@ -3,24 +3,22 @@ name: "Build"
 on:
   push:
     paths:
-        - "**.cs"
-        - "**.csproj"
-
-env:
-  DOTNET_VERSION: "10.0.302"
+      - "**.cs"
+      - "**.csproj"
 
 jobs:
   build:
     name: "Build"
-    runs-on: "windows-latest"
-    steps:
-    - uses: actions/checkout@v3
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v3
-      with:
-        dotnet-version: ${{ env.DOTNET_VERSION }}
+    runs-on: ubuntu-latest
 
-    - name: Build All
-      run: .\build-aspnetcore-build-sln.ps1 -f
-      working-directory: .\build
-      shell: powershell
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Environment
+        uses: ./.github/actions/setup-dotnet-pwsh
+
+      - name: Build All
+        run: ./build-aspnetcore-build-sln.ps1 -f
+        working-directory: ./build
+        shell: pwsh

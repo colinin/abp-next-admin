@@ -4,6 +4,9 @@
     <File Path="../.changes/Migration 10.2.0 - 10.4.0.md" />
   </Folder>
   <Folder Name="/.github/" />
+  <Folder Name="/.github/actions/setup-dotnet-pwsh/">
+    <File Path="../.github/actions/setup-dotnet-pwsh/action.yml" />
+  </Folder>
   <Folder Name="/.github/workflows/">
     <File Path="../.github/workflows/build.yml" />
     <File Path="../.github/workflows/publish.yml" />
