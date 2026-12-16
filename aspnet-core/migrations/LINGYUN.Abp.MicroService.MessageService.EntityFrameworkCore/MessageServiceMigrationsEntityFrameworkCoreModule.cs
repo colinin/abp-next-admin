@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.Data.DbMigrator;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
+using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.EntityFrameworkCore.MySQL;
 using LINGYUN.Abp.MessageService.EntityFrameworkCore;
 using LINGYUN.Abp.Notifications.EntityFrameworkCore;
@@ -22,6 +23,7 @@ namespace LINGYUN.Abp.MicroService.MessageService.EntityFrameworkCore;
     typeof(AbpSettingManagementEntityFrameworkCoreModule),
     typeof(AbpPermissionManagementEntityFrameworkCoreModule),
     typeof(AbpFeatureManagementEntityFrameworkCoreModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCoreMySQLMicrotingModule),
     typeof(AbpDataDbMigratorModule)
     )]

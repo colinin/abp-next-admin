@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 
 namespace LINGYUN.Abp.OperationRateLimiting.Algorithms.FixedWindow;
@@ -19,15 +19,34 @@ public class FixedWindowRateLimitingRule : OperationRateLimitingRuleBase
         var maxCount = context.Rule.MaxCount;
         var nowMs = context.Now.ToUnixTimeMilliseconds();
         var windowMs = Math.Max(1L, (long)context.Rule.Duration.TotalMilliseconds);
-        var windowStartMs = nowMs - nowMs % windowMs;
-        var retryAfter = TimeSpan.FromMilliseconds(Math.Max(1, windowStartMs + windowMs - nowMs));
+        var alignment = context.Rule.GetAlignment();
+        var useUnixEpoch = alignment == FixedWindowAlignment.UnixEpoch;
 
         if (!context.Consume)
         {
             var state = await StateAccessor.GetStateAsync<FixedWindowRateLimitingState>(
                 context.Key,
                 context.CancellationToken);
-            var count = state == null || state.WindowStartUnixMs != windowStartMs ? 0 : (int)state.Count;
+            var count = 0;
+            var retryAfter = TimeSpan.FromMilliseconds(windowMs);
+
+            if (useUnixEpoch)
+            {
+                var windowStartMs = nowMs - nowMs % windowMs;
+                if (state != null && state.WindowStartUnixMs == windowStartMs)
+                {
+                    count = (int)state.Count;
+                }
+
+                retryAfter = TimeSpan.FromMilliseconds(
+                    Math.Max(1, windowStartMs + windowMs - nowMs));
+            }
+            else if (state != null && nowMs < state.WindowStartUnixMs + windowMs)
+            {
+                count = (int)state.Count;
+                retryAfter = TimeSpan.FromMilliseconds(
+                    Math.Max(1, state.WindowStartUnixMs + windowMs - nowMs));
+            }
 
             return count < maxCount
                 ? OperationRateLimitingStoreResult.Allow(maxCount, count, retryAfter, context.Rule.Duration)
@@ -35,10 +54,26 @@ public class FixedWindowRateLimitingRule : OperationRateLimitingRuleBase
         }
 
         var allowed = false;
+        var retryAfterResult = TimeSpan.FromMilliseconds(windowMs);
+
         var updated = await StateAccessor.UpdateStateAsync(
             context.Key,
             (FixedWindowRateLimitingState? current) =>
             {
+                long windowStartMs;
+
+                if (useUnixEpoch)
+                {
+                    windowStartMs = nowMs - nowMs % windowMs;
+                }
+                else
+                {
+                    windowStartMs = current != null &&
+                                    nowMs < current.WindowStartUnixMs + windowMs
+                        ? current.WindowStartUnixMs
+                        : nowMs;
+                }
+
                 if (current == null || current.WindowStartUnixMs != windowStartMs)
                 {
                     current = new FixedWindowRateLimitingState { WindowStartUnixMs = windowStartMs };
@@ -50,6 +85,9 @@ public class FixedWindowRateLimitingRule : OperationRateLimitingRuleBase
                     current.Count++;
                 }
 
+                retryAfterResult = TimeSpan.FromMilliseconds(
+                    Math.Max(1, windowStartMs + windowMs - nowMs));
+
                 return current;
             },
             TimeSpan.FromMilliseconds(windowMs * 2),
@@ -58,7 +96,7 @@ public class FixedWindowRateLimitingRule : OperationRateLimitingRuleBase
         var currentCount = (int)(updated?.Count ?? 0);
 
         return allowed
-            ? OperationRateLimitingStoreResult.Allow(maxCount, currentCount, retryAfter, context.Rule.Duration)
-            : OperationRateLimitingStoreResult.Deny(maxCount, currentCount, retryAfter, context.Rule.Duration);
+            ? OperationRateLimitingStoreResult.Allow(maxCount, currentCount, retryAfterResult, context.Rule.Duration)
+            : OperationRateLimitingStoreResult.Deny(maxCount, currentCount, retryAfterResult, context.Rule.Duration);
     }
 }

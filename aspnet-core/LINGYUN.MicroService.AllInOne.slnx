@@ -1,4 +1,4 @@
-﻿<Solution>
+<Solution>
   <Folder Name="/framework/">
     <Project Path="framework/common/LINGYUN.Abp.Data.DbMigrator/LINGYUN.Abp.Data.DbMigrator.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.IdGenerator/LINGYUN.Abp.IdGenerator.csproj" />
@@ -176,6 +176,7 @@
     <Project Path="framework/common/LINGYUN.Abp.AspNetCore.Wrapper/LINGYUN.Abp.AspNetCore.Wrapper.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.Http.Client.Wrapper/LINGYUN.Abp.Http.Client.Wrapper.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.Wrapper/LINGYUN.Abp.Wrapper.csproj" />
+    <Project Path="framework/mvc/LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper/LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper.csproj" />
     <Project Path="framework/mvc/LINGYUN.Abp.AspNetCore.Mvc.Wrapper/LINGYUN.Abp.AspNetCore.Mvc.Wrapper.csproj" />
   </Folder>
   <Folder Name="/hosts/">
@@ -254,13 +255,15 @@
     <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.HttpApi.Client/LINGYUN.Abp.CalendarManagement.HttpApi.Client.csproj" />
     <Project Path="modules/calendar-management/LINGYUN.Abp.CalendarManagement.HttpApi/LINGYUN.Abp.CalendarManagement.HttpApi.csproj" />
   </Folder>
-  <Folder Name="/modules/caching/">
-    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application.Contracts/LINGYUN.Abp.CachingManagement.Application.Contracts.csproj" />
-    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application/LINGYUN.Abp.CachingManagement.Application.csproj" />
-    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Domain/LINGYUN.Abp.CachingManagement.Domain.csproj" />
-    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.HttpApi/LINGYUN.Abp.CachingManagement.HttpApi.csproj" />
-    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.StackExchangeRedis/LINGYUN.Abp.CachingManagement.StackExchangeRedis.csproj" />
-  </Folder>
+  <Folder Name="/modules/operation-rate-limiting/">
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts/LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Application/LINGYUN.Abp.OperationRateLimitingManagement.Application.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared/LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.Domain/LINGYUN.Abp.OperationRateLimitingManagement.Domain.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore/LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.Client/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.Client.csproj" />
+    <Project Path="modules/operation-rate-limiting/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi/LINGYUN.Abp.OperationRateLimitingManagement.HttpApi.csproj" />
+  </Folder>  <Folder Name="/modules/caching/">    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application.Contracts/LINGYUN.Abp.CachingManagement.Application.Contracts.csproj" />    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Application/LINGYUN.Abp.CachingManagement.Application.csproj" />    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.Domain/LINGYUN.Abp.CachingManagement.Domain.csproj" />    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.HttpApi/LINGYUN.Abp.CachingManagement.HttpApi.csproj" />    <Project Path="modules/caching-management/LINGYUN.Abp.CachingManagement.StackExchangeRedis/LINGYUN.Abp.CachingManagement.StackExchangeRedis.csproj" />  </Folder>
   <Folder Name="/modules/captcha/">
     <Project Path="modules/captcha/LINGYUN.Abp.Captcha.Abstractions/LINGYUN.Abp.Captcha.Abstractions.csproj" />
     <Project Path="modules/captcha/LINGYUN.Abp.LazyCaptcha/LINGYUN.Abp.LazyCaptcha.csproj" />
@@ -348,10 +351,10 @@
   <Folder Name="/modules/notifications/">
     <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.Application.Contracts/LINGYUN.Abp.Notifications.Application.Contracts.csproj" />
     <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.Application/LINGYUN.Abp.Notifications.Application.csproj" />
-    <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.Handlers/LINGYUN.Abp.Notifications.Handlers.csproj" />
     <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.Domain.Shared/LINGYUN.Abp.Notifications.Domain.Shared.csproj" />
     <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.Domain/LINGYUN.Abp.Notifications.Domain.csproj" />
     <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.EntityFrameworkCore/LINGYUN.Abp.Notifications.EntityFrameworkCore.csproj" />
+    <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.Handlers/LINGYUN.Abp.Notifications.Handlers.csproj" />
     <Project Path="modules/realtime-notifications/LINGYUN.Abp.Notifications.HttpApi/LINGYUN.Abp.Notifications.HttpApi.csproj" />
   </Folder>
   <Folder Name="/modules/openIddict/">

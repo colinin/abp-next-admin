@@ -32,6 +32,8 @@ using LINGYUN.Abp.MessageService.EntityFrameworkCore;
 using LINGYUN.Abp.MessageService.Groups;
 using LINGYUN.Abp.Notifications;
 using LINGYUN.Abp.Notifications.EntityFrameworkCore;
+using LINGYUN.Abp.OperationRateLimitingManagement;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Saas.Editions;
 using LINGYUN.Abp.Saas.EntityFrameworkCore;
 using LINGYUN.Abp.Saas.Tenants;
@@ -118,6 +120,7 @@ public class SingleMigrationsDbContext :
     IAIManagementDbContext,
     IBlobManagementDbContext,
     ICalendarManagementDbContext,
+    IOperationRateLimitingManagementDbContext,
     IPrintDesignerDbContext,
     IElsaNextApprovalFlowDbContext
 {
@@ -285,6 +288,10 @@ public class SingleMigrationsDbContext :
 
     public DbSet<WorkdayCalendarSpecialDate> WorkdayCalendarSpecialDates { get; set; }
 
+    public DbSet<OperationRateLimitingPolicyRecord> Policies { get; set; }
+
+    public DbSet<OperationRateLimitingRuleRecord> Rules { get; set; }
+
     public DbSet<CustomElement> CustomElements { get; set; }
 
     public DbSet<Template> Templates { get; set; }
@@ -324,6 +331,8 @@ public class SingleMigrationsDbContext :
         modelBuilder.ConfigureBlobManagement();
 
         modelBuilder.ConfigureCalendarManagement();
+
+        modelBuilder.ConfigureOperationRateLimitingManagement();
 
         modelBuilder.ConfigureElsaNextApprovalFlow();
 

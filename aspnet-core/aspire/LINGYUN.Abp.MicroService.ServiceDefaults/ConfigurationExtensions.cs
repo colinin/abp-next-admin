@@ -38,6 +38,9 @@ public static class ConfigurationExtensions
         // Features
         builder.Configuration["Features:Validation:Redis:Configuration"] = $"{redisConnectionString},defaultDatabase=12";
 
+        // OperationRateLimiting
+        builder.Configuration["OperationRateLimiting:Redis:Configuration"] = $"{redisConnectionString},defaultDatabase=12";
+
         // SignalR
         builder.Configuration["SignalR:Redis:Configuration"] = $"{redisConnectionString},defaultDatabase=13,channelPrefix=abp-realtime-channel";
 

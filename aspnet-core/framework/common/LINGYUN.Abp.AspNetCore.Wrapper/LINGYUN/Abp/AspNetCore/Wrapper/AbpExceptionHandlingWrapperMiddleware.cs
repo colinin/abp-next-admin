@@ -59,7 +59,12 @@ public class AbpExceptionHandlingWrapperMiddleware : IMiddleware, ITransientDepe
 
     private async Task HandleAndWrapException(HttpContext httpContext, Exception exception)
     {
-        _logger.LogException(exception);
+        var exceptionHandlingOptions = httpContext.RequestServices.GetRequiredService<IOptions<AbpExceptionHandlingOptions>>().Value;
+
+        if (exceptionHandlingOptions.ShouldLogException(exception))
+        {
+            _logger.LogException(exception);
+        }
 
         await httpContext
             .RequestServices
@@ -94,7 +99,6 @@ public class AbpExceptionHandlingWrapperMiddleware : IMiddleware, ITransientDepe
         var statusCodFinder = httpContext.RequestServices.GetRequiredService<IHttpExceptionStatusCodeFinder>();
         var exceptionWrapHandler = httpContext.RequestServices.GetRequiredService<IExceptionWrapHandlerFactory>();
         var errorInfoConverter = httpContext.RequestServices.GetRequiredService<IExceptionToErrorInfoConverter>();
-        var exceptionHandlingOptions = httpContext.RequestServices.GetRequiredService<IOptions<AbpExceptionHandlingOptions>>().Value;
 
         var remoteServiceErrorInfo = errorInfoConverter.Convert(exception, options =>
         {
@@ -110,25 +114,28 @@ public class AbpExceptionHandlingWrapperMiddleware : IMiddleware, ITransientDepe
 
         exceptionWrapHandler.CreateFor(exceptionWrapContext).Wrap(exceptionWrapContext);
 
-        var wrapperHeaders = new Dictionary<string, string>()
-            {
-                { AbpHttpWrapConsts.AbpWrapResult, "true" }
-            };
+        var wrapperHeaders = new Dictionary<string, string>(exceptionWrapContext.Headers)
+        {
+            { AbpHttpWrapConsts.AbpWrapResult, "true" }
+        };
+
         var responseWrapperContext = new HttpResponseWrapperContext(
             httpContext,
             (int)wrapOptions.HttpStatusCode,
             wrapperHeaders);
 
+        httpContext.Response.Clear();
+
         httpResponseWrapper.Wrap(responseWrapperContext);
 
-        httpContext.Response.Clear();
         httpContext.Response.OnStarting(_clearCacheHeadersDelegate, httpContext.Response);
         httpContext.Response.Headers.Append("Content-Type", "application/json");
 
         var wrapResult = new WrapResult(
             exceptionWrapContext.ErrorInfo.Code!,
             exceptionWrapContext.ErrorInfo.Message!,
-            exceptionWrapContext.ErrorInfo.Details);
+            exceptionWrapContext.ErrorInfo.Details,
+            exceptionWrapContext.ErrorInfo.Data);
         await httpContext.Response.WriteAsync(jsonSerializer.Serialize(wrapResult));
     }
 

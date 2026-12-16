@@ -25,6 +25,6 @@
 		<ProjectReference Include="..\..\modules\elsa\LINGYUN.Abp.ElsaNext.ApprovalFlow.EntityFrameworkCore\LINGYUN.Abp.ElsaNext.ApprovalFlow.EntityFrameworkCore.csproj" />
 		<ProjectReference Include="..\..\modules\elsa\LINGYUN.Abp.ElsaNext.EntityFrameworkCore.PostgreSql\LINGYUN.Abp.ElsaNext.EntityFrameworkCore.PostgreSql.csproj" />
 		<ProjectReference Include="..\..\modules\elsa\LINGYUN.Abp.ElsaNext.UserTasks.EntityFrameworkCore.PostgreSql\LINGYUN.Abp.ElsaNext.UserTasks.EntityFrameworkCore.PostgreSql.csproj" />
-	</ItemGroup>
-
+		<ProjectReference Include="..\..\modules\operation-rate-limiting\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore\LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore.csproj" />
+</ItemGroup>
 </Project>

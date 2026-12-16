@@ -5,10 +5,13 @@ using LINGYUN.Abp.DataProtectionManagement;
 using LINGYUN.Abp.Exporter.MiniSoftware;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.LocalizationManagement;
+using LINGYUN.Abp.OperationRateLimiting;
+using LINGYUN.Abp.OperationRateLimitingManagement;
 using LINGYUN.Abp.Saas;
 using LINGYUN.Abp.Serilog.Enrichers.UniqueId;
 using LINGYUN.Abp.TextTemplating;
 using LINGYUN.Abp.Wrapper;
+using LINGYUN.Platform;
 using Medallion.Threading;
 using Medallion.Threading.Redis;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -165,6 +168,39 @@ public partial class AdminServiceModule
         Configure<SettingManagementOptions>(options =>
         {
             options.IsDynamicSettingStoreEnabled = true;
+        });
+    }
+
+    private void ConfigureOperationRateLimitingManagement()
+    {
+        Configure<OperationRateLimitingManagementOptions>(options =>
+        {
+            options.IsDynamicOperationRateLimitingPolicyStoreEnabled = true;
+            options.SaveStaticOperationRateLimitingPoliciesToDatabase = true;
+        });
+
+        Configure<AbpOperationRateLimitingOptions>(options =>
+        {
+            options.AddPolicy("SendSmsCode", policy =>
+            {
+                policy.WithFixedWindow(
+                    TimeSpan.FromMinutes(1),
+                    maxCount: 1)
+                .WithName("SSC_RULE1")
+                .WithMultiTenancy()
+                .PartitionByParameter()
+                .WithErrorCode(PlatformErrorCodes.SendSmsRepeatedly);
+            });
+            options.AddPolicy("SendEmailCode", policy =>
+            {
+                policy.WithFixedWindow(
+                    TimeSpan.FromMinutes(1),
+                    maxCount: 5)
+                .WithName("SEC_RULE1")
+                .WithMultiTenancy()
+                .PartitionByParameter()
+                .WithErrorCode(PlatformErrorCodes.SendEmailRepeatedly);
+            });
         });
     }
 

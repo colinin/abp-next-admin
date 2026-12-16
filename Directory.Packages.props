@@ -8,7 +8,7 @@
 		<MicrosoftExtensionsPackageVersion>10.0.11</MicrosoftExtensionsPackageVersion>
 		<MicrosoftAspNetCorePackageVersion>10.0.11</MicrosoftAspNetCorePackageVersion>
 		<MicrosoftEntityFrameworkCorePackageVersion>10.0.11</MicrosoftEntityFrameworkCorePackageVersion>
-		<AspirePackageVersion>13.1.0</AspirePackageVersion>
+		<AspirePackageVersion>17.0.0</AspirePackageVersion>
 		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 	</PropertyGroup>
 	<!-- Abp Framework -->
@@ -46,6 +46,7 @@
 		<PackageVersion Include="Volo.Abp.AspNetCore.Mvc.NewtonsoftJson" Version="$(VoloAbpPackageVersion)" />
 		<PackageVersion Include="Volo.Abp.AspNetCore.Mvc.UI.Bundling.Abstractions" Version="$(VoloAbpPackageVersion)" />
 		<PackageVersion Include="Volo.Abp.AspNetCore.Mvc.UI.MultiTenancy" Version="$(VoloAbpPackageVersion)" />
+		<PackageVersion Include="Volo.Abp.AspNetCore.Mvc.UI.Packages" Version="$(VoloAbpPackageVersion)" />
 		<PackageVersion Include="Volo.Abp.AspNetCore.Mvc.UI.Theme.Basic" Version="$(VoloAbpPackageVersion)" />
 		<PackageVersion Include="Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared" Version="$(VoloAbpPackageVersion)" />
 		<PackageVersion Include="Volo.Abp.AspNetCore.Serilog" Version="$(VoloAbpPackageVersion)" />
@@ -209,7 +210,9 @@
 	</ItemGroup>
 	<!-- Aspire -->
 	<ItemGroup>
-		<PackageVersion Include="Aspire.Hosting.Elasticsearch" Version="$(AspirePackageVersion)" />
+		<PackageVersion Include="CommunityToolkit.Aspire.Hosting.Elasticsearch.Extensions" Version="$(AspirePackageVersion)" />
+		<PackageVersion Include="Aspire.Hosting.AppHost" Version="$(AspirePackageVersion)" />
+		<PackageVersion Include="Aspire.Hosting.Dotnet" Version="$(AspirePackageVersion)" />
 		<PackageVersion Include="Aspire.Hosting.JavaScript" Version="$(AspirePackageVersion)" />
 		<PackageVersion Include="Aspire.Hosting.MySql" Version="$(AspirePackageVersion)" />
 		<PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="$(AspirePackageVersion)" />

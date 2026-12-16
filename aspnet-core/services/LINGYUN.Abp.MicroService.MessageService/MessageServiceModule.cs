@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.AspNetCore.HttpOverrides;
+using LINGYUN.Abp.OperationRateLimiting.Redis;
+using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 using LINGYUN.Abp.AspNetCore.Session;
 using LINGYUN.Abp.AuditLogging.Elasticsearch;
@@ -122,6 +123,7 @@ namespace LINGYUN.Abp.MicroService.MessageService;
     typeof(AbpCAPEventBusModule),
     typeof(AbpFeaturesValidationRedisModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
     typeof(AbpLocalizationCultureMapModule),
     typeof(AbpEmailingPlatformModule),
     typeof(AbpSmsPlatformModule),

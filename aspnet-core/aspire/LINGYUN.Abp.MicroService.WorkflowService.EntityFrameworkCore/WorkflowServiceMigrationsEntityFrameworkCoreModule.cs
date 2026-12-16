@@ -1,3 +1,4 @@
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.ElsaNext.ApprovalFlow.EntityFrameworkCore;
 using LINGYUN.Abp.ElsaNext.EntityFrameworkCore.PostgreSql;
@@ -15,8 +16,10 @@ namespace LINGYUN.Abp.MicroService.WorkflowService;
     typeof(AbpElsaNextApprovalFlowEntityFrameworkCoreModule),
     typeof(AbpElsaNextUserTasksEntityFrameworkCorePostgreSqlModule),
     typeof(AbpElsaNextEntityFrameworkCorePostgreSqlModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCorePostgreSqlModule),
-    typeof(AbpDataDbMigratorModule))]
+    typeof(AbpDataDbMigratorModule)
+    )]
 public class WorkflowServiceMigrationsEntityFrameworkCoreModule : AbpModule
 {
     public override void PreConfigureServices(ServiceConfigurationContext context)

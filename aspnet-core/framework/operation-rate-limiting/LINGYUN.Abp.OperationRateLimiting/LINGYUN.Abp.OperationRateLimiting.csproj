@@ -4,7 +4,7 @@
 	<Import Project="..\..\..\..\common.props" />
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0</TargetFrameworks>
 		<AssemblyName>LINGYUN.Abp.OperationRateLimiting</AssemblyName>
 		<PackageId>LINGYUN.Abp.OperationRateLimiting</PackageId>
 		<GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
@@ -13,11 +13,6 @@
 		<Nullable>enable</Nullable>
 		<RootNamespace />
 	</PropertyGroup>
-
-	<ItemGroup>
-		<None Remove="LINGYUN\Abp\OperationRateLimiting\Localization\Resources\*.json" />
-		<EmbeddedResource Include="LINGYUN\Abp\OperationRateLimiting\Localization\Resources\*.json" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Volo.Abp.Caching" />
@@ -33,6 +28,10 @@
 	<ItemGroup>
 		<ProjectReference Include="..\LINGYUN.Abp.OperationRateLimiting.Abstractions\LINGYUN.Abp.OperationRateLimiting.Abstractions.csproj" />
 		<ProjectReference Include="..\..\dynamic-definition\LINGYUN.Abp.Dynamic.Definitions.Core\LINGYUN.Abp.Dynamic.Definitions.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="LINGYUN\Abp\OperationRateLimiting\Localization\" />
 	</ItemGroup>
 
 </Project>

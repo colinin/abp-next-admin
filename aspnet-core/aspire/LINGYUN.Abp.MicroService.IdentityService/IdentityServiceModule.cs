@@ -1,4 +1,6 @@
-﻿using LINGYUN.Abp.Account;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
+using LINGYUN.Abp.OperationRateLimiting.Redis;
+using LINGYUN.Abp.Account;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 using LINGYUN.Abp.AspNetCore.Session;
@@ -81,6 +83,8 @@ namespace LINGYUN.Abp.MicroService.IdentityService;
     typeof(AbpSmsPlatformModule),
     typeof(AbpEmailingPlatformModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpLocalizationCultureMapModule),
     typeof(AbpAspNetCoreSessionModule),
     typeof(AbpAspNetCoreAuthenticationJwtBearerModule),

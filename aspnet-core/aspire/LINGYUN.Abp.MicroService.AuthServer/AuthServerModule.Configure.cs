@@ -1,5 +1,6 @@
 ﻿using DotNetCore.CAP;
 using LINGYUN.Abp.AspNetCore.MultiTenancy;
+using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
 using LINGYUN.Abp.Identity;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.LocalizationManagement;
@@ -33,6 +34,7 @@ using System.Text.Unicode;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite.Bundling;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Bundling;
 using Volo.Abp.Auditing;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.Caching;
@@ -176,6 +178,12 @@ public partial class AuthServerModule
 
         Configure<AbpBundlingOptions>(options =>
         {
+            options.ScriptBundles
+                .Configure(LeptonXLiteThemeBundles.Scripts.Global, bundle =>
+                {
+                    bundle.AddContributors(typeof(AjaxWrapperScriptContributor));
+                });
+
             options.StyleBundles
                 .Configure(LeptonXLiteThemeBundles.Styles.Global, bundle =>
                 {

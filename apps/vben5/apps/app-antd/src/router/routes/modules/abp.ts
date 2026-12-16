@@ -296,6 +296,26 @@ const routes: RouteRecordRaw[] = [
           },
         ],
       },
+      {
+        meta: {
+          title: $t('abp.manage.operationRateLimiting.title'),
+          icon: 'mdi:gauge',
+        },
+        name: 'Vben5OperationRateLimiting',
+        path: '/manage/operation-rate-limiting',
+        children: [
+          {
+            meta: {
+              title: $t('abp.manage.operationRateLimiting.policies'),
+              icon: 'mdi:shield-list-outline',
+            },
+            name: 'Vben5OperationRateLimitingPolicies',
+            path: '/manage/operation-rate-limiting/policies',
+            component: () =>
+              import('#/views/operation-rate-limiting/policies/index.vue'),
+          },
+        ],
+      },
     ],
   },
   {

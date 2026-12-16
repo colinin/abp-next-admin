@@ -1,0 +1,18 @@
+name: "Setup .NET SDK and PowerShell"
+description: "Setup .NET SDK and PowerShell Core on Ubuntu"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: "10.0.302"
+
+    - name: Setup PowerShell
+      shell: bash
+      run: |
+        if ! command -v pwsh >/dev/null 2>&1; then
+          sudo apt-get update
+          sudo apt-get install -y powershell
+        fi

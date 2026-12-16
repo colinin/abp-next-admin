@@ -1,4 +1,7 @@
-﻿using LINGYUN.Abp.AspNetCore.HttpOverrides;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
+using LINGYUN.Abp.OperationRateLimiting.Redis;
+using LINGYUN.Abp.AspNetCore.HttpOverrides;
+using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
 using LINGYUN.Abp.AspNetCore.Session;
 using LINGYUN.Abp.AuditLogging.Elasticsearch;
@@ -80,7 +83,10 @@ namespace LINGYUN.Abp.MicroService.WorkflowService;
     typeof(AbpTextTemplatingScribanModule),
     typeof(AbpDataDbMigratorModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpAspNetCoreMvcModule),
+    typeof(AbpAspNetCoreMvcUiPackagesWrapperModule),
     typeof(AbpSwashbuckleModule),
     typeof(AbpCAPEventBusModule),
     typeof(AbpLocalizationCultureMapModule),

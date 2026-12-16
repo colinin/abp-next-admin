@@ -7,7 +7,7 @@ namespace LINGYUN.Abp.Wrapper;
 
 public class DefaultExceptionWrapHandler : IExceptionWrapHandler
 {
-    public void Wrap(ExceptionWrapContext context)
+    public virtual void Wrap(ExceptionWrapContext context)
     {
         if (context.Exception is IHasErrorCode exceptionWithErrorCode)
         {
@@ -38,6 +38,11 @@ public class DefaultExceptionWrapHandler : IExceptionWrapHandler
             }
             var wrapperOptions = context.ServiceProvider.GetRequiredService<IOptions<AbpWrapperOptions>>().Value;
             context.WithCode(wrapperOptions.CodeWithUnhandled);
+        }
+
+        if (context.ErrorInfo.Data != null)
+        {
+            context.WithData(context.ErrorInfo.Data);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.AI.Ollama;
+using LINGYUN.Abp.OperationRateLimiting.Redis;
+using LINGYUN.Abp.AI.Ollama;
 using LINGYUN.Abp.AI.Tools;
 using LINGYUN.Abp.AI.Tools.Http;
 using LINGYUN.Abp.AI.Tools.Mcp;
@@ -63,6 +64,7 @@ namespace LINGYUN.Abp.MicroService.AIService;
     typeof(AbpSmsPlatformModule),
     typeof(AbpEmailingPlatformModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
     typeof(AbpLocalizationCultureMapModule),
     typeof(AbpAspNetCoreSessionModule),
     typeof(AbpAspNetCoreMvcWrapperModule),

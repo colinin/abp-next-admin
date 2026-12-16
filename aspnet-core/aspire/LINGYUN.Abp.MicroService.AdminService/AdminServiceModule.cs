@@ -1,4 +1,4 @@
-using LINGYUN.Abp.Aliyun.SettingManagement;
+﻿using LINGYUN.Abp.Aliyun.SettingManagement;
 using LINGYUN.Abp.AspNetCore.Authentication;
 using LINGYUN.Abp.AspNetCore.HttpOverrides;
 using LINGYUN.Abp.AspNetCore.Mvc.Wrapper;
@@ -22,6 +22,8 @@ using LINGYUN.Abp.FeatureManagement.HttpApi;
 using LINGYUN.Abp.IP2Region;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.Logging.Serilog.Elasticsearch;
+using LINGYUN.Abp.OperationRateLimiting.Redis;
+using LINGYUN.Abp.OperationRateLimitingManagement;
 using LINGYUN.Abp.PermissionManagement;
 using LINGYUN.Abp.PermissionManagement.HttpApi;
 using LINGYUN.Abp.PermissionManagement.OrganizationUnits;
@@ -88,6 +90,8 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpCachingManagementStackExchangeRedisModule),
     typeof(AbpCalendarManagementApplicationModule),
     typeof(AbpCalendarManagementHttpApiModule),
+    typeof(AbpOperationRateLimitingManagementApplicationModule),
+    typeof(AbpOperationRateLimitingManagementHttpApiModule),
     typeof(AbpPrintDesignerApplicationModule),
     typeof(AbpPrintDesignerHttpApiModule),
     typeof(AbpPermissionManagementDomainOrganizationUnitsModule), // 组织机构权限管理
@@ -106,6 +110,7 @@ namespace LINGYUN.Abp.MicroService.AdminService;
     typeof(AbpEmailingPlatformModule),
     typeof(AbpExporterMiniSoftwareModule),
     typeof(AbpCachingStackExchangeRedisModule),
+    typeof(AbpOperationRateLimitingStackExchangeRedisModule),
     typeof(AbpLocalizationCultureMapModule),
     typeof(AbpAspNetCoreSessionModule),
     typeof(AbpAspNetCoreMvcWrapperModule),
@@ -141,6 +146,7 @@ public partial class AdminServiceModule : AbpModule
         ConfigureFeatureManagement();
         ConfigurePermissionManagement();
         ConfigureDataProtectedManagement();
+        ConfigureOperationRateLimitingManagement();
         ConfigureIdentity(configuration);
         ConfigureTiming(configuration);
         ConfigureCaching(configuration);

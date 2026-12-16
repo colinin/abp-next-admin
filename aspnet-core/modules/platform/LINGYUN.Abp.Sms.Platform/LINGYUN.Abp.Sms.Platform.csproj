@@ -18,6 +18,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\..\..\framework\operation-rate-limiting\LINGYUN.Abp.OperationRateLimiting\LINGYUN.Abp.OperationRateLimiting.csproj" />
 		<ProjectReference Include="..\LINGYUN.Platform.HttpApi.Client\LINGYUN.Platform.HttpApi.Client.csproj" />
 	</ItemGroup>
 

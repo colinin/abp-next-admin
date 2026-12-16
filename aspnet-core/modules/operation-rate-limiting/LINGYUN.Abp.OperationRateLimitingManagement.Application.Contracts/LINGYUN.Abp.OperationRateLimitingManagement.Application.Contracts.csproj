@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<Import Project="..\..\..\..\configureawait.props" />
+	<Import Project="..\..\..\..\common.props" />
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts</AssemblyName>
+		<PackageId>LINGYUN.Abp.OperationRateLimitingManagement.Application.Contracts</PackageId>
+		<GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+		<GenerateAssemblyCompanyAttribute>false</GenerateAssemblyCompanyAttribute>
+		<GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+		<RootNamespace />
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Volo.Abp.Authorization.Abstractions" />
+		<PackageReference Include="Volo.Abp.Ddd.Application.Contracts" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared\LINGYUN.Abp.OperationRateLimitingManagement.Domain.Shared.csproj" />
+		<ProjectReference Include="..\..\..\framework\operation-rate-limiting\LINGYUN.Abp.OperationRateLimiting.Abstractions\LINGYUN.Abp.OperationRateLimiting.Abstractions.csproj" />
+	</ItemGroup>
+
+</Project>

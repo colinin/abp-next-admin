@@ -701,6 +701,25 @@ public class AbpUINavigationVueVbenAdmin5NavigationDefinitionProvider : Navigati
                multiTenancySides: MultiTenancySides.Both)
             .SetProperty("title", "abp.manage.calendarManagement.workdayCalendars"));
 
+        var operationRateLimiting = manage.AddItem(new ApplicationMenu(
+              name: "Vben5OperationRateLimiting",
+              displayName: "操作限流",
+              url: "/manage/operation-rate-limiting",
+              component: "",
+              description: "操作限流",
+              icon: "mdi:gauge",
+              multiTenancySides: MultiTenancySides.Host)
+            .SetProperty("title", "abp.manage.operationRateLimiting.title"));
+        operationRateLimiting.AddItem(new ApplicationMenu(
+               name: "Vben5OperationRateLimitingPolicies",
+               displayName: "限流策略",
+               url: "/manage/operation-rate-limiting/policies",
+               component: "/operation-rate-limiting/policies/index",
+               icon: "mdi:shield-list-outline",
+               description: "操作限流策略",
+               multiTenancySides: MultiTenancySides.Host)
+            .SetProperty("title", "abp.manage.operationRateLimiting.policies"));
+
         manage.AddItem(
             new ApplicationMenu(
                 name: "Vben5ApiDocument",

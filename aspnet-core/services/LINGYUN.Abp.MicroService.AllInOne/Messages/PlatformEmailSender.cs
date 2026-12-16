@@ -1,3 +1,4 @@
+﻿using LINGYUN.Abp.OperationRateLimiting;
 using LINGYUN.Platform.Messages;
 using LINGYUN.Platform.Messages.Integration;
 using System.Net.Mail;
@@ -9,9 +10,13 @@ namespace LINGYUN.Abp.MicroService.AllInOne.Messages;
 public class PlatformEmailSender : IEmailSender
 {
     private readonly IEmailMessageIntegrationService _service;
-    public PlatformEmailSender(IEmailMessageIntegrationService service)
+    private readonly IOperationRateLimitingChecker _operationRateLimitingChecker;
+    public PlatformEmailSender(
+        IEmailMessageIntegrationService service,
+        IOperationRateLimitingChecker operationRateLimitingChecker)
     {
         _service = service;
+        _operationRateLimitingChecker = operationRateLimitingChecker;
     }
 
     public virtual Task QueueAsync(string to, string subject, string body, bool isBodyHtml = true, AdditionalEmailSendingArgs? additionalEmailSendingArgs = null)
@@ -31,6 +36,8 @@ public class PlatformEmailSender : IEmailSender
 
     public async virtual Task SendAsync(string from, string to, string? subject, string? body, bool isBodyHtml = true, AdditionalEmailSendingArgs? additionalEmailSendingArgs = null)
     {
+        await _operationRateLimitingChecker.CheckAsync("SendEmailCode", to);
+
         var createInput = new EmailMessageCreateDto(
             to,
             body,
@@ -77,8 +84,12 @@ public class PlatformEmailSender : IEmailSender
 
     public async virtual Task SendAsync(MailMessage mail, bool normalize = true)
     {
+        var to = mail.To.ToString();
+
+        await _operationRateLimitingChecker.CheckAsync("SendEmailCode", to);
+
         var createInput = new EmailMessageCreateDto(
-            mail.To.ToString(),
+            to,
             mail.Body,
             mail.From?.ToString(),
             mail.Subject,

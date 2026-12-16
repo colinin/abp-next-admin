@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp;
@@ -85,12 +86,12 @@ public class OperationRateLimitingPartitionKeyResolver :
 
     public static string? NormalizeEmail(string? email)
     {
-        return string.IsNullOrWhiteSpace(email) ? null : email.Trim().ToUpperInvariant();
+        return email.IsNullOrWhiteSpace() ? null : email.Trim().ToUpperInvariant();
     }
 
     public static string? NormalizePhoneNumber(string? phoneNumber)
     {
-        if (string.IsNullOrWhiteSpace(phoneNumber))
+        if (phoneNumber.IsNullOrWhiteSpace())
         {
             return null;
         }

@@ -112,13 +112,6 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
         var securityTokenCacheKey = SecurityTokenCacheItem.CalculateSmsCacheKey(
             input.PhoneNumber,
             UserTwoFactorTokenProviderConsts.PhoneNumberRegisterPurpose);
-        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
-        var interval = await SettingProvider.GetAsync(IdentitySettingNames.User.SmsRepetInterval, 1);
-
-        if (securityTokenCacheItem != null)
-        {
-            throw new UserFriendlyException(L["SendRepeatSmsVerifyCode", interval]);
-        }
 
         var template = await SettingProvider.GetOrNullAsync(IdentitySettingNames.User.SmsNewUserRegister);
 
@@ -136,10 +129,15 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
             UserTwoFactorTokenProviderConsts.PhoneNumberRegisterTokenProvider,
             UserTwoFactorTokenProviderConsts.PhoneNumberRegisterPurpose);
 
-        securityTokenCacheItem = new SecurityTokenCacheItem(code, tempNewUser.Id, await UserManager.GetSecurityStampAsync(tempNewUser));
+        var securityTokenCacheItem = new SecurityTokenCacheItem(
+            code,
+            tempNewUser.Id,
+            await UserManager.GetSecurityStampAsync(tempNewUser));
 
         await SecurityCodeSender.SendAsync(
             input.PhoneNumber, securityTokenCacheItem.Token, template!);
+
+        var interval = await SettingProvider.GetAsync(IdentitySettingNames.User.SmsRepetInterval, 1);
 
         await SecurityTokenCache
             .SetAsync(securityTokenCacheKey, securityTokenCacheItem,
@@ -159,12 +157,8 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
         var securityTokenCacheKey = SecurityTokenCacheItem.CalculateSmsCacheKey(
             input.PhoneNumber,
             UserTwoFactorTokenProviderConsts.PhoneNumberRegisterPurpose);
-        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
-        if (securityTokenCacheItem == null)
-        {
-            // 验证码过期
-            throw new UserFriendlyException(L["InvalidVerifyCode"]);
-        }
+        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey)
+            ?? throw new UserFriendlyException(L["InvalidVerifyCode"]);
 
         // 验证码是否有效
         if (input.Code.Equals(securityTokenCacheItem.Token))
@@ -232,13 +226,6 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
         var securityTokenCacheKey = SecurityTokenCacheItem.CalculateSmsCacheKey(
             input.PhoneNumber,
             UserTwoFactorTokenProviderConsts.PhoneResetPasswordPurpose);
-        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
-        var interval = await SettingProvider.GetAsync(IdentitySettingNames.User.SmsRepetInterval, 1);
-        // 能查询到缓存就是重复发送
-        if (securityTokenCacheItem != null)
-        {
-            throw new UserFriendlyException(L["SendRepeatSmsVerifyCode", interval]);
-        }
 
         var template = await SettingProvider.GetOrNullAsync(IdentitySettingNames.User.SmsResetPassword);
         // 生成二次认证码
@@ -249,7 +236,8 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
         // 发送短信验证码
         await SecurityCodeSender.SendAsync(input.PhoneNumber, code, template!);
         // 缓存这个手机号的记录,防重复
-        securityTokenCacheItem = new SecurityTokenCacheItem(code, user.Id, user.SecurityStamp);
+        var interval = await SettingProvider.GetAsync(IdentitySettingNames.User.SmsRepetInterval, 1);
+        var securityTokenCacheItem = new SecurityTokenCacheItem(code, user.Id, user.SecurityStamp);
         await SecurityTokenCache
             .SetAsync(securityTokenCacheKey, securityTokenCacheItem,
                 new DistributedCacheEntryOptions
@@ -307,12 +295,7 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
     public async virtual Task SendPhoneSigninCodeAsync(SendPhoneSigninCodeDto input)
     {
         var securityTokenCacheKey = SecurityTokenCacheItem.CalculateSmsCacheKey(input.PhoneNumber, "PhoneNumberSignin");
-        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
-        var interval = await SettingProvider.GetAsync(IdentitySettingNames.User.SmsRepetInterval, 1);
-        if (securityTokenCacheItem != null)
-        {
-            throw new UserFriendlyException(L["SendRepeatSmsVerifyCode", interval]);
-        }
+        //var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
         // 传递 isConfirmed 验证过的用户才允许通过手机登录
         var user = await GetUserByPhoneNumberAsync(input.PhoneNumber, isConfirmed: true);
         // 登录验证手机号需要使用二次自带的认证
@@ -322,7 +305,8 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
         // 发送登录验证码短信
         await SecurityCodeSender.SendAsync(input.PhoneNumber, code, template!);
         // 缓存登录验证码状态,防止同一手机号重复发送
-        securityTokenCacheItem = new SecurityTokenCacheItem(code, user.Id, user.SecurityStamp);
+        var interval = await SettingProvider.GetAsync(IdentitySettingNames.User.SmsRepetInterval, 1);
+        var securityTokenCacheItem = new SecurityTokenCacheItem(code, user.Id, user.SecurityStamp);
         await SecurityTokenCache
             .SetAsync(securityTokenCacheKey, securityTokenCacheItem,
                 new DistributedCacheEntryOptions
@@ -340,11 +324,6 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
         var securityTokenCacheKey = SecurityTokenCacheItem.CalculateEmailCacheKey(
             input.EmailAddress,
             UserTwoFactorTokenProviderConsts.EmailAddressRegisterPurpose);
-        var securityTokenCacheItem = await SecurityTokenCache.GetAsync(securityTokenCacheKey);
-        if (securityTokenCacheItem != null)
-        {
-            throw new UserFriendlyException(L["SendRepeatEmailVerifyCode", interval]);
-        }
 
         var tempNewUser = new IdentityUser(
             GuidGenerator.Create(),
@@ -360,7 +339,7 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
             UserTwoFactorTokenProviderConsts.EmailAddressRegisterTokenProvider,
             UserTwoFactorTokenProviderConsts.EmailAddressRegisterPurpose);
 
-        securityTokenCacheItem = new SecurityTokenCacheItem(code, tempNewUser.Id, await UserManager.GetSecurityStampAsync(tempNewUser));
+        var securityTokenCacheItem = new SecurityTokenCacheItem(code, tempNewUser.Id, await UserManager.GetSecurityStampAsync(tempNewUser));
 
         var sender = LazyServiceProvider.LazyGetRequiredService<IAccountEmailSecurityCodeSender>();
 

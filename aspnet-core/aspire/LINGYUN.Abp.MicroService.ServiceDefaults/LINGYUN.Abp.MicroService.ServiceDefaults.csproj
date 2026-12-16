@@ -10,7 +10,7 @@
 	<ItemGroup>
 		<PackageReference Include="Aspire.RabbitMQ.Client" />
 		<PackageReference Include="Aspire.StackExchange.Redis" />
-		<PackageReference Include="Aspire.Elastic.Clients.Elasticsearch" />
+		<PackageReference Include="Aspire.Elastic.Clients.Elasticsearch" VersionOverride="13.3.0" />
 		
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 

@@ -1,10 +1,11 @@
-﻿using DotNetCore.CAP;
+using DotNetCore.CAP;
 using Elsa;
 using Elsa.Options;
 using Elsa.Rebus.RabbitMq;
 using LINGYUN.Abp.BackgroundTasks;
 using LINGYUN.Abp.ExceptionHandling;
 using LINGYUN.Abp.ExceptionHandling.Emailing;
+using LINGYUN.Abp.AspNetCore.Mvc.UI.Packages.Wrapper;
 using LINGYUN.Abp.Localization.CultureMap;
 using LINGYUN.Abp.LocalizationManagement;
 using LINGYUN.Abp.Serilog.Enrichers.Application;
@@ -35,6 +36,8 @@ using System.Text.Unicode;
 using Volo.Abp;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.AspNetCore.Mvc.AntiForgery;
+using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Bundling;
 using Volo.Abp.Auditing;
 using Volo.Abp.BlobStoring;
 using Volo.Abp.Caching;
@@ -334,6 +337,15 @@ public partial class WorkflowServiceModule
         Configure<AbpAspNetCoreMvcOptions>(options =>
         {
             options.ExposeIntegrationServices = true;
+        });
+
+        Configure<AbpBundlingOptions>(options =>
+        {
+            options.ScriptBundles
+                .Configure(StandardBundles.Scripts.Global, bundle =>
+                {
+                    bundle.AddContributors(typeof(AjaxWrapperScriptContributor));
+                });
         });
 
         Configure<AbpEndpointRouterOptions>(options =>

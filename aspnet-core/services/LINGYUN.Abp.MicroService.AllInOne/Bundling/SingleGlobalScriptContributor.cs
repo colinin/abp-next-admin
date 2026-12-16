@@ -1,14 +1,8 @@
-using Volo.Abp.AspNetCore.Mvc.UI.Packages.JQuery;
+﻿using Volo.Abp.AspNetCore.Mvc.UI.Packages.JQuery;
 
 namespace LINGYUN.Abp.MicroService.AllInOne.Bundling;
 
-[DependsOn(typeof(JQueryScriptContributor))]
+[DependsOn(typeof(AjaxWrapperScriptContributor))]
 public class SingleGlobalScriptContributor : BundleContributor
 {
-    public override Task ConfigureBundleAsync(BundleConfigurationContext context)
-    {
-        context.Files.Add("/scripts/abp-wrapper.js");
-
-        return Task.CompletedTask;
-    }
 }

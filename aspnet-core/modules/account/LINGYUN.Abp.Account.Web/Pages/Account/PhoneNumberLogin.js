@@ -19,21 +19,28 @@
         abp.ui.setBusy({ busy: true });
         authService.sendPhoneSigninCode({
             phoneNumber: input.input.phoneNumber,
+        }, {
+            handleRetryAfterError(retryAfter) {
+                handleSendButtonCountDown(button, retryAfter)
+            },
         }).then(function () {
             abp.ui.clearBusy();
-            sendSmsCodeCountDown = 60;
-            sendSmsCodeTimer = setInterval(function () {
-                button.prop('disabled', true);
-                button.text(`${sendSmsCodeCountDown}`);
-                if (sendSmsCodeCountDown === 0) {
-                    clearInterval(sendSmsCodeTimer);
-                    button.prop('disabled', false);
-                    button.text(l('SendVerifyCode'));
-                }
-                sendSmsCodeCountDown--;
-            }, 1000);
+            handleSendButtonCountDown(button, 60);
         }).catch(function () {
             abp.ui.clearBusy();
         });
     });
+
+    function handleSendButtonCountDown(button, countDown) {
+        button.prop('disabled', true);
+        sendSmsCodeTimer = setInterval(function () {
+            button.text(`${countDown}`);
+            if (countDown === 0) {
+                clearInterval(sendSmsCodeTimer);
+                button.prop('disabled', false);
+                button.text(l('SendVerifyCode'));
+            }
+            countDown--;
+        }, 1000);
+    }
 });

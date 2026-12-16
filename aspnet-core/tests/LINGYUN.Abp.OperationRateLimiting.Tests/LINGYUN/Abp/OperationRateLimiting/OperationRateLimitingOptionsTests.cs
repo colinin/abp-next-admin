@@ -184,6 +184,36 @@ public class OperationRateLimitingOptionsTests
     }
 
     [Fact]
+    public void FixedWindow_Alignment_Should_Default_To_First_Request()
+    {
+        var options = CreateOptions();
+
+        options.AddPolicy("FixedAlignment", policy =>
+            policy.WithFixedWindow(TimeSpan.FromMinutes(1), 1).PartitionByParameter());
+
+        var rule = options.GetPolicy("FixedAlignment").Rules[0];
+
+        rule.GetAlignment().ShouldBe(FixedWindowAlignment.FirstRequest);
+        rule.GetPropertyOrNull("FixedWindow:Alignment").ShouldBeNull();
+
+        rule.UseUnixEpoch();
+
+        rule.GetAlignment().ShouldBe(FixedWindowAlignment.UnixEpoch);
+        rule.GetPropertyOrNull("FixedWindow:Alignment").ShouldBe("UnixEpoch");
+    }
+
+    [Fact]
+    public void AddPolicy_Should_Throw_On_Invalid_FixedWindow_Alignment()
+    {
+        var options = CreateOptions();
+
+        Should.Throw<AbpException>(() => options.AddPolicy("InvalidAlignment", policy =>
+            policy.WithFixedWindow(TimeSpan.FromMinutes(1), 1)
+                .WithProperty("FixedWindow:Alignment", "Unknown")
+                .PartitionByParameter()));
+    }
+
+    [Fact]
     public async Task Default_Static_Policy_Store_Should_Read_The_Options()
     {
         var options = CreateOptions();

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Net;
 using Volo.Abp.Http;
@@ -11,6 +12,7 @@ namespace LINGYUN.Abp.Wrapper
         public IServiceProvider ServiceProvider { get; }
         public RemoteServiceErrorInfo ErrorInfo { get; }
         public HttpStatusCode? StatusCode { get; set; }
+        public IDictionary<string, string> Headers { get; }
         public ExceptionWrapContext(
             Exception exception,
             RemoteServiceErrorInfo errorInfo,
@@ -21,6 +23,7 @@ namespace LINGYUN.Abp.Wrapper
             ErrorInfo = errorInfo;
             ServiceProvider = serviceProvider;
             StatusCode = statusCode;
+            Headers = new Dictionary<string, string>();
         }
 
         public ExceptionWrapContext WithCode(string code)
@@ -45,6 +48,18 @@ namespace LINGYUN.Abp.Wrapper
         {
             ErrorInfo.Data ??= new Dictionary<string, object>();
             ErrorInfo.Data[key] = value;
+            return this;
+        }
+
+        public ExceptionWrapContext WithData(IDictionary? data)
+        {
+            ErrorInfo.Data = data;
+            return this;
+        }
+
+        public ExceptionWrapContext WithHeader(string key, string value)
+        {
+            Headers[key] = value;
             return this;
         }
     }

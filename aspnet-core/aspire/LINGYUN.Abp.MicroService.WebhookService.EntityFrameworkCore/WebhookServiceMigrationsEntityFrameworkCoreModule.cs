@@ -1,4 +1,5 @@
-﻿using LINGYUN.Abp.Data.DbMigrator;
+using LINGYUN.Abp.OperationRateLimitingManagement.EntityFrameworkCore;
+using LINGYUN.Abp.Data.DbMigrator;
 using LINGYUN.Abp.LocalizationManagement.EntityFrameworkCore;
 using LINGYUN.Abp.Quartz.PostgresSqlInstaller;
 using LINGYUN.Abp.Saas.EntityFrameworkCore;
@@ -19,6 +20,7 @@ namespace LINGYUN.Abp.MicroService.WebhookService;
     typeof(AbpQuartzPostgresSqlInstallerModule),
     typeof(AbpSaasEntityFrameworkCoreModule),
     typeof(WebhooksManagementEntityFrameworkCoreModule),
+    typeof(AbpOperationRateLimitingManagementEntityFrameworkCoreModule),
     typeof(AbpEntityFrameworkCorePostgreSqlModule),
     typeof(AbpSettingManagementEntityFrameworkCoreModule),
     typeof(AbpPermissionManagementEntityFrameworkCoreModule),

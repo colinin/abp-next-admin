@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using LINGYUN.Abp.OperationRateLimiting.Algorithms.FixedWindow;
 using LINGYUN.Abp.OperationRateLimiting.Algorithms.SlidingWindow;
 using LINGYUN.Abp.OperationRateLimiting.Algorithms.TokenBucket;
 using Volo.Abp;
@@ -187,7 +188,11 @@ public class OperationRateLimitingPolicyBuilder
             throw new AbpException($"The maximum count of a rule in operation rate limiting policy '{Policy.Name}' cannot be negative.");
         }
 
-        if (string.Equals(rule.Algorithm, OperationRateLimitingAlgorithms.SlidingWindow, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(rule.Algorithm, OperationRateLimitingAlgorithms.FixedWindow, StringComparison.OrdinalIgnoreCase))
+        {
+            OperationRateLimitingRuleDefinitionFixedWindowExtensions.Validate(rule, Policy.Name);
+        }
+        else if (string.Equals(rule.Algorithm, OperationRateLimitingAlgorithms.SlidingWindow, StringComparison.OrdinalIgnoreCase))
         {
             OperationRateLimitingRuleDefinitionSlidingWindowExtensions.Validate(rule, Policy.Name);
         }
