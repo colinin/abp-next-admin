@@ -138,6 +138,16 @@ public class LoginModel : AccountPageModel
     {
         await IdentityUserPasskeySettingHelper.CheckEnabled(SettingProvider);
 
+        await IdentityOptions.SetAsync();
+
+        await CheckLocalLoginAsync();
+        await InitCaptchaComponent();
+        ExternalProviders = await GetExternalProviders();
+        EnableLocalLogin = await SettingProvider.IsTrueAsync(AccountSettingNames.EnableLocalLogin);
+        EnablePasskeyLogin = await IdentityUserPasskeySettingHelper.IsEnabled(SettingProvider);
+
+        IsLinkLogin = await VerifyLinkTokenAsync();
+
         var result = await SignInManager.PasskeySignInAsync(credentialJson);
 
         await IdentitySecurityLogManager.SaveAsync(new IdentitySecurityLogContext()
@@ -147,6 +157,7 @@ public class LoginModel : AccountPageModel
             UserName = CurrentUser.UserName,
         }.WithProperty("Method", "Passkey"));
 
+        ModelState.Clear();
         if (result.IsLockedOut)
         {
             return await HandleUserLockedOut();
@@ -159,18 +170,25 @@ public class LoginModel : AccountPageModel
 
         if (!result.Succeeded)
         {
-            return await HandleUserNameOrPasswordInvalid();
+            Alerts.Danger(L["PasskeyLoginFailed"]);
+            return Page();
         }
 
         if (CurrentUser.Id.HasValue)
         {
+            if (IsLinkLogin)
+            {
+                var user = await UserManager.GetByIdAsync(CurrentUser.Id.Value);
+                return await HandleLinkUserLogin(user);
+            }
+
             await IdentityDynamicClaimsPrincipalContributorCache.ClearAsync(CurrentUser.Id.Value, CurrentUser.TenantId);
         }
 
         return await RedirectSafelyAsync(ReturnUrl!, ReturnUrlHash);
     }
 
-    public async virtual Task<IActionResult> OnPostAsync(string action)
+    public async virtual Task<IActionResult> OnPostPasswordLoginAsync(string action)
     {
         ValidateModel();
         await IdentityOptions.SetAsync();
@@ -196,8 +214,6 @@ public class LoginModel : AccountPageModel
         }
 
         await ReplaceEmailToUsernameOfInputIfNeeds();
-
-        await IdentityOptions.SetAsync();
 
         IsLinkLogin = await VerifyLinkTokenAsync();
 

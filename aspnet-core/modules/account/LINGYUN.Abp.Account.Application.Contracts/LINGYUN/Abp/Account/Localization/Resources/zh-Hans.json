@@ -84,7 +84,7 @@
     "PasskeyWillBeDeletedMessage": "确定要删除通行密钥 “{0}” 吗？",
     "PasswordLogin": "密码登录",
     "PasskeyLogin": "通行密钥登录",
-    "PasskeyLoginFailed": "通行密钥登录失败!",
+    "PasskeyLoginFailed": "通行密钥验证失败,请使用其他方式登录!",
     "PasskeyLoginNotSupported": "当前浏览器不支持通行密钥!",
     "PhoneNumberLogin": "验证码登录",
     "ScanQrCodeLogin": "扫码登录",
