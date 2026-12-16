@@ -11,6 +11,10 @@
           "isIntegrationService": false,
           "apiVersion": null,
           "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogController",
+          "summary": null,
+          "remarks": null,
+          "description": null,
+          "displayName": null,
           "interfaces": [
             {
               "type": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService",
@@ -25,12 +29,18 @@
                       "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
                       "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto>",
-                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto>"
+                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto>",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -42,12 +52,18 @@
                       "type": "System.Guid",
                       "typeSimple": "string",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto",
-                    "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto"
+                    "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -59,12 +75,18 @@
                       "type": "System.Guid",
                       "typeSimple": "string",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "System.Void",
-                    "typeSimple": "System.Void"
+                    "typeSimple": "System.Void",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -76,12 +98,41 @@
                       "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDeleteManyInput",
                       "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDeleteManyInput",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "System.Void",
-                    "typeSimple": "System.Void"
+                    "typeSimple": "System.Void",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
+                  }
+                },
+                {
+                  "name": "ExportAsync",
+                  "parametersOnMethod": [
+                    {
+                      "name": "input",
+                      "typeAsString": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto, LINGYUN.Abp.Auditing.Application.Contracts",
+                      "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
+                      "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
+                      "isOptional": false,
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
+                    }
+                  ],
+                  "returnValue": {
+                    "type": "Volo.Abp.Content.IRemoteStreamContent",
+                    "typeSimple": "Volo.Abp.Content.IRemoteStreamContent",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": true
                   }
                 }
               ]
@@ -101,7 +152,10 @@
                   "type": "System.Guid",
                   "typeSimple": "string",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -115,15 +169,39 @@
                   "defaultValue": null,
                   "constraintTypes": [],
                   "bindingSourceId": "Path",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "System.Void",
-                "typeSimple": "System.Void"
+                "typeSimple": "System.Void",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                },
+                {
+                  "policy": "AbpAuditing.AuditLog.Delete",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "DeleteManyAsyncByInput": {
               "uniqueName": "DeleteManyAsyncByInput",
@@ -138,7 +216,10 @@
                   "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDeleteManyInput",
                   "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDeleteManyInput",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -152,15 +233,39 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "Body",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "System.Void",
-                "typeSimple": "System.Void"
+                "typeSimple": "System.Void",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                },
+                {
+                  "policy": "AbpAuditing.AuditLog.Delete",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetAsyncById": {
               "uniqueName": "GetAsyncById",
@@ -175,7 +280,10 @@
                   "type": "System.Guid",
                   "typeSimple": "string",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -189,15 +297,35 @@
                   "defaultValue": null,
                   "constraintTypes": [],
                   "bindingSourceId": "Path",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto",
-                "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto"
+                "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetListAsyncByInput": {
               "uniqueName": "GetListAsyncByInput",
@@ -212,7 +340,10 @@
                   "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
                   "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -226,7 +357,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -238,7 +372,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -250,7 +387,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -262,7 +402,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -274,7 +417,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -286,7 +432,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -298,7 +447,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -310,7 +462,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -322,7 +477,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -334,7 +492,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -346,7 +507,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -358,7 +522,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -370,19 +537,25 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
                   "name": "HttpStatusCode",
                   "jsonName": null,
-                  "type": "System.String",
-                  "typeSimple": "string",
+                  "type": "System.Net.HttpStatusCode?",
+                  "typeSimple": "enum?",
                   "isOptional": false,
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -394,7 +567,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -406,7 +582,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -418,15 +597,339 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto>",
-                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto>"
+                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto>",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IAuditLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
+            },
+            "ExportAsyncByInput": {
+              "uniqueName": "ExportAsyncByInput",
+              "name": "ExportAsync",
+              "httpMethod": "GET",
+              "url": "api/auditing/audit-log/export",
+              "supportedVersions": [],
+              "parametersOnMethod": [
+                {
+                  "name": "input",
+                  "typeAsString": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto, LINGYUN.Abp.Auditing.Application.Contracts",
+                  "type": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
+                  "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                }
+              ],
+              "parameters": [
+                {
+                  "nameOnMethod": "input",
+                  "name": "StartTime",
+                  "jsonName": null,
+                  "type": "System.DateTime?",
+                  "typeSimple": "string?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "EndTime",
+                  "jsonName": null,
+                  "type": "System.DateTime?",
+                  "typeSimple": "string?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "HttpMethod",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "Url",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "UserId",
+                  "jsonName": null,
+                  "type": "System.Guid?",
+                  "typeSimple": "string?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "UserName",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "ApplicationName",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "CorrelationId",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "ClientId",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "ClientIpAddress",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "MaxExecutionDuration",
+                  "jsonName": null,
+                  "type": "System.Int32?",
+                  "typeSimple": "number?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "MinExecutionDuration",
+                  "jsonName": null,
+                  "type": "System.Int32?",
+                  "typeSimple": "number?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "HasException",
+                  "jsonName": null,
+                  "type": "System.Boolean?",
+                  "typeSimple": "boolean?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "HttpStatusCode",
+                  "jsonName": null,
+                  "type": "System.Net.HttpStatusCode?",
+                  "typeSimple": "enum?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "Sorting",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "SkipCount",
+                  "jsonName": null,
+                  "type": "System.Int32",
+                  "typeSimple": "number",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "MaxResultCount",
+                  "jsonName": null,
+                  "type": "System.Int32",
+                  "typeSimple": "number",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                }
+              ],
+              "returnValue": {
+                "type": "Volo.Abp.Content.IRemoteStreamContent",
+                "typeSimple": "Volo.Abp.Content.IRemoteStreamContent",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": true
+              },
+              "allowAnonymous": false,
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                },
+                {
+                  "policy": "AbpAuditing.AuditLog.Export",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Exporter.IExporterAppService<LINGYUN.Abp.Auditing.AuditLogs.AuditLogDto,LINGYUN.Abp.Auditing.AuditLogs.AuditLogGetByPagedDto>",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             }
           }
         },
@@ -437,6 +940,10 @@
           "isIntegrationService": false,
           "apiVersion": null,
           "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangesController",
+          "summary": null,
+          "remarks": null,
+          "description": null,
+          "displayName": null,
           "interfaces": [
             {
               "type": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService",
@@ -451,12 +958,18 @@
                       "type": "System.Guid",
                       "typeSimple": "string",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto",
-                    "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto"
+                    "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -468,12 +981,18 @@
                       "type": "System.Guid",
                       "typeSimple": "string",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto",
-                    "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto"
+                    "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -485,12 +1004,18 @@
                       "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
                       "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto>",
-                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto>"
+                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto>",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -502,12 +1027,41 @@
                       "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetWithUsernameDto",
                       "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetWithUsernameDto",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "Volo.Abp.Application.Dtos.ListResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto>",
-                    "typeSimple": "Volo.Abp.Application.Dtos.ListResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto>"
+                    "typeSimple": "Volo.Abp.Application.Dtos.ListResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto>",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
+                  }
+                },
+                {
+                  "name": "ExportAsync",
+                  "parametersOnMethod": [
+                    {
+                      "name": "input",
+                      "typeAsString": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto, LINGYUN.Abp.Auditing.Application.Contracts",
+                      "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
+                      "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
+                      "isOptional": false,
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
+                    }
+                  ],
+                  "returnValue": {
+                    "type": "Volo.Abp.Content.IRemoteStreamContent",
+                    "typeSimple": "Volo.Abp.Content.IRemoteStreamContent",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": true
                   }
                 }
               ]
@@ -527,7 +1081,10 @@
                   "type": "System.Guid",
                   "typeSimple": "string",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -541,15 +1098,35 @@
                   "defaultValue": null,
                   "constraintTypes": [],
                   "bindingSourceId": "Path",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto",
-                "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto"
+                "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetListAsyncByInput": {
               "uniqueName": "GetListAsyncByInput",
@@ -564,7 +1141,10 @@
                   "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
                   "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -578,7 +1158,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -590,7 +1173,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -602,19 +1188,25 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
                   "name": "ChangeType",
                   "jsonName": null,
-                  "type": "System.String",
-                  "typeSimple": "string",
+                  "type": "Volo.Abp.Auditing.EntityChangeType?",
+                  "typeSimple": "enum?",
                   "isOptional": false,
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -626,7 +1218,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -638,7 +1233,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -650,7 +1248,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -662,7 +1263,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -674,15 +1278,35 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto>",
-                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto>"
+                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto>",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetWithUsernameAsyncById": {
               "uniqueName": "GetWithUsernameAsyncById",
@@ -697,7 +1321,10 @@
                   "type": "System.Guid",
                   "typeSimple": "string",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -711,15 +1338,35 @@
                   "defaultValue": null,
                   "constraintTypes": [],
                   "bindingSourceId": "Path",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto",
-                "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto"
+                "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetWithUsernameAsyncByInput": {
               "uniqueName": "GetWithUsernameAsyncByInput",
@@ -734,7 +1381,10 @@
                   "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetWithUsernameDto",
                   "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetWithUsernameDto",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -748,7 +1398,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -760,15 +1413,219 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "Volo.Abp.Application.Dtos.ListResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto>",
-                "typeSimple": "Volo.Abp.Application.Dtos.ListResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto>"
+                "typeSimple": "Volo.Abp.Application.Dtos.ListResultDto<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeWithUsernameDto>",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.AuditLogs.IEntityChangesAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
+            },
+            "ExportAsyncByInput": {
+              "uniqueName": "ExportAsyncByInput",
+              "name": "ExportAsync",
+              "httpMethod": "GET",
+              "url": "api/auditing/entity-changes/export",
+              "supportedVersions": [],
+              "parametersOnMethod": [
+                {
+                  "name": "input",
+                  "typeAsString": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto, LINGYUN.Abp.Auditing.Application.Contracts",
+                  "type": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
+                  "typeSimple": "LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                }
+              ],
+              "parameters": [
+                {
+                  "nameOnMethod": "input",
+                  "name": "AuditLogId",
+                  "jsonName": null,
+                  "type": "System.Guid?",
+                  "typeSimple": "string?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "StartTime",
+                  "jsonName": null,
+                  "type": "System.DateTime?",
+                  "typeSimple": "string?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "EndTime",
+                  "jsonName": null,
+                  "type": "System.DateTime?",
+                  "typeSimple": "string?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "ChangeType",
+                  "jsonName": null,
+                  "type": "Volo.Abp.Auditing.EntityChangeType?",
+                  "typeSimple": "enum?",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "EntityId",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "EntityTypeFullName",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "Sorting",
+                  "jsonName": null,
+                  "type": "System.String",
+                  "typeSimple": "string",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "SkipCount",
+                  "jsonName": null,
+                  "type": "System.Int32",
+                  "typeSimple": "number",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                },
+                {
+                  "nameOnMethod": "input",
+                  "name": "MaxResultCount",
+                  "jsonName": null,
+                  "type": "System.Int32",
+                  "typeSimple": "number",
+                  "isOptional": false,
+                  "defaultValue": null,
+                  "constraintTypes": null,
+                  "bindingSourceId": "ModelBinding",
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
+                }
+              ],
+              "returnValue": {
+                "type": "Volo.Abp.Content.IRemoteStreamContent",
+                "typeSimple": "Volo.Abp.Content.IRemoteStreamContent",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": true
+              },
+              "allowAnonymous": false,
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.AuditLog",
+                  "roles": null
+                },
+                {
+                  "policy": "AbpAuditing.AuditLog.Export",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Exporter.IExporterAppService<LINGYUN.Abp.Auditing.AuditLogs.EntityChangeDto,LINGYUN.Abp.Auditing.AuditLogs.EntityChangeGetByPagedDto>",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             }
           }
         },
@@ -779,6 +1636,10 @@
           "isIntegrationService": false,
           "apiVersion": null,
           "type": "LINGYUN.Abp.Auditing.Logging.LogController",
+          "summary": null,
+          "remarks": null,
+          "description": null,
+          "displayName": null,
           "interfaces": [
             {
               "type": "LINGYUN.Abp.Auditing.Logging.ILogAppService",
@@ -793,12 +1654,18 @@
                       "type": "System.String",
                       "typeSimple": "string",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "LINGYUN.Abp.Auditing.Logging.LogDto",
-                    "typeSimple": "LINGYUN.Abp.Auditing.Logging.LogDto"
+                    "typeSimple": "LINGYUN.Abp.Auditing.Logging.LogDto",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -810,12 +1677,18 @@
                       "type": "LINGYUN.Abp.Auditing.Logging.LogGetByPagedDto",
                       "typeSimple": "LINGYUN.Abp.Auditing.Logging.LogGetByPagedDto",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.Logging.LogDto>",
-                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.Logging.LogDto>"
+                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.Logging.LogDto>",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 }
               ]
@@ -835,7 +1708,10 @@
                   "type": "System.String",
                   "typeSimple": "string",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -849,15 +1725,35 @@
                   "defaultValue": null,
                   "constraintTypes": [],
                   "bindingSourceId": "Path",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "LINGYUN.Abp.Auditing.Logging.LogDto",
-                "typeSimple": "LINGYUN.Abp.Auditing.Logging.LogDto"
+                "typeSimple": "LINGYUN.Abp.Auditing.Logging.LogDto",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.Logging.ILogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.SystemLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.Logging.ILogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetListAsyncByInput": {
               "uniqueName": "GetListAsyncByInput",
@@ -872,7 +1768,10 @@
                   "type": "LINGYUN.Abp.Auditing.Logging.LogGetByPagedDto",
                   "typeSimple": "LINGYUN.Abp.Auditing.Logging.LogGetByPagedDto",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -886,7 +1785,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -898,19 +1800,25 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
                   "name": "Level",
                   "jsonName": null,
-                  "type": "System.String",
-                  "typeSimple": "string",
+                  "type": "Microsoft.Extensions.Logging.LogLevel?",
+                  "typeSimple": "enum?",
                   "isOptional": false,
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -922,7 +1830,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -934,7 +1845,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -946,7 +1860,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -958,7 +1875,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -970,7 +1890,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -982,7 +1905,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -994,7 +1920,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1006,7 +1935,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1018,7 +1950,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1030,7 +1965,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1042,7 +1980,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1054,7 +1995,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1066,15 +2010,35 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.Logging.LogDto>",
-                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.Logging.LogDto>"
+                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.Logging.LogDto>",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.Logging.ILogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.SystemLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.Logging.ILogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             }
           }
         },
@@ -1085,6 +2049,10 @@
           "isIntegrationService": false,
           "apiVersion": null,
           "type": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogController",
+          "summary": null,
+          "remarks": null,
+          "description": null,
+          "displayName": null,
           "interfaces": [
             {
               "type": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService",
@@ -1099,12 +2067,18 @@
                       "type": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogGetByPagedDto",
                       "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogGetByPagedDto",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto>",
-                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto>"
+                    "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto>",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -1116,12 +2090,18 @@
                       "type": "System.Guid",
                       "typeSimple": "string",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto",
-                    "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto"
+                    "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -1133,12 +2113,18 @@
                       "type": "System.Guid",
                       "typeSimple": "string",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "System.Void",
-                    "typeSimple": "System.Void"
+                    "typeSimple": "System.Void",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 },
                 {
@@ -1150,12 +2136,18 @@
                       "type": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDeleteManyInput",
                       "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDeleteManyInput",
                       "isOptional": false,
-                      "defaultValue": null
+                      "defaultValue": null,
+                      "summary": null,
+                      "description": null,
+                      "displayName": null
                     }
                   ],
                   "returnValue": {
                     "type": "System.Void",
-                    "typeSimple": "System.Void"
+                    "typeSimple": "System.Void",
+                    "summary": null,
+                    "contentTypes": null,
+                    "isRemoteStream": false
                   }
                 }
               ]
@@ -1175,7 +2167,10 @@
                   "type": "System.Guid",
                   "typeSimple": "string",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -1189,15 +2184,39 @@
                   "defaultValue": null,
                   "constraintTypes": [],
                   "bindingSourceId": "Path",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "System.Void",
-                "typeSimple": "System.Void"
+                "typeSimple": "System.Void",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.SecurityLog",
+                  "roles": null
+                },
+                {
+                  "policy": "AbpAuditing.SecurityLog.Delete",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "DeleteManyAsyncByInput": {
               "uniqueName": "DeleteManyAsyncByInput",
@@ -1212,7 +2231,10 @@
                   "type": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDeleteManyInput",
                   "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDeleteManyInput",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -1226,15 +2248,39 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "Body",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "System.Void",
-                "typeSimple": "System.Void"
+                "typeSimple": "System.Void",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.SecurityLog",
+                  "roles": null
+                },
+                {
+                  "policy": "AbpAuditing.SecurityLog.Delete",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetAsyncById": {
               "uniqueName": "GetAsyncById",
@@ -1249,7 +2295,10 @@
                   "type": "System.Guid",
                   "typeSimple": "string",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -1263,15 +2312,35 @@
                   "defaultValue": null,
                   "constraintTypes": [],
                   "bindingSourceId": "Path",
-                  "descriptorName": ""
+                  "descriptorName": "",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto",
-                "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto"
+                "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.SecurityLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             },
             "GetListAsyncByInput": {
               "uniqueName": "GetListAsyncByInput",
@@ -1286,7 +2355,10 @@
                   "type": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogGetByPagedDto",
                   "typeSimple": "LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogGetByPagedDto",
                   "isOptional": false,
-                  "defaultValue": null
+                  "defaultValue": null,
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "parameters": [
@@ -1300,7 +2372,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1312,7 +2387,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1324,7 +2402,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1336,7 +2417,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1348,7 +2432,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1360,7 +2447,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1372,7 +2462,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1384,7 +2477,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1396,7 +2492,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1408,7 +2507,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1420,7 +2522,10 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 },
                 {
                   "nameOnMethod": "input",
@@ -1432,15 +2537,35 @@
                   "defaultValue": null,
                   "constraintTypes": null,
                   "bindingSourceId": "ModelBinding",
-                  "descriptorName": "input"
+                  "descriptorName": "input",
+                  "summary": null,
+                  "description": null,
+                  "displayName": null
                 }
               ],
               "returnValue": {
                 "type": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto>",
-                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto>"
+                "typeSimple": "Volo.Abp.Application.Dtos.PagedResultDto<LINGYUN.Abp.Auditing.SecurityLogs.SecurityLogDto>",
+                "summary": null,
+                "contentTypes": [
+                  "text/plain",
+                  "application/json",
+                  "text/json"
+                ],
+                "isRemoteStream": false
               },
               "allowAnonymous": false,
-              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService"
+              "authorizeDatas": [
+                {
+                  "policy": "AbpAuditing.SecurityLog",
+                  "roles": null
+                }
+              ],
+              "implementFrom": "LINGYUN.Abp.Auditing.SecurityLogs.ISecurityLogAppService",
+              "summary": null,
+              "remarks": null,
+              "description": null,
+              "displayName": null
             }
           }
         }
