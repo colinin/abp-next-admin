@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Content;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Http.Client;
 using Volo.Abp.Http.Client.ClientProxying;
@@ -46,6 +47,14 @@ public partial class EntityChangesClientProxy : ClientProxyBase<IEntityChangesAp
         return await RequestAsync<ListResultDto<EntityChangeWithUsernameDto>>(nameof(GetWithUsernameAsync), new ClientProxyRequestTypeValue
         {
             { typeof(EntityChangeGetWithUsernameDto), input }
+        });
+    }
+
+    public virtual async Task<IRemoteStreamContent> ExportAsync(EntityChangeGetByPagedDto input)
+    {
+        return await RequestAsync<IRemoteStreamContent>(nameof(ExportAsync), new ClientProxyRequestTypeValue
+        {
+            { typeof(EntityChangeGetByPagedDto), input }
         });
     }
 }

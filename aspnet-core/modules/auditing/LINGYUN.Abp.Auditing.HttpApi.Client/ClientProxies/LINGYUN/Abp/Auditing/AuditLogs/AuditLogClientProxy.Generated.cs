@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Application.Dtos;
+using Volo.Abp.Content;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Http.Client;
 using Volo.Abp.Http.Client.ClientProxying;
@@ -44,6 +45,14 @@ public partial class AuditLogClientProxy : ClientProxyBase<IAuditLogAppService>,
     public virtual async Task<PagedResultDto<AuditLogDto>> GetListAsync(AuditLogGetByPagedDto input)
     {
         return await RequestAsync<PagedResultDto<AuditLogDto>>(nameof(GetListAsync), new ClientProxyRequestTypeValue
+        {
+            { typeof(AuditLogGetByPagedDto), input }
+        });
+    }
+
+    public virtual async Task<IRemoteStreamContent> ExportAsync(AuditLogGetByPagedDto input)
+    {
+        return await RequestAsync<IRemoteStreamContent>(nameof(ExportAsync), new ClientProxyRequestTypeValue
         {
             { typeof(AuditLogGetByPagedDto), input }
         });
