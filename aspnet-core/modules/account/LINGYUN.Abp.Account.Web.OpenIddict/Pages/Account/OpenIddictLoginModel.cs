@@ -49,14 +49,14 @@ namespace LINGYUN.Abp.Account.Web.OpenIddict.Pages.Account
             return await base.OnGetAsync();
         }
 
-        public async override Task<IActionResult> OnPostAsync(string action)
+        public async override Task<IActionResult> OnPostPasswordLoginAsync(string action)
         {
             if (action == "Cancel")
             {
                 return await OnCancelLogin(action);
             }
 
-            return await base.OnPostAsync(action);
+            return await base.OnPostPasswordLoginAsync(action);
         }
 
         public async override Task<IActionResult> OnPostExternalLogin(string provider)

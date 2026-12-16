@@ -84,7 +84,7 @@
     "PasskeyWillBeDeletedMessage": "Are you sure you want to delete passkey \"{0}\"?",
     "PasswordLogin": "Login with password",
     "PasskeyLogin": "Passkey Login",
-    "PasskeyLoginFailed": "Passkey login failed!",
+    "PasskeyLoginFailed": "Passkey verification failed, please log in using another method!",
     "PasskeyLoginNotSupported": "The current browser does not support passkeys!",
     "PhoneNumberLogin": "Login with phone",
     "ScanQrCodeLogin": "Login with scan",
