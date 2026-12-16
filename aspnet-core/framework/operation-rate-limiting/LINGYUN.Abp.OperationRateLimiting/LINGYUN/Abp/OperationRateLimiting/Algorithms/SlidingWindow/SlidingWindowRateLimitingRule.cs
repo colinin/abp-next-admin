@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -94,7 +94,7 @@ public class SlidingWindowRateLimitingRule : OperationRateLimitingRuleBase
         segments.Sort((left, right) => left.StartUnixMs.CompareTo(right.StartUnixMs));
         segments.RemoveAll(segment => segment.StartUnixMs > currentSegmentStartMs);
 
-        if (segments.Count == 0 || segments[^1].StartUnixMs != currentSegmentStartMs)
+        if (segments.Count == 0 || segments[segments.Count - 1].StartUnixMs != currentSegmentStartMs)
         {
             segments.Add(new SlidingWindowSegment(currentSegmentStartMs, 0));
         }
@@ -109,7 +109,10 @@ public class SlidingWindowRateLimitingRule : OperationRateLimitingRuleBase
 
         if (allowed && consume)
         {
-            segments[^1] = new SlidingWindowSegment(segments[^1].StartUnixMs, segments[^1].Count + 1);
+            var lastIndex = segments.Count - 1;
+            segments[lastIndex] = new SlidingWindowSegment(
+                segments[lastIndex].StartUnixMs,
+                segments[lastIndex].Count + 1);
             total++;
         }
 
