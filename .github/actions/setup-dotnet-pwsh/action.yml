@@ -16,3 +16,10 @@ runs:
           sudo apt-get update
           sudo apt-get install -y powershell
         fi
+
+    - name: Setup Abp Cli
+      shell: bash
+      run: |
+        if ! command -v abp >/dev/null 2>&1; then
+          dotnet tool install -g volo.abp.cli --version 10.7.0
+        fi
