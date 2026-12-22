@@ -17,8 +17,10 @@ using Volo.Abp;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Caching;
 using Volo.Abp.Clients;
+using Volo.Abp.DistributedLocking;
 using Volo.Abp.Identity;
 using Volo.Abp.Settings;
+using Volo.Abp.Uow;
 using Volo.Abp.Validation;
 using IIdentityUserRepository = LINGYUN.Abp.Identity.IIdentityUserRepository;
 
@@ -33,6 +35,7 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
     protected AbpWeChatMiniProgramOptionsFactory MiniProgramOptionsFactory { get; }
     protected IDistributedCache<SecurityTokenCacheItem> SecurityTokenCache { get; }
     protected IAccountEmailSecurityCodeSender EmailSecurityCodeSender { get; }
+    protected IAbpDistributedLock DistributedLock => LazyServiceProvider.LazyGetRequiredService<IAbpDistributedLock>();
 
     public AccountAppService(
         IWeChatOpenIdFinder weChatOpenIdFinder,
@@ -257,23 +260,9 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
             throw new UserFriendlyException(L["InvalidVerifyCode"]);
         }
         await IdentityOptions.SetAsync();
-        // 传递 isConfirmed 用户必须是已确认过手机号的
+        await VerifyPhoneResetPasswordCodeAsync(input);
+        // 验证时的工作单元已经结束, 重新读取用户
         var user = await GetUserByPhoneNumberAsync(input.PhoneNumber, isConfirmed: true);
-        // 外部认证用户不允许修改密码
-        if (user.IsExternal)
-        {
-            throw new BusinessException(code: Volo.Abp.Identity.IdentityErrorCodes.ExternalUserPasswordChange);
-        }
-        // 验证二次认证码
-        if (!await UserManager.VerifyUserTokenAsync(
-            user,
-            TokenOptions.DefaultPhoneProvider,
-            UserTwoFactorTokenProviderConsts.PhoneResetPasswordPurpose,
-            input.Code))
-        {
-            // 验证码无效
-            throw new UserFriendlyException(L["InvalidVerifyCode"]);
-        }
         // 生成真正的重置密码Token
         var resetPwdToken = await UserManager.GeneratePasswordResetTokenAsync(user);
         // 重置密码
@@ -290,6 +279,50 @@ public class AccountAppService : AccountApplicationServiceBase, IAccountAppServi
                 Identity = "Account",
                 UserName = user.UserName
             });
+    }
+
+    protected async virtual Task VerifyPhoneResetPasswordCodeAsync(PhoneResetPasswordDto input)
+    {
+        // 同一号码逐个验证, 避免并发提交绕过失败计数
+        await using var handle = await DistributedLock.TryAcquireAsync(
+            $"AccountPhoneCode:{CurrentTenant.Id}:{input.PhoneNumber}", TimeSpan.FromSeconds(5));
+        if (handle == null)
+        {
+            throw new UserFriendlyException(L["InvalidVerifyCode"]);
+        }
+
+        // 失败次数单独提交, 不随下面抛出的异常回滚
+        using var unitOfWork = UnitOfWorkManager.Begin(requiresNew: true, isTransactional: true);
+
+        // 传递 isConfirmed 用户必须是已确认过手机号的
+        var user = await GetUserByPhoneNumberAsync(input.PhoneNumber, isConfirmed: true);
+        // 外部认证用户不允许修改密码
+        if (user.IsExternal)
+        {
+            throw new BusinessException(code: Volo.Abp.Identity.IdentityErrorCodes.ExternalUserPasswordChange);
+        }
+        // 先检查锁定再验证, 锁定期间不透露验证码是否正确
+        if (await UserManager.IsLockedOutAsync(user))
+        {
+            throw new UserFriendlyException(L["UserLockedOutMessage"]);
+        }
+
+        // 验证二次认证码
+        var verified = await UserManager.VerifyUserTokenAsync(
+            user,
+            TokenOptions.DefaultPhoneProvider,
+            UserTwoFactorTokenProviderConsts.PhoneResetPasswordPurpose,
+            input.Code);
+        (verified
+            ? await UserManager.ResetAccessFailedCountAsync(user)
+            : await UserManager.AccessFailedAsync(user)).CheckErrors();
+        await unitOfWork.CompleteAsync();
+
+        if (!verified)
+        {
+            // 验证码无效
+            throw new UserFriendlyException(L["InvalidVerifyCode"]);
+        }
     }
 
     public async virtual Task SendPhoneSigninCodeAsync(SendPhoneSigninCodeDto input)
