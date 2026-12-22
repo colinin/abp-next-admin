@@ -243,7 +243,7 @@ public class LoginModel : AccountPageModel
 
         if (result.IsNotAllowed)
         {
-            return await HandleUserNotAllowed();
+            return await HandlePasswordUserNotAllowed();
         }
 
         if (!result.Succeeded)
@@ -495,6 +495,30 @@ public class LoginModel : AccountPageModel
             linkTenantId = LinkTenantId,
             linkToken = LinkToken,
         });
+    }
+
+    protected async virtual Task<IActionResult> HandlePasswordUserNotAllowed()
+    {
+        // SignInManager 在检查锁定状态和密码之前就拒绝了这些用户, 需要在此处补上
+        var notAllowedUser = await GetIdentityUserAsync(Input.UserNameOrEmailAddress);
+        if (notAllowedUser != null)
+        {
+            if (await UserManager.IsLockedOutAsync(notAllowedUser))
+            {
+                return await HandleUserLockedOut();
+            }
+
+            if (!await UserManager.CheckPasswordAsync(notAllowedUser, Input.Password))
+            {
+                (await UserManager.AccessFailedAsync(notAllowedUser)).CheckErrors();
+
+                return await UserManager.IsLockedOutAsync(notAllowedUser)
+                    ? await HandleUserLockedOut()
+                    : await HandleUserNameOrPasswordInvalid();
+            }
+        }
+
+        return await HandleUserNotAllowed();
     }
 
     protected async virtual Task<IActionResult> HandleUserNotAllowed()
