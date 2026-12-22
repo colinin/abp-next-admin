@@ -1,5 +1,6 @@
 using LINGYUN.Abp.Identity.Settings;
 using Microsoft.Extensions.Logging.Abstractions;
+using Volo.Abp;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.DistributedLocking;
 using Volo.Abp.Domain.Entities.Events.Distributed;
@@ -81,25 +82,25 @@ public class IdentitySessionAccessEventHandler :
     [UnitOfWork]
     public async virtual Task HandleEventAsync(IdentityUserSessionPasswordChangedEto eventData)
     {
-        if (!eventData.SessionId.IsNullOrWhiteSpace() &&
-            Guid.TryParse(eventData.SessionId, out var exceptSessionId))
+        // 用户密码更新使会话过期, 同一用户排队处理, 不同用户互不影响
+        var lockKey = $"{nameof(IdentitySessionAccessEventHandler)}_{nameof(IdentityUserSessionPasswordChangedEto)}_{eventData.Id}";
+        await using var handle = await DistributedLock.TryAcquireAsync(lockKey, TimeSpan.FromSeconds(30));
+        if (handle == null)
         {
-            // 用户密码更新使会话过期
-            var lockKey = $"{nameof(IdentitySessionAccessEventHandler)}_{nameof(IdentityUserSessionPasswordChangedEto)}";
-            await using var handle = await DistributedLock.TryAcquireAsync(lockKey);
-
-            Logger.LogDebug($"Lock is acquired for {lockKey}");
-
-            if (handle == null)
-            {
-                Logger.LogDebug($"Handle is null because of the locking for : {lockKey}");
-                return;
-            }
-
-            Logger.LogDebug("Due to the password update of user {Id}, all sessions have been revoked.", eventData.Id);
-
-            await IdentitySessionStore.RevokeAllAsync(eventData.Id, exceptSessionId);
+            // 不能静默跳过, 否则旧会话仍然有效
+            throw new AbpException($"Could not acquire the lock {lockKey} to revoke the sessions.");
         }
+
+        Logger.LogDebug("Due to the password update of user {Id}, all sessions have been revoked.", eventData.Id);
+
+        // 仅保留用户本人发起修改的会话; 忘记密码重置(没有会话)或由他人修改时全部撤销
+        var session = eventData.SessionId.IsNullOrWhiteSpace()
+            ? null
+            : await IdentitySessionStore.FindAsync(eventData.SessionId);
+
+        await IdentitySessionStore.RevokeAllAsync(
+            eventData.Id,
+            session?.UserId == eventData.Id ? session.Id : null);
     }
 
     [UnitOfWork]
