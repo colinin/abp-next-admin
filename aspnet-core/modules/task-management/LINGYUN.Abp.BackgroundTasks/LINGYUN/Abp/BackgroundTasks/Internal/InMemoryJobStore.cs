@@ -58,6 +58,7 @@ internal class InMemoryJobStore : IJobStore, ISingletonDependency
         var jobs = _memoryJobStore
             .Where(x => !x.IsAbandoned)
             .Where(x => x.JobType != JobType.Period && status.Contains(x.Status))
+            .Where(x => x.BeginTime <= now)
             .Where(x => (x.MaxCount == 0 || x.TriggerCount < x.MaxCount) || (x.MaxTryCount == 0 || x.TryCount < x.MaxTryCount))
             .OrderByDescending(x => x.Priority)
             .ThenBy(x => x.TryCount)

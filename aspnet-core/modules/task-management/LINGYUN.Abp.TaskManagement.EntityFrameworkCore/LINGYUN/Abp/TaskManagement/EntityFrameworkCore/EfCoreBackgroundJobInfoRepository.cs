@@ -102,8 +102,10 @@ public class EfCoreBackgroundJobInfoRepository :
         int maxResultCount,
         CancellationToken cancellationToken = default)
     {
+        var now = Clock.Now;
         return await (await GetDbSetAsync())
             .Where(new BackgroundJobInfoWaitingSpecification().ToExpression())
+            .Where(x => x.BeginTime <= now)
             .OrderByDescending(x => x.Priority)
             .ThenBy(x => x.TryCount)
             .ThenBy(x => x.NextRunTime)
