@@ -111,15 +111,7 @@ public class AbpIdentityUserManager : IdentityUserManager
 
         result.CheckErrors();
 
-        var currentUser = ServiceProvider.GetService<ICurrentUser>();
-
-        await DistributedEventBus.PublishAsync(new IdentityUserSessionPasswordChangedEto
-        {
-            Id = user.Id,
-            TenantId = user.TenantId,
-            Email = user.Email,
-            SessionId = currentUser?.FindSessionId(),
-        });
+        await PublishPasswordChangedAsync(user);
 
         return result;
     }
@@ -130,6 +122,25 @@ public class AbpIdentityUserManager : IdentityUserManager
 
         result.CheckErrors();
 
+        await PublishPasswordChangedAsync(user);
+
+        return result;
+    }
+
+    public async override Task<IdentityResult> AddPasswordAsync(IdentityUser user, string password)
+    {
+        var result = await base.AddPasswordAsync(user, password);
+
+        if (result.Succeeded)
+        {
+            await PublishPasswordChangedAsync(user);
+        }
+
+        return result;
+    }
+
+    protected async virtual Task PublishPasswordChangedAsync(IdentityUser user)
+    {
         var currentUser = ServiceProvider.GetService<ICurrentUser>();
 
         await DistributedEventBus.PublishAsync(new IdentityUserSessionPasswordChangedEto
@@ -139,8 +150,6 @@ public class AbpIdentityUserManager : IdentityUserManager
             Email = user.Email,
             SessionId = currentUser?.FindSessionId(),
         });
-
-        return result;
     }
 
     public async override Task<bool> GetTwoFactorEnabledAsync(IdentityUser user)
