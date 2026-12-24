@@ -89,7 +89,7 @@ public class PostgresSqlQuartzSqlInstaller : IQuartzSqlInstaller
 
             for (var index = 0; index < _installerOptions.InstallTables.Count; index++)
             {
-                command.Parameters.AddWithValue($"@Table_{index}", $"{tablePrefix}{_installerOptions.InstallTables[index]}");
+                command.Parameters.AddWithValue($"@Table_{index}", $"{tablePrefix}{_installerOptions.InstallTables[index]}".ToLowerInvariant());
             }
 
             var rowsAffects = await command.ExecuteScalarAsync() as long?;
