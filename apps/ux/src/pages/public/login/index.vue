@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { ABP_ENVIRONMENT, container } from '@abp/core'
 import { useAuth } from '@/hooks/useAuth'
-import { useNativeTheme } from '@/hooks/useTheme'
 
 definePage({
   style: {
@@ -21,7 +20,6 @@ const {
   restoreSession,
   takeOAuthCallbackUrl,
 } = useAuth()
-useNativeTheme()
 const environment = container.resolve(ABP_ENVIRONMENT)
 const phase = ref<LoginPhase>('checking')
 const errorMessage = ref('')

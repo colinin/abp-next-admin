@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTheme } from '@/hooks/useTheme'
+import { useTheme } from '@abp/theme'
 
 const { theme, themeVars } = useTheme()
 const pageStyle =

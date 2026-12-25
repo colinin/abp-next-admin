@@ -1,6 +1,6 @@
 # ABP
 
-`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packages/*` 是独立编译的包，当前包含 `packages/account`（`@abp/account`）、`packages/components`（`@abp/components`）、`packages/core`（`@abp/core`）与 `packages/oauth`（`@abp/oauth`）。宿主提供基于 OIDC Authorization Code + PKCE 的 SSO 登录页、路由守卫与 Wot UI 主题系统。
+`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packages/*` 是独立编译的包，当前包含 `packages/account`（`@abp/account`）、`packages/components`（`@abp/components`）、`packages/core`（`@abp/core`）、`packages/oauth`（`@abp/oauth`）与 `packages/theme`（`@abp/theme`）。宿主提供基于 OIDC Authorization Code + PKCE 的 SSO 登录页、路由守卫与 Wot UI 主题系统。
 
 ![Wot UI SSO 登录页浅色主题](./docs/preview-login-light.png)
 
@@ -10,16 +10,16 @@
 
 ### 包组织风格
 
-| 约定                                                                                                                                   | 在本工程中的落地                                                                                                                                                                  |
-| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 根工作区以 `packages/*` 组织独立包                                                                                                     | `pnpm-workspace.yaml` 只登记 `packages/*`，根包是 `abp`                                                                                                                           |
-| 包使用 `@abp/<capability>` 或 `@abp/ng.<capability>` 命名                                                                              | `@abp/account`、`@abp/components`、`@abp/core` 与独立 OAuth 模块 `@abp/oauth`                                                                                                     |
-| 包的 `package.json` 描述完整的 npm 元信息：`name`、`version`、`license`、`repository.directory`、`keywords`、`main` / `types`、`files` | `packages/account`、`packages/components`、`packages/core` 与 `packages/oauth` 都使用相同结构，并各自维护 `README.md`                                                             |
-| 源码以 `src/public-api.ts` 作为唯一出口，实现按职责放在 `src/lib/*`                                                                    | 每个 pack 的 `src/public-api.ts` 重导出自身 `lib/*`，OAuth 通过 `@abp/core` 复用容器与存储                                                                                        |
-| 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析                                                              |
-| 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packages` 输出 `packages/account/dist`、`packages/components/dist`、`packages/core/dist` 与 `packages/oauth/dist`；单测放在 `src/lib/*/*.spec.ts`；包文档与根文档分开维护 |
+| 约定                                                                                                                                   | 在本工程中的落地                                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 根工作区以 `packages/*` 组织独立包                                                                                                     | `pnpm-workspace.yaml` 只登记 `packages/*`，根包是 `abp`                                                                                                                                                   |
+| 包使用 `@abp/<capability>` 或 `@abp/ng.<capability>` 命名                                                                              | `@abp/account`、`@abp/components`、`@abp/core`、独立 OAuth 模块 `@abp/oauth` 与主题模块 `@abp/theme`                                                                                                      |
+| 包的 `package.json` 描述完整的 npm 元信息：`name`、`version`、`license`、`repository.directory`、`keywords`、`main` / `types`、`files` | `packages/account`、`packages/components`、`packages/core`、`packages/oauth` 与 `packages/theme` 都使用相同结构，并各自维护 `README.md`                                                                   |
+| 源码以 `src/public-api.ts` 作为唯一出口，实现按职责放在 `src/lib/*`                                                                    | 每个 pack 的 `src/public-api.ts` 重导出自身 `lib/*`，OAuth 通过 `@abp/core` 复用容器与存储                                                                                                                |
+| 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析                                                                                      |
+| 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packages` 输出 `packages/account/dist`、`packages/components/dist`、`packages/core/dist`、`packages/oauth/dist` 与 `packages/theme/dist`；单测放在 `src/lib/**/*.spec.ts`；包文档与根文档分开维护 |
 
-当前有四个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
+当前有五个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC，`packages/theme` 提供 Wot 主题变量、系统主题监听与原生主题同步。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`、`./theme`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
 
 ### 工程配置
 
@@ -29,7 +29,7 @@
 - Oxlint + Oxfmt 代替 ESLint / Prettier；
 - uni-helper 插件组合：manifest、components、pages、bundle-optimizer、`@uni-ku/root`；
 - UnoCSS 插件、依赖与配置继续保留；当前页面不编写 UnoCSS 类，样式统一使用 Wot 组件；
-- `App.ku.vue` 通过 `wd-config-provider` 包裹 `KuRootView`，应用 `styles/` 中的 light / dark 主题。
+- `App.ku.vue` 通过 `wd-config-provider` 包裹 `KuRootView`，应用 `@abp/theme` 提供的 light / dark 主题。
 
 ### VS Code 与 Wot UI 类型提示
 
@@ -118,11 +118,11 @@ username 依次读取 `preferred_username` / `unique_name` / `username`。租户
 
 ### 主题与精简页面
 
-- `src/styles/light.ts`、`dark.ts` 分别导出 `ConfigProviderThemeVars` 类型的 `lightThemeVars` / `darkThemeVars`，`src/styles/index.ts` 汇总为 `themeVarsByMode`；两个主题都配置 `cellIconSpacingRight: '12px'`，让使用 Wot `wd-cell__prefix` 的图标与文本保持 12px 间距；
-- `src/hooks/useTheme.ts` 维护跨平台共享主题状态：统一通过 `uni.getSystemInfoSync().theme` 读取系统主题，并用 `uni.onThemeChange()` 监听；不使用 `window` 特性与 `#ifdef H5` 条件编译；主题偏好 `themePreference` 支持 `light` / `dark` / `system`（默认 `system`），设置页确认后调用 `setThemePreference()` 把偏好持久化到 `uni` 存储的 `abp.theme`；只有选择“跟随系统”时，实际 `theme` 才随系统主题变化；
+- `packages/theme/src/lib/styles/light.ts`、`dark.ts` 分别导出 `ConfigProviderThemeVars` 类型的 `lightThemeVars` / `darkThemeVars`，`styles/index.ts` 汇总为 `themeVarsByMode`；两个主题都配置 `cellIconSpacingRight: '12px'`，让使用 Wot `wd-cell__prefix` 的图标与文本保持 12px 间距；
+- `packages/theme/src/lib/theme-store.ts` 的 `createThemeStore()` 在闭包内维护跨平台共享主题状态：统一通过 `uni.getSystemInfoSync().theme` 读取系统主题，并用 `uni.onThemeChange()` 监听；不使用 `window` 特性与 `#ifdef H5` 条件编译；主题偏好 `themePreference` 支持 `light` / `dark` / `system`（默认 `system`），设置页确认后调用 `setThemePreference()` 把偏好持久化到 `uni` 存储的 `abp.theme`；只有选择“跟随系统”时，实际 `theme` 才随系统主题变化；该 store 通过 `provideAbpTheme()` 以单例注册到 `@abp/core` 容器；
 - `App.ku.vue` 使用 `<wd-config-provider :theme="theme" :theme-vars="themeVars" :custom-style="pageStyle">` 包裹 `KuRootView`；`pageStyle` 只通过 Wot 主题变量设置全局背景（`var(--wot-filled-bottom)`）与文字颜色，并适配 `--window-top` / `--window-bottom` 高度，不再在页面里手写背景 CSS；`main.ts` 引入 `@wot-ui/ui/styles/theme/index.scss` 加载 Wot 主题变量，`App.vue` 已没有 `<style>` 块；
-- `src/pages/settings/index.vue` 只使用 Wot 组件：`wd-cell-group` + 主题 `wd-cell` + `wd-picker`，picker 提供“浅色 / 深色 / 跟随系统”三个选项；picker 确定后通过 `useDialog().confirm(...)` 弹出“切换主题”确认框，选择“取消”保持原主题，选择“确认切换”后调用 `setThemePreference()` 立即更新主题并持久化；
-- `src/hooks/useTheme.ts` 的 `syncNativeTheme()` 从 `nativeThemeColorsByMode` 取主题色并调用 `uni.setNavigationBarColor()` 与 `uni.setTabBarStyle()`：原生导航栏与 tabBar 背景、tabBar 选中色 / 未选中色随 light / dark 切换（浅色选中 `#1C64FD`，深色选中 `#4480FF`）；`useNativeTheme()` 在每个页面的 `onShow` 同步，因此从设置页返回或切换 tab 后也会生效；
+- `src/pages/settings/index.vue` 只使用 Wot 组件：`wd-cell-group` + 主题 `wd-cell` + `wd-picker`，picker 提供“浅色 / 深色 / 跟随系统”三个选项；picker 确定后通过 `useDialog().confirm(...)` 弹出“切换主题”确认框，选择“取消”保持原主题，选择“确认切换”后调用 `useThemePreference().setThemePreference()` 立即更新主题并持久化；
+- `packages/theme/src/lib/theme-store.ts` 的 `syncNativeTheme()` 从 `nativeThemeColorsByMode` 取主题色并调用 `uni.setNavigationBarColor()` 与 `uni.setTabBarStyle()`：原生导航栏与 tabBar 背景、tabBar 选中色 / 未选中色随 light / dark 切换（选中色使用 Wot 默认主色：浅色 `#146c5b`，深色 `#aed1ca`）；只由 `App.ku.vue` 的 `useTheme()` 订阅，`onMounted` / `onShow` 中同步原生主题，因此从设置页返回或切换 tab 后也会生效；页面不再各自调用 `useNativeTheme()`；
 - 首页、待办、消息页面只保留一个 `<view>{{ pagePath }}</view>`，由 `src/hooks/usePagePath.ts` 从 `getCurrentPages()` 读取当前路由；
 - 页面样式约定：除主题配置文件外禁止手写 CSS / UnoCSS，统一使用 Wot 组件；确实需要定制样式的复杂页面须先确认。UnoCSS 的插件与依赖仍保留，后续需要时再使用。
 
@@ -215,19 +215,14 @@ pnpm dev:mp
 ```text
 apps/ux/
 ├─ src/                               # uni-app 宿主应用
-│  ├─ kernel.ts                       # 组合根：setupAbpKernel() 初始化 core + oauth + account 容器
+│  ├─ kernel.ts                       # 组合根：setupAbpKernel() 初始化 core + oauth + account + theme 容器
 │  ├─ main.ts                         # createSSRApp，挂载到 uni 运行时，注入 container
 │  ├─ hooks/
 │  │  ├─ useAuth.ts                   # OAuth 会话恢复、登录、回调与页面跳转
-│  │  ├─ useTheme.ts                  # 共享主题状态、系统跟随、设置页切换与持久化
 │  │  └─ usePagePath.ts               # 当前页面路由
 │  ├─ interceptors/
 │  │  ├─ auth.ts                      # navigateTo / redirectTo 身份校验与路由白名单
 │  │  └─ index.ts                     # 拦截器导出
-│  ├─ styles/
-│  │  ├─ light.ts                     # 浅色 ConfigProviderThemeVars
-│  │  ├─ dark.ts                      # 深色 ConfigProviderThemeVars
-│  │  └─ index.ts                     # 主题变量汇总
 │  ├─ App.vue                         # 应用入口：onLaunch 处理 OAuth 回调
 │  ├─ App.ku.vue                      # wd-config-provider 包裹 KuRootView
 │  ├─ pages/
@@ -248,7 +243,7 @@ apps/ux/
 │  ├─ manifest.json                   # UniManifest 生成（已忽略）
 │  └─ pages.json                      # UniPages 生成（已忽略）
 ├─ packages/
-│  ├─ tsconfig.json                   # solution references：components / core / oauth / account
+│  ├─ tsconfig.json                   # solution references：components / core / oauth / account / theme
 │  ├─ account/                        # @abp/account（账户 HTTP 代理 + account-core 无 DOM 服务）
 │  │  ├─ package.json / tsconfig.json / README.md
 │  │  ├─ dist/                        # tsc 构建产物（已忽略）
@@ -295,6 +290,18 @@ apps/ux/
 │           ├─ services/              # AbpOAuthService、AbpOAuthStorage（StateStore → AbpStorage）
 │           ├─ interceptors/          # AbpOAuthHttpInterceptor（Bearer）
 │           └─ utils/                 # environment.oAuthConfig → UserManagerSettings
+│  └─ theme/                          # @abp/theme（Wot 主题变量、偏好状态与原生同步）
+│     ├─ package.json / tsconfig.json / README.md
+│     ├─ dist/                        # tsc 构建产物（已忽略）
+│     └─ src/
+│        ├─ public-api.ts             # 包唯一出口
+│        └─ lib/
+│           ├─ models/                # ThemeMode / ThemePreference
+│           ├─ styles/                # light / dark ConfigProviderThemeVars 与 native 颜色
+│           ├─ composables/           # useTheme（App.ku 根订阅）与 useThemePreference
+│           ├─ tokens/                # ABP_THEME
+│           ├─ providers/             # provideAbpTheme（useFactory 注册唯一 store）
+│           └─ theme-store.ts         # createThemeStore 闭包状态、监听与原生同步
 ├─ scripts/
 │  ├─ ensure-uni-config.mjs
 │  └─ seeds/{manifest,pages}.json
@@ -483,7 +490,7 @@ await oauth.login()
 
 - `tsconfig.json`（宿主）：采用 `Bundler` 解析、`@/*` / `@img/*` 别名、uni 类型与 `@uni-helper/uni-types/volar-plugin`，并通过 `types` 引入 Wot 官方的 `@wot-ui/ui/global`（所有 `wd-*` 组件的 props / events / slots 类型均可推导）；同时检查 Vite / UnoCSS / uni 配置文件，排除 `packages`。
 - `tsconfig.base.json`（pack 编译基础）：`strict`、声明文件与 sourcemap、`experimentalDecorators` 与 `emitDecoratorMetadata`，供 tsyringe 读取构造函数元数据。
-- `packages/tsconfig.json`：project references 列表（`./components`、`./core`、`./oauth`、`./account`）；四个 pack 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`；components pack 额外声明 `*.vue` 模块 shim 以支持 TS render 函数组件编译；account pack 仅依赖 core；`useProfile` 优先使用已缓存的 `profile.avatar`，不存在时并行调用 `get()` 与 `getPicture()` 并把 `tempFilePath` 写入 `profile.avatar`。
+- `packages/tsconfig.json`：project references 列表（`./components`、`./core`、`./oauth`、`./account`、`./theme`）；五个 pack 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`；components pack 额外声明 `*.vue` 模块 shim 以支持 TS render 函数组件编译；account pack 仅依赖 core；`useProfile` 优先使用已缓存的 `profile.avatar`，不存在时并行调用 `get()` 与 `getPicture()` 并把 `tempFilePath` 写入 `profile.avatar`。
 - `tsconfig.test.json`：继承根配置并加入 Vitest 类型，检查 `packages/*/src/**/*.spec.ts`。
 
 ### Vite 与 uni 插件
@@ -522,10 +529,10 @@ src/**/*.vue ──Vite Vue HMR────────────────�
 
 ### Wot 主题、UnoCSS 与 `App.ku.vue`
 
-- `src/styles/light.ts` 与 `dark.ts` 分别声明 `ConfigProviderThemeVars` 对象：主题色不覆盖 `primary*`，直接使用 Wot UI 默认主色；仅配置暖白 / 深墨绿的中性表面与文字色；`src/styles/index.ts` 汇总为 `themeVarsByMode`；
-- `src/hooks/useTheme.ts` 维护应用级共享主题：初始偏好为 `system`，统一通过 `uni.getSystemInfoSync().theme` 与 `uni.onThemeChange` 跟随系统，不区分平台，也不使用 `window` 特性或 `#ifdef H5`；`setThemePreference()` 把 `light` / `dark` / `system` 写入 `abp.theme`，显式浅色 / 深色优先于系统主题；
-- `App.ku.vue`：`<wd-config-provider :theme="theme" :theme-vars="themeVars"><KuRootView /></wd-config-provider>`，替代了之前的自定义全局状态条；`App.vue` 已移除 `<style>` 块，`main.ts` 引入 `@wot-ui/ui/styles/theme/index.scss` 以加载 Wot 主题基础变量；
-- 页面样式规则：除 `styles/` 中的主题配置外不手写 CSS，页面 `<style>` 与 UnoCSS 工具类均禁止使用，统一使用 Wot 组件；确实需要定制样式的复杂页面必须先确认；
+- `packages/theme/src/lib/styles/light.ts` 与 `dark.ts` 分别声明 `ConfigProviderThemeVars` 对象：主题色不覆盖 `primary*`，直接使用 Wot UI 默认主色；仅配置暖白 / 深墨绿的中性表面与文字色；`styles/index.ts` 汇总为 `themeVarsByMode`；
+- `packages/theme/src/lib/theme-store.ts` 的 `createThemeStore()` 维护应用级共享主题：初始偏好为 `system`，统一通过 `uni.getSystemInfoSync().theme` 与 `uni.onThemeChange` 跟随系统，不区分平台，也不使用 `window` 特性或 `#ifdef H5`；`setThemePreference()` 把 `light` / `dark` / `system` 写入 `abp.theme`，显式浅色 / 深色优先于系统主题；状态与副作用都封装在工厂闭包里，核心容器通过 `provideAbpTheme()` 注册唯一实例；
+- `App.ku.vue` 只调用一次 `useTheme()`（来自 `@abp/theme`）：`<wd-config-provider :theme="theme" :theme-vars="themeVars"><KuRootView /></wd-config-provider>`，替代了之前的自定义全局状态条；`App.vue` 已移除 `<style>` 块，`main.ts` 引入 `@wot-ui/ui/styles/theme/index.scss` 以加载 Wot 主题基础变量；
+- 页面样式规则：除 `@abp/theme` 中的主题配置外不手写 CSS，页面 `<style>` 与 UnoCSS 工具类均禁止使用，统一使用 Wot 组件；确实需要定制样式的复杂页面必须先确认；
 - UnoCSS 插件、依赖和 `uno.config.ts` 保留，当前页面不再使用其工具类：`presetUni`、`presetIcons` + `FileSystemIconLoader('./src/static/abp-icons')`、`presetLegacyCompat`、directive / variant group transformer、品牌色与安全区工具类仍可用于后续经确认的页面；图标集合名 `abp-icons`，`mark.svg` 对应 `i-abp-icons-mark`（列入 safelist）；
 - 首页、待办、消息页面只通过一个 `<view>` 显示 `usePagePath()` 的当前路由；个人中心、个人资料页与登录页全部由 Wot 组件组成，不含手写 CSS / UnoCSS。
 
@@ -560,23 +567,23 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（188 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（195 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：39 个测试文件、117 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
+- Vitest：41 个测试文件、120 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
 - 个人中心浅色 / 深色均渲染出 4 个未设置 `title` 的 `wd-cell-group`、0 个分组标题、6 个 `wd-cell`、1 个 `wd-avatar` 与 5 个由 `@abp/components` 的 `AbpIconCell` 渲染的菜单项；游客与已登录且无头像的用户均显示本地 `default-avatar.png`，`wd-avatar` 内没有 `.wd-avatar__icon` / `.wd-icon-user`，头像与内部图片的中心均为 `(40, 84)` 且宽高均为 `56px`；菜单图标使用 `wd-cell__prefix` 类，浅色 / 深色下计算得到的右侧间距均为 `12px`，语义色分别为蓝 / 绿 / 橙 / 红 / 蓝并随主题变化；通过 `prefers-color-scheme: dark` 切换后 `theme` 变为 `dark`，`wd-cell` / `wd-cell-group` 背景从 `rgb(255, 253, 249)` 切换为 `rgb(20, 33, 28)`，切回后恢复浅色；
-- 全局主题：`wd-config-provider` 根节点背景、文字颜色随主题变化（浅色根背景 `rgb(244, 241, 234)` → 深色 `rgb(12, 23, 20)`，页面无额外纵向溢出）；原生导航栏背景与前景色随主题更新；tabBar 选中文字浅色 `rgb(28, 100, 253)`、深色 `rgb(68, 128, 255)`，从设置页返回与切换 tab 后保持正确；
+- 全局主题：`wd-config-provider` 根节点背景、文字颜色随主题变化（浅色根背景 `rgb(244, 241, 234)` → 深色 `rgb(12, 23, 20)`，页面无额外纵向溢出）；原生导航栏背景与前景色随主题更新；`@abp/theme` 只由 `App.ku.vue` 的 `useTheme()` 订阅，设置页通过 `useThemePreference()` 读写状态；系统切到深色后从设置页返回缓存的个人中心，导航栏背景变为 `rgb(12, 23, 20)`、tabBar 背景变为 `rgb(20, 33, 28)`，tabBar 选中文字从浅色 `rgb(20, 108, 91)` 切换为深色 `rgb(174, 209, 202)`，系统切回浅色后恢复；浏览器控制台无报错；
 - 设置页在路由白名单内，游客可从“我的 → 设置”进入；`wd-picker` 只有“浅色 / 深色 / 跟随系统”三项；选择深色并确定后，`wd-dialog` 确认框点击“取消”不改变主题，点击“确认切换”后主题立即生效并持久化到 `abp.theme`，刷新后仍保持；选择“跟随系统”后系统浅色 / 深色变化会实时更新主题、全局背景、导航栏与 tabBar；显式选择浅色时系统切到深色仍保持浅色；SSO 登录、回调与刷新恢复会话在登录页移动后继续通过，浏览器控制台无报错；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
 - 已登录个人中心进入 `/pages/home/mine/profile/index`；网络记录验证状态为空时首次加载并行发起 `GET /api/account/my-profile` 与 `GET /api/account/my-profile/picture`，将资料与下载头像的 `tempFilePath` 合并写入 `AbpManageProfileState.profile`；个人中心已缓存头像后点击“个人中心”进入资料页不再发起资料请求；刷新页面使状态清空后会再次并行请求两个接口，资料与头像仍正确加载；个人资料页 6 个 Cell 依次为头像、用户名、电子邮件、手机号码、姓氏、名称，数据为 `test1` / `test1@abp.io` / 其余“未设置”；头像 Cell 右侧有 40×40 的 `wd-avatar` 与唯一 right 箭头，`test1` 无头像文件时回落默认头像，浅色 / 深色主题及 OAuth 会话恢复通过，控制台无报错；
 - `@abp/account` 共 6 个代理、55 个 action（17 + 18 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
-- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 39 个单元测试文件。
+- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 41 个单元测试文件。
 
 ## 已知边界
 
-- 当前包含 `@abp/account`、`@abp/components`、`@abp/core` 与独立 `@abp/oauth` 四个 pack；`@abp/account` 的 HTTP/状态范围与 DOM 排除清单见包内 README；`@abp/components` 目前提供 `AbpIconCell` 等可复用 Wot 组件；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理。宿主提供 SSO 登录页、个人中心用户卡片与 `navigateTo` / `redirectTo` 路由拦截器；包级 AuthGuard、PipeToLogin、SSO impersonation 及 App 原生 / 微信小程序的自定义 navigator 尚未移植；当前仅实现 SSO 登录，暂未提供退出登录与其他登录方式；
+- 当前包含 `@abp/account`、`@abp/components`、`@abp/core`、独立 `@abp/oauth` 与 `@abp/theme` 五个 pack；`@abp/theme` 统一封装 Wot 主题变量、系统主题监听、原生导航栏 / tabBar 同步与设置页偏好控制；`@abp/account` 的 HTTP/状态范围与 DOM 排除清单见包内 README；`@abp/components` 目前提供 `AbpIconCell` 等可复用 Wot 组件；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理。宿主提供 SSO 登录页、个人中心用户卡片与 `navigateTo` / `redirectTo` 路由拦截器；包级 AuthGuard、PipeToLogin、SSO impersonation 及 App 原生 / 微信小程序的自定义 navigator 尚未移植；当前仅实现 SSO 登录，暂未提供退出登录与其他登录方式；
 - Angular / Web 专属能力（组件、指令、管道、路由、DOM、SSR 等）按边界未移植，完整清单见 core README；
 - `@abp/account`、`@abp/components`、`@abp/core` 与 `@abp/oauth` 暂时是 `private: true`；要发布到 npm 时需确认 scope、补充/调整 `repository` 与 `publishConfig` 后再移除 private；
 - 默认 `UniStorageService`（`AbpStorage`）不是加密存储，OAuth token 会以字符串保存在 uni 同步存储中；生产环境应替换为安全存储并验证多用户共享设备场景；

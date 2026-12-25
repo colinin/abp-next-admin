@@ -1,8 +1,7 @@
-import type { ConfigProviderThemeVars } from '@wot-ui/ui'
+import type { ConfigProviderThemeVars } from '@wot-ui/ui/components/wd-config-provider/theme-vars'
+import type { ThemeMode } from '../models/theme.models'
 import { darkThemeVars } from './dark'
 import { lightThemeVars } from './light'
-
-export type ThemeMode = 'light' | 'dark'
 
 export const themeVarsByMode: Record<ThemeMode, ConfigProviderThemeVars> = {
   light: lightThemeVars,

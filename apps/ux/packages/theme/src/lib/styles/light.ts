@@ -1,4 +1,4 @@
-import type { ConfigProviderThemeVars } from '@wot-ui/ui'
+import type { ConfigProviderThemeVars } from '@wot-ui/ui/components/wd-config-provider/theme-vars'
 
 /** 浅色主题：主题色使用 Wot UI 默认主色，仅配置中性表面与文字色。 */
 export const lightThemeVars: ConfigProviderThemeVars = {

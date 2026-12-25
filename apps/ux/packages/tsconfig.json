@@ -4,6 +4,7 @@
     { "path": "./components" },
     { "path": "./core" },
     { "path": "./oauth" },
-    { "path": "./account" }
+    { "path": "./account" },
+    { "path": "./theme" }
   ]
 }

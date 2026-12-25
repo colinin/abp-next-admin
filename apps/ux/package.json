@@ -49,6 +49,7 @@
     "@abp/components": "workspace:*",
     "@abp/core": "workspace:*",
     "@abp/oauth": "workspace:*",
+    "@abp/theme": "workspace:*",
     "@wot-ui/ui": "catalog:",
     "vue": "catalog:"
   },

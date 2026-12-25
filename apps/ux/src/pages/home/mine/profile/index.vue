@@ -2,7 +2,6 @@
 import { onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
 import { useProfile } from '@abp/account'
-import { useNativeTheme } from '@/hooks/useTheme'
 import defaultAvatar from '@img/default-avatar.png'
 
 definePage({
@@ -13,7 +12,6 @@ definePage({
 
 const toast = useToast()
 const { profile, loading, avatarUrl, loadProfile, handleAvatarError } = useProfile(defaultAvatar)
-useNativeTheme()
 
 function display(value?: string): string {
   if (value?.trim()) {

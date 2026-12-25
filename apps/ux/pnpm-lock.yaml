@@ -155,6 +155,9 @@ importers:
       '@abp/oauth':
         specifier: workspace:*
         version: link:packages/oauth
+      '@abp/theme':
+        specifier: workspace:*
+        version: link:packages/theme
       '@dcloudio/uni-app':
         specifier: 'catalog:'
         version: 3.0.0-5020620260917001(@dcloudio/types@3.4.31)(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@5.8.3))
@@ -331,6 +334,21 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      vue:
+        specifier: 'catalog:'
+        version: 3.4.21(typescript@6.0.3)
+
+  packages/theme:
+    dependencies:
+      '@abp/core':
+        specifier: workspace:*
+        version: link:../core
+      '@dcloudio/uni-app':
+        specifier: 'catalog:'
+        version: 3.0.0-5020620260917001(@dcloudio/types@3.4.31)(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))
+      '@wot-ui/ui':
+        specifier: 'catalog:'
+        version: 2.5.1(vue@3.4.21(typescript@6.0.3))
       vue:
         specifier: 'catalog:'
         version: 3.4.21(typescript@6.0.3)
@@ -5303,6 +5321,27 @@ snapshots:
       - vite
       - vue
 
+  '@dcloudio/uni-app@3.0.0-5020620260917001(@dcloudio/types@3.4.31)(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/types': 3.4.31
+      '@dcloudio/uni-cloud': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-components': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-console': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-i18n': 3.0.0-5020620260917001
+      '@dcloudio/uni-push': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-shared': 3.0.0-5020620260917001
+      '@dcloudio/uni-stat': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
+      '@vue/shared': 3.4.21
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vite
+      - vue
+
   '@dcloudio/uni-cli-shared@3.0.0-4020820240925001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       '@ampproject/remapping': 2.3.0
@@ -5423,9 +5462,87 @@ snapshots:
       - ts-node
       - vue
 
+  '@dcloudio/uni-cli-shared@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@ampproject/remapping': 2.3.0
+      '@babel/code-frame': 7.24.7
+      '@babel/core': 7.25.2
+      '@babel/parser': 7.25.6
+      '@babel/types': 7.25.6
+      '@dcloudio/uni-i18n': 3.0.0-5020620260917001
+      '@dcloudio/uni-nvue-styler': 3.0.0-5020620260917001
+      '@dcloudio/uni-shared': 3.0.0-5020620260917001
+      '@intlify/core-base': 9.1.9
+      '@intlify/shared': 9.1.9
+      '@intlify/vue-devtools': 9.1.9
+      '@rollup/pluginutils': 5.1.0(rollup@4.71.1)
+      '@vue/compiler-core': 3.4.21
+      '@vue/compiler-dom': 3.4.21
+      '@vue/compiler-sfc': 3.4.21
+      '@vue/compiler-ssr': 3.4.21
+      '@vue/server-renderer': 3.4.21(vue@3.4.21(typescript@6.0.3))
+      '@vue/shared': 3.4.21
+      adm-zip: 0.5.16
+      autoprefixer: 10.4.20(postcss@8.5.35)
+      base64url: 3.0.1
+      chokidar: 3.6.0
+      compare-versions: 3.6.0
+      debug: 4.3.7
+      entities: 7.0.1
+      es-module-lexer: 1.5.4
+      esbuild: 0.20.2
+      estree-walker: 2.0.2
+      fast-glob: 3.3.3
+      fs-extra: 10.1.0
+      hash-sum: 2.0.0
+      isbinaryfile: 5.0.2
+      jsonc-parser: 3.3.1
+      lines-and-columns: 2.0.4
+      magic-string: 0.30.11
+      merge: 2.1.1
+      mime: 3.0.0
+      module-alias: 2.2.3
+      os-locale-s-fix: 1.0.8-fix-1
+      picocolors: 1.1.0
+      postcss-import: 14.1.0(postcss@8.5.35)
+      postcss-load-config: 3.1.4(postcss@8.5.35)
+      postcss-modules: 4.3.1(postcss@8.5.35)
+      postcss-selector-parser: 6.1.2
+      resolve: 1.22.8
+      source-map-js: 1.2.1
+      tapable: 2.3.6
+      tinycolor2: 1.6.0
+      unimport: 4.1.1
+      unplugin-auto-import: 19.1.0
+      xregexp: 5.1.2
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vue
+
   '@dcloudio/uni-cloud@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@5.8.3))
+      '@dcloudio/uni-i18n': 3.0.0-5020620260917001
+      '@dcloudio/uni-shared': 3.0.0-5020620260917001
+      '@vue/shared': 3.4.21
+      fast-glob: 3.3.3
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vue
+
+  '@dcloudio/uni-cloud@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
       '@dcloudio/uni-i18n': 3.0.0-5020620260917001
       '@dcloudio/uni-shared': 3.0.0-5020620260917001
       '@vue/shared': 3.4.21
@@ -5454,9 +5571,37 @@ snapshots:
       - vite
       - vue
 
+  '@dcloudio/uni-components@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-cloud': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-h5': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-i18n': 3.0.0-5020620260917001
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vite
+      - vue
+
   '@dcloudio/uni-console@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@5.8.3))
+      fs-extra: 10.1.0
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vue
+
+  '@dcloudio/uni-console@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
       fs-extra: 10.1.0
     transitivePeerDependencies:
       - '@nuxt/kit'
@@ -5491,10 +5636,41 @@ snapshots:
       - vite
       - vue
 
+  '@dcloudio/uni-h5-vite@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-shared': 3.0.0-5020620260917001
+      '@rollup/pluginutils': 5.1.0(rollup@4.71.1)
+      '@vitejs/plugin-basic-ssl': 1.2.0(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))
+      '@vue/compiler-dom': 3.4.21
+      '@vue/compiler-sfc': 3.4.21
+      '@vue/server-renderer': 3.4.21(vue@3.4.21(typescript@6.0.3))
+      '@vue/shared': 3.4.21
+      debug: 4.3.7
+      fs-extra: 10.1.0
+      mime: 3.0.0
+      module-alias: 2.2.3
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vite
+      - vue
+
   '@dcloudio/uni-h5-vue@3.0.0-5020620260917001(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       '@dcloudio/uni-shared': 3.0.0-5020620260917001
       '@vue/server-renderer': 3.4.21(vue@3.4.21(typescript@5.8.3))
+    transitivePeerDependencies:
+      - vue
+
+  '@dcloudio/uni-h5-vue@3.0.0-5020620260917001(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-shared': 3.0.0-5020620260917001
+      '@vue/server-renderer': 3.4.21(vue@3.4.21(typescript@6.0.3))
     transitivePeerDependencies:
       - vue
 
@@ -5511,6 +5687,30 @@ snapshots:
       postcss-selector-parser: 6.1.2
       safe-area-insets: 1.4.1
       vue-router: 4.4.4(vue@3.4.21(typescript@5.8.3))
+      xmlhttprequest: 1.8.0
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vite
+      - vue
+
+  '@dcloudio/uni-h5@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-h5-vite': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-h5-vue': 3.0.0-5020620260917001(vue@3.4.21(typescript@6.0.3))
+      '@dcloudio/uni-i18n': 3.0.0-5020620260917001
+      '@dcloudio/uni-shared': 3.0.0-5020620260917001
+      '@vue/server-renderer': 3.4.21(vue@3.4.21(typescript@6.0.3))
+      '@vue/shared': 3.4.21
+      debug: 4.3.7
+      localstorage-polyfill: 1.0.1
+      postcss-selector-parser: 6.1.2
+      safe-area-insets: 1.4.1
+      vue-router: 4.4.4(vue@3.4.21(typescript@6.0.3))
       xmlhttprequest: 1.8.0
     transitivePeerDependencies:
       - '@nuxt/kit'
@@ -5615,6 +5815,18 @@ snapshots:
       - ts-node
       - vue
 
+  '@dcloudio/uni-push@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vue
+
   '@dcloudio/uni-shared@3.0.0-4020820240925001':
     dependencies:
       '@vue/shared': 3.4.21
@@ -5626,6 +5838,20 @@ snapshots:
   '@dcloudio/uni-stat@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@5.8.3))
+      '@dcloudio/uni-shared': 3.0.0-5020620260917001
+      debug: 4.3.7
+    transitivePeerDependencies:
+      - '@nuxt/kit'
+      - '@vueuse/core'
+      - postcss
+      - rollup
+      - supports-color
+      - ts-node
+      - vue
+
+  '@dcloudio/uni-stat@3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))':
+    dependencies:
+      '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001(postcss@8.5.35)(rollup@4.71.1)(vue@3.4.21(typescript@6.0.3))
       '@dcloudio/uni-shared': 3.0.0-5020620260917001
       debug: 4.3.7
     transitivePeerDependencies:
@@ -8953,6 +9179,11 @@ snapshots:
     dependencies:
       '@vue/devtools-api': 6.6.4
       vue: 3.4.21(typescript@5.8.3)
+
+  vue-router@4.4.4(vue@3.4.21(typescript@6.0.3)):
+    dependencies:
+      '@vue/devtools-api': 6.6.4
+      vue: 3.4.21(typescript@6.0.3)
 
   vue-tsc@3.4.4(typescript@5.8.3):
     dependencies:

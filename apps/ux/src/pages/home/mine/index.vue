@@ -6,11 +6,9 @@ import { useProfile } from '@abp/account'
 import { AbpIconCell } from '@abp/components'
 import { ABP_SESSION_STATE, AbpTenantService, container } from '@abp/core'
 import { useAuth } from '@/hooks/useAuth'
-import { useNativeTheme } from '@/hooks/useTheme'
 import defaultAvatar from '@img/default-avatar.png'
 
 const toast = useToast()
-useNativeTheme()
 const session = container.resolve(ABP_SESSION_STATE)
 const tenantService = container.resolve(AbpTenantService)
 const { user: authUser, isAuthenticated: authenticated, goToLogin } = useAuth()

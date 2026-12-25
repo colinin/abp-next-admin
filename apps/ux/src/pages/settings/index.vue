@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui'
-import { useNativeTheme, useTheme, type ThemePreference } from '@/hooks/useTheme'
+import { useThemePreference, type ThemePreference } from '@abp/theme'
 
 definePage({
   style: {
@@ -10,8 +10,7 @@ definePage({
 })
 
 const dialog = useDialog()
-const { theme, themePreference, setThemePreference } = useTheme()
-useNativeTheme()
+const { theme, themePreference, setThemePreference } = useThemePreference()
 
 const themeOptions: Array<{ label: string; value: ThemePreference }> = [
   { label: '浅色', value: 'light' },
