@@ -258,4 +258,34 @@ describe('AlovaHttpService', () => {
     expect(calls[0]?.timeout).toBe(3000)
     expect(calls[0] ? calls[0].header?.['X-Source'] : undefined).toBe('spec')
   })
+
+  it('normalizes uni.downloadFile responses into a data payload', async () => {
+    const downloads: Array<{ url: string }> = []
+    vi.stubGlobal('uni', {
+      request: () => ({ abort: () => {} }),
+      downloadFile: (options: {
+        url: string
+        success?: (response: { statusCode: number; tempFilePath: string; errMsg: string }) => void
+      }) => {
+        downloads.push(options)
+        queueMicrotask(() =>
+          options.success?.({
+            statusCode: 200,
+            tempFilePath: '/tmp/avatar.png',
+            errMsg: 'downloadFile:ok',
+          }),
+        )
+        return { abort: vi.fn<() => void>() }
+      },
+    })
+    const service = createService()
+
+    const result = await service.get<{ tempFilePath: string; statusCode: number }>(
+      '/api/account/my-profile/picture',
+      { requestType: 'download' },
+    )
+
+    expect(result).toEqual({ tempFilePath: '/tmp/avatar.png', statusCode: 200 })
+    expect(downloads[0]?.url).toBe('https://api.example.com/api/account/my-profile/picture')
+  })
 })

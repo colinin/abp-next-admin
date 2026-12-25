@@ -58,6 +58,26 @@ function isRawResponse(value: unknown): value is AbpRawResponse {
   )
 }
 
+function normalizeRawResponse(value: unknown): AbpRawResponse | undefined {
+  if (isRawResponse(value)) {
+    return value
+  }
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('statusCode' in value) ||
+    typeof value.statusCode !== 'number' ||
+    !('tempFilePath' in value)
+  ) {
+    return undefined
+  }
+  const statusCode = value.statusCode
+  return {
+    statusCode,
+    data: { tempFilePath: value.tempFilePath, statusCode },
+  }
+}
+
 /**
  * 基于 alova 与 @alova/adapter-uniapp 的 AbpHttp 实现。
  * 请求地址在发起前拼成绝对 URL，不修改共享 alova 实例的 options，避免并发请求互相干扰。
@@ -87,10 +107,11 @@ export class AlovaHttpService implements AbpHttp {
       ...AdapterUniapp(),
       responded: {
         onSuccess: async (rawResponse: unknown, method: Method) => {
-          if (!isRawResponse(rawResponse)) {
+          const response = normalizeRawResponse(rawResponse)
+          if (!response) {
             throw new Error('[abp.http] Unsupported uni-app response shape.')
           }
-          return await this.finishResponse(rawResponse, method)
+          return await this.finishResponse(response, method)
         },
       },
     })

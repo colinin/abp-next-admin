@@ -143,6 +143,9 @@ importers:
 
   .:
     dependencies:
+      '@abp/account':
+        specifier: workspace:*
+        version: link:packages/account
       '@abp/components':
         specifier: workspace:*
         version: link:packages/components
@@ -273,6 +276,15 @@ importers:
       vue-tsc:
         specifier: 'catalog:'
         version: 3.4.4(typescript@5.8.3)
+
+  packages/account:
+    dependencies:
+      '@abp/core':
+        specifier: workspace:*
+        version: link:../core
+      vue:
+        specifier: 'catalog:'
+        version: 3.4.21(typescript@6.0.3)
 
   packages/components:
     dependencies:

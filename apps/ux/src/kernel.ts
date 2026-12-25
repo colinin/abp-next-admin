@@ -1,5 +1,6 @@
 import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 import { provideAbpOAuth } from '@abp/oauth'
+import { provideAbpAccount } from '@abp/account'
 
 /**
  * 宿主应用的组合根：在 createApp 启动时创建并初始化一次容器。
@@ -15,5 +16,6 @@ export function setupAbpKernel(): void {
         loadUserInfo: true,
       },
     }),
+    provideAbpAccount(),
   )
 }
