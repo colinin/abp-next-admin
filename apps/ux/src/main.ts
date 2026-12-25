@@ -1,5 +1,6 @@
 import { createSSRApp } from 'vue'
 import { container } from '@abp/core'
+import '@wot-ui/ui/styles/theme/index.scss'
 import App from './App.vue'
 import { setupAuthInterceptors } from './interceptors'
 import { setupAbpKernel } from './kernel'

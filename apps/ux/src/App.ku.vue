@@ -1,18 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import AbpGlobalStatus from '@/components/AbpGlobalStatus.vue'
+import { useTheme } from '@/hooks/useTheme'
 
-// @uni-ku/root 会把当前页面渲染进 KuRootView；外层节点因此能跨页面常驻。
-const mountNote = ref('App.ku.vue · 全局挂载生效')
-
-defineExpose({
-  mountNote,
-})
+const { theme, themeVars } = useTheme()
+const pageStyle =
+  'min-height: calc(100vh - var(--window-top, 0px) - var(--window-bottom, 0px)); background-color: var(--wot-filled-bottom); color: var(--wot-text-main);'
 </script>
 
 <template>
-  <view>
-    <AbpGlobalStatus :text="mountNote" />
+  <wd-config-provider :theme="theme" :theme-vars="themeVars" :custom-style="pageStyle">
     <KuRootView />
-  </view>
+  </wd-config-provider>
 </template>

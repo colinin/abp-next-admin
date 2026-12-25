@@ -1,7 +1,7 @@
 {
   "pages": [
     {
-      "path": "pages/index/index",
+      "path": "pages/home/index/index",
       "style": {
         "navigationBarTitleText": "Labp UX"
       }

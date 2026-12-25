@@ -28,6 +28,9 @@ const uniappAdapterEntry = moduleRequire.resolve(
   '@alova/adapter-uniapp/dist/alova-adapter-uniapp.esm.js',
 )
 const packagesDirectory = new URL('./packages/', import.meta.url)
+const wotUiDirectory = fileURLToPath(
+  new URL('./node_modules/@wot-ui/ui/', import.meta.url),
+).replaceAll('\\', '/')
 
 function isPackManifest(value: unknown): value is PackManifest {
   return (
@@ -103,6 +106,9 @@ export default defineConfig({
       { find: 'tsyringe', replacement: tsyringeEntry },
       { find: '@alova/adapter-uniapp', replacement: uniappAdapterEntry },
       ...packAliases,
+      // 子包中的组件与宿主共享同一份 Wot 源码，避免从子包局部 node_modules 解析后
+      // 在微信小程序分包优化时生成非法的相对路径 chunkFileNames。
+      { find: /^@wot-ui\/ui\/(.+)$/, replacement: `${wotUiDirectory}$1` },
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
       {
         find: '@img',

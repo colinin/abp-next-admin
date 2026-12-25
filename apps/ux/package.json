@@ -45,6 +45,7 @@
     "@dcloudio/uni-components": "catalog:",
     "@dcloudio/uni-h5": "catalog:",
     "@dcloudio/uni-mp-weixin": "catalog:",
+    "@abp/components": "workspace:*",
     "@abp/core": "workspace:*",
     "@abp/oauth": "workspace:*",
     "@wot-ui/ui": "catalog:",

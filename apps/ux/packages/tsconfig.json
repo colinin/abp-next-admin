@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "./core" }, { "path": "./oauth" }]
+  "references": [{ "path": "./components" }, { "path": "./core" }, { "path": "./oauth" }]
 }

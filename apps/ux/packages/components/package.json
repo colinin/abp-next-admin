@@ -1,0 +1,42 @@
+{
+  "name": "@abp/components",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable Wot UI components for the ABP uni-app.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/colinin/abp-next-admin.git",
+    "directory": "apps/ux/packages/components"
+  },
+  "keywords": [
+    "abp",
+    "uni-app",
+    "wot-ui",
+    "components"
+  ],
+  "sideEffects": true,
+  "main": "./dist/public-api.js",
+  "module": "./dist/public-api.js",
+  "types": "./dist/public-api.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/public-api.d.ts",
+      "import": "./dist/public-api.js",
+      "default": "./dist/public-api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b ."
+  },
+  "dependencies": {
+    "@wot-ui/ui": "catalog:",
+    "vue": "catalog:"
+  }
+}

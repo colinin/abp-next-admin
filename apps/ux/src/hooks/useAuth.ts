@@ -1,8 +1,8 @@
 import { container } from '@abp/core'
 import { ABP_OAUTH } from '@abp/oauth'
 
-export const LOGIN_PAGE = '/pages/login/index'
-export const HOME_PAGE = '/pages/index/index'
+export const LOGIN_PAGE = '/pages/public/login/index'
+export const HOME_PAGE = '/pages/home/index/index'
 
 let pendingOAuthCallbackUrl: string | null = null
 
