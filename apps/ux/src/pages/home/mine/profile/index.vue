@@ -39,7 +39,7 @@ onShow(() => {
       safe-area-inset-top
       @click-left="goBack"
     />
-    <wd-cell-group :border="false">
+    <wd-cell-group border>
       <wd-cell :title="t('profile.avatar')" is-link center>
         <wd-avatar
           :src="avatarUrl"

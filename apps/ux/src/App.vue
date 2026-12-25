@@ -7,7 +7,7 @@ const { rememberOAuthCallbackUrl, restoreSession } = useAuth()
 const configState = container.resolve(ABP_CONFIG_STATE)
 const sessionState = container.resolve(ABP_SESSION_STATE)
 
-function refreshStartupLocalization(): void {
+async function refreshStartupLocalization(): Promise<void> {
   const language =
     sessionState.getLanguage() ||
     configState.getOne('localization')?.currentCulture?.cultureName ||
@@ -15,20 +15,20 @@ function refreshStartupLocalization(): void {
   if (!language) {
     return
   }
-  void configState.refreshLocalization(language).catch(() => {
+  await configState.refreshLocalization(language).catch(() => {
     // 本地化资源加载失败不阻断应用启动。
   })
 }
 
-function refreshStartupAppState(): void {
-  void configState.refreshAppState().catch(() => {
+async function refreshStartupState(): Promise<void> {
+  await configState.refreshAppState().catch(() => {
     // 应用程序配置加载失败不阻断应用启动。
   })
+  await refreshStartupLocalization()
 }
 
 onLaunch(() => {
-  refreshStartupAppState()
-  refreshStartupLocalization()
+  void refreshStartupState()
   // OAuth 回调统一回到根路径，由登录页读取 code/state 并完成 token 交换。
   if (rememberOAuthCallbackUrl()) {
     uni.reLaunch({ url: LOGIN_PAGE })

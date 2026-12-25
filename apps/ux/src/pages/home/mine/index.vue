@@ -12,8 +12,8 @@ import defaultAvatar from '@img/default-avatar.png'
 definePage({
   style: {
     enablePullDownRefresh: true,
-  }
-});
+  },
+})
 
 const toast = useToast()
 const { t } = useI18n()
