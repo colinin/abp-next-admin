@@ -5,6 +5,7 @@ import { AbpIconCell } from '@abp/components'
 import { ABP_SESSION_STATE, AbpTenantService, container } from '@abp/core'
 import { useAuth } from '@/hooks/useAuth'
 import { useNativeTheme } from '@/hooks/useTheme'
+import defaultAvatar from '@img/default-avatar.png'
 
 const toast = useToast()
 useNativeTheme()
@@ -52,9 +53,9 @@ const secondaryText = computed(() => {
 })
 const avatarUrl = computed(() => {
   if (!authenticated.value || avatarFailed.value) {
-    return ''
+    return defaultAvatar
   }
-  return readProfileText(['picture', 'avatar', 'avatarUrl', 'avatar_url'])
+  return readProfileText(['picture', 'avatar', 'avatarUrl', 'avatar_url']) || defaultAvatar
 })
 const cardAction = computed(() => (authenticated.value ? '个人中心' : '去登录'))
 
@@ -111,7 +112,7 @@ function clearSession(): void {
 
 <template>
   <view>
-    <wd-cell-group :border="false">
+    <wd-cell-group border>
       <wd-cell
         center
         is-link
@@ -122,7 +123,7 @@ function clearSession(): void {
         <template #prefix>
           <wd-avatar
             :src="avatarUrl"
-            icon="user"
+            mode="aspectFit"
             :size="56"
             shape="round"
             custom-class="wd-cell__prefix"
@@ -137,7 +138,7 @@ function clearSession(): void {
 
     <wd-gap bg-color="var(--wot-filled-bottom)" />
 
-    <wd-cell-group :border="false">
+    <wd-cell-group border>
       <AbpIconCell
         title="我的待办"
         icon="check-circle-fill"
@@ -156,7 +157,7 @@ function clearSession(): void {
 
     <wd-gap bg-color="var(--wot-filled-bottom)" />
 
-    <wd-cell-group :border="false">
+    <wd-cell-group border>
       <AbpIconCell
         title="关于 ABP"
         icon="info-circle-fill"
@@ -175,7 +176,7 @@ function clearSession(): void {
 
     <wd-gap bg-color="var(--wot-filled-bottom)" />
 
-    <wd-cell-group :border="false">
+    <wd-cell-group border>
       <AbpIconCell
         title="设置"
         icon="settings"

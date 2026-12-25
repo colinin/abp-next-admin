@@ -16,6 +16,10 @@ export const AbpIconCell = defineComponent({
       type: String,
       default: '',
     },
+    border: {
+      type: Boolean,
+      default: true,
+    },
     isLink: {
       type: Boolean,
       default: false,
@@ -39,6 +43,7 @@ export const AbpIconCell = defineComponent({
         WdCell,
         {
           ...attrs,
+          border: props.border,
           title: props.title,
           isLink: props.isLink,
           center: true,

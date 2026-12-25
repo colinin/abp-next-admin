@@ -31,6 +31,12 @@
 - UnoCSS 插件、依赖与配置继续保留；当前页面不编写 UnoCSS 类，样式统一使用 Wot 组件；
 - `App.ku.vue` 通过 `wd-config-provider` 包裹 `KuRootView`，应用 `styles/` 中的 light / dark 主题。
 
+### VS Code 与 Wot UI 类型提示
+
+- 请使用 **Vue - Official**（`Vue.volar`）**3.x**；`.vscode/extensions.json` 已将其列为工作区推荐扩展，并排除旧的 Vetur。
+- `tsconfig.json` 的 `compilerOptions.types` 已包含 `@wot-ui/ui/global`，`vue-tsc` 3.4.4 可正常校验 `<wd-button>` 等 Wot 组件的 props、events 与 slots，例如错误的 `wd-button` `type` 会报 `ButtonType` 类型错误。
+- 旧版 `Vue.volar` 2.x 在 `vue@3.4` + `typescript@5.8` 下会丢失依赖提供的 `GlobalComponents` 类型（见 [vuejs/language-tools#5324](https://github.com/vuejs/language-tools/issues/5324)），表现为 VS Code 中 Wot 组件 props 推导消失，而命令行 `vue-tsc` 仍正常。将扩展更新到 `Vue.volar` 3.x 并重新加载 VS Code 窗口即可恢复，无需修改业务代码。
+
 **实现说明**：`packages/core` 的 API、模块系统、HTTP 服务、拦截器、测试与根应用页面均为独立编写。
 
 ## 技术栈
@@ -95,10 +101,12 @@ pnpm dev:h5
 
 `src/pages/home/mine/index.vue` 顶部卡片绑定 `oauth.user$` / `oauth.isAuthenticated$` 与 `AbpStorage` 恢复的会话：
 
-| 状态   | 左侧头像                                                                                                | 中间（flex col）                                                                                            | 右侧                  |
-| ------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------- |
-| 已登录 | `profile.picture`（兼容 `avatar` / `avatarUrl` / `avatar_url`），缺省或图片加载失败显示默认 `user` 图标 | 第一行 `name`（兼容 `given_name`），缺失回落 username；第二行 `租户名 / username`，host 用户只显示 username | 向右箭头 + `个人中心` |
-| 游客   | 默认 `user` 图标                                                                                        | `游客`                                                                                                      | 向右箭头 + `去登录`   |
+| 状态   | 左侧头像                                                                                                  | 中间（flex col）                                                                                            | 右侧                  |
+| ------ | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------- |
+| 已登录 | `profile.picture`（兼容 `avatar` / `avatarUrl` / `avatar_url`），缺省或图片加载失败显示本地设计的默认头像 | 第一行 `name`（兼容 `given_name`），缺失回落 username；第二行 `租户名 / username`，host 用户只显示 username | 向右箭头 + `个人中心` |
+| 游客   | 本地设计的默认头像                                                                                        | `游客`                                                                                                      | 向右箭头 + `去登录`   |
+
+默认头像为本地设计的 `src/static/images/default-avatar.png`（`#EEEEEE` 浅灰底 + `#BCBCBC` 中性人物剪影），不再使用 Wot 的 `user` 图标；`wd-avatar` 使用 `mode="aspectFit"`、`size=56`、`shape="round"`，内部图片与头像容器同为 56×56，中心完全对齐。
 
 username 依次读取 `preferred_username` / `unique_name` / `username`。租户名依次读取 `tenant_name` / `tenantname` / `tenantName` claim；如果只有 `tenantid` 而没有租户名，会调用 `AbpTenantService.findTenantById` 补全，查询失败时仍展示用户名。游客点击卡片通过 `uni.navigateTo` 进入登录页；已登录卡片不触发导航。
 
@@ -229,6 +237,7 @@ apps/ux/
 │  │  ├─ settings/index.vue           # 设置：主题切换与确认弹窗
 │  │  └─ public/login/index.vue       # SSO 登录页（普通页面，由“去登录”进入）
 │  ├─ static/abp-icons/mark.svg        # UnoCSS 本地 abp-icons 图标集
+│  ├─ static/images/default-avatar.png # 本地设计的默认用户头像（浅灰底 + 中性人物剪影）
 │  ├─ static/tabbar/*.png             # 4 组原生 tabBar 图标（普通 / 选中）
 │  ├─ tabbar/config.ts                # tabBar 文案、颜色、路径与图标配置
 │  ├─ types/                          # 插件生成的组件 / 自动导入 / 页面类型（已忽略）
@@ -532,7 +541,7 @@ pnpm check
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
-- 个人中心浅色 / 深色均渲染出 4 个未设置 `title` 的 `wd-cell-group`、0 个分组标题、6 个 `wd-cell`、1 个默认 `wd-avatar` 与 5 个由 `@abp/components` 的 `AbpIconCell` 渲染的菜单项；菜单图标使用 `wd-cell__prefix` 类，浅色 / 深色下计算得到的右侧间距均为 `12px`，语义色分别为蓝 / 绿 / 橙 / 红 / 蓝并随主题变化；通过 `prefers-color-scheme: dark` 切换后 `theme` 变为 `dark`，`wd-cell` / `wd-cell-group` 背景从 `rgb(255, 253, 249)` 切换为 `rgb(20, 33, 28)`，切回后恢复浅色；
+- 个人中心浅色 / 深色均渲染出 4 个未设置 `title` 的 `wd-cell-group`、0 个分组标题、6 个 `wd-cell`、1 个 `wd-avatar` 与 5 个由 `@abp/components` 的 `AbpIconCell` 渲染的菜单项；游客与已登录且无头像的用户均显示本地 `default-avatar.png`，`wd-avatar` 内没有 `.wd-avatar__icon` / `.wd-icon-user`，头像与内部图片的中心均为 `(40, 84)` 且宽高均为 `56px`；菜单图标使用 `wd-cell__prefix` 类，浅色 / 深色下计算得到的右侧间距均为 `12px`，语义色分别为蓝 / 绿 / 橙 / 红 / 蓝并随主题变化；通过 `prefers-color-scheme: dark` 切换后 `theme` 变为 `dark`，`wd-cell` / `wd-cell-group` 背景从 `rgb(255, 253, 249)` 切换为 `rgb(20, 33, 28)`，切回后恢复浅色；
 - 全局主题：`wd-config-provider` 根节点背景、文字颜色随主题变化（浅色根背景 `rgb(244, 241, 234)` → 深色 `rgb(12, 23, 20)`，页面无额外纵向溢出）；原生导航栏背景与前景色随主题更新；tabBar 选中文字浅色 `rgb(28, 100, 253)`、深色 `rgb(68, 128, 255)`，从设置页返回与切换 tab 后保持正确；
 - 设置页在路由白名单内，游客可从“我的 → 设置”进入；`wd-picker` 只有“浅色 / 深色 / 跟随系统”三项；选择深色并确定后，`wd-dialog` 确认框点击“取消”不改变主题，点击“确认切换”后主题立即生效并持久化到 `abp.theme`，刷新后仍保持；选择“跟随系统”后系统浅色 / 深色变化会实时更新主题、全局背景、导航栏与 tabBar；显式选择浅色时系统切到深色仍保持浅色；SSO 登录、回调与刷新恢复会话在登录页移动后继续通过，浏览器控制台无报错；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
