@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
 import { useProfile } from '@abp/account'
 import { AbpIconCell } from '@abp/components'
@@ -8,6 +8,12 @@ import { ABP_SESSION_STATE, AbpTenantService, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
 import defaultAvatar from '@img/default-avatar.png'
+
+definePage({
+  style: {
+    enablePullDownRefresh: true,
+  }
+});
 
 const toast = useToast()
 const { t } = useI18n()
@@ -55,16 +61,23 @@ const secondaryText = computed(() => {
 })
 const cardAction = computed(() => (authenticated.value ? t('mine.profile') : t('mine.login')))
 
-function refreshProfile(): void {
-  if (!authenticated.value) {
+async function refreshProfile(forceUpdate?: boolean) {
+  if (forceUpdate !== true || !authenticated.value) {
     return
   }
-  // 资料加载失败时仍可展示 OAuth 会话中的姓名，不阻断个人页。
-  void loadProfile().catch(() => undefined)
+  try {
+    await loadProfile(forceUpdate)
+  } finally {
+    uni.stopPullDownRefresh()
+  }
 }
 
 onShow(() => {
   refreshProfile()
+})
+
+onPullDownRefresh(() => {
+  refreshProfile(true)
 })
 
 watch(
@@ -114,6 +127,7 @@ function clearSession(): void {
 
 <template>
   <view>
+    <wd-navbar :title="t('tabbar.mine')" safe-area-inset-top />
     <wd-cell-group border>
       <wd-cell
         center

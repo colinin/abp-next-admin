@@ -4,6 +4,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { ABP_ENVIRONMENT, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
+import { useNavbarBack } from '@/hooks/useNavbarBack'
 
 type LoginPhase = 'checking' | 'idle' | 'redirecting' | 'callback' | 'success' | 'error'
 
@@ -16,6 +17,7 @@ const {
   takeOAuthCallbackUrl,
 } = useAuth()
 const { t } = useI18n()
+const { canGoBack, goBack } = useNavbarBack()
 const environment = container.resolve(ABP_ENVIRONMENT)
 const phase = ref<LoginPhase>('checking')
 const errorMessage = ref('')
@@ -94,36 +96,44 @@ function formatError(error: unknown): string {
 </script>
 
 <template>
-  <wd-card :title="t('login.title')">
-    <view v-if="loggingIn">
-      <wd-loading :text="loadingText" direction="horizontal" />
-    </view>
-    <view v-else>
-      <wd-cell-group :border="false">
-        <wd-cell :title="t('login.authority')" :value="authority" />
-        <wd-cell :title="t('login.client')" :value="clientId || t('login.notConfigured')" />
-        <wd-cell :title="t('login.grantType')" value="OIDC / PKCE" />
-      </wd-cell-group>
-      <wd-notice-bar
-        v-if="errorMessage"
-        type="danger"
-        :text="errorMessage"
-        :scrollable="false"
-        wrapable
-      />
-      <wd-gap />
-      <wd-button
-        type="primary"
-        size="large"
-        round
-        block
-        icon="link"
-        :loading="redirecting"
-        :disabled="redirecting"
-        @click="startSso"
-      >
-        {{ loginLabel }}
-      </wd-button>
-    </view>
-  </wd-card>
+  <view>
+    <wd-navbar
+      :title="t('login.title')"
+      :left-arrow="canGoBack"
+      safe-area-inset-top
+      @click-left="goBack"
+    />
+    <wd-card>
+      <view v-if="loggingIn">
+        <wd-loading :text="loadingText" direction="horizontal" />
+      </view>
+      <view v-else>
+        <wd-cell-group :border="false">
+          <wd-cell :title="t('login.authority')" :value="authority" />
+          <wd-cell :title="t('login.client')" :value="clientId || t('login.notConfigured')" />
+          <wd-cell :title="t('login.grantType')" value="OIDC / PKCE" />
+        </wd-cell-group>
+        <wd-notice-bar
+          v-if="errorMessage"
+          type="danger"
+          :text="errorMessage"
+          :scrollable="false"
+          wrapable
+        />
+        <wd-gap />
+        <wd-button
+          type="primary"
+          size="large"
+          round
+          block
+          icon="link"
+          :loading="redirecting"
+          :disabled="redirecting"
+          @click="startSso"
+        >
+          {{ loginLabel }}
+        </wd-button>
+      </view>
+    </wd-card>
+  </view>
 </template>

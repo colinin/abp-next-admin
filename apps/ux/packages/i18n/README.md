@@ -35,7 +35,7 @@ t('theme.currentDisplay', '深色模式') // 当前显示：深色模式
 - `apps/ux/src/locale/{zh-Hans,en}.json` 是 `Ux` 文案的唯一源，`src/locale/index.ts` 使用
   `createI18n` 直接消费；uni-app 也直接用该目录的语言包解析 `%tabbar.*%` 占位符；没有同步脚本；
 - `src/tabbar/config.ts` 保持 `%tabbar.home%` 等当前占位符配置，由 uni-app 直接读取 `src/locale/*.json` 语言包解析；
-- 页面不再写入 `definePage` 标题；`App.ku.vue` 根据当前路由把 `profile` / `login` / `settings`
-  映射到 `Ux` 标题 key，并通过 `uni.setNavigationBarTitle()` 动态设置导航栏标题；监听
-  `currentLanguage$` 在语言变化时重新应用；
+- 所有页面使用 `wd-navbar` 替代默认导航栏，`pages.config.ts` 的 `globalStyle.navigationStyle` 为
+  `custom`；各页面 `title` 直接使用 `t('tabbar.home')` / `t('profile.title')` 等 vue-i18n key，
+  非 tab 子页通过 `useNavbarBack()` 提供返回按钮；
 - `@abp/i18n` 包不再包含初始化、资源或 `@abp/i18n/i18n` 子路径导出。

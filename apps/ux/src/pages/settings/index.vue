@@ -3,9 +3,11 @@ import { computed, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui'
 import { useI18n } from '@abp/i18n'
 import { useThemePreference, type ThemePreference } from '@abp/theme'
+import { useNavbarBack } from '@/hooks/useNavbarBack'
 
 const dialog = useDialog()
 const { t } = useI18n()
+const { canGoBack, goBack } = useNavbarBack()
 const { theme, themePreference, setThemePreference } = useThemePreference()
 
 const themeOptions = computed<Array<{ label: string; value: ThemePreference }>>(() => [
@@ -63,6 +65,12 @@ async function handleThemePicked(event: { value: (string | number)[] }): Promise
 
 <template>
   <view>
+    <wd-navbar
+      :title="t('settings.title')"
+      :left-arrow="canGoBack"
+      safe-area-inset-top
+      @click-left="goBack"
+    />
     <wd-cell-group :border="false">
       <wd-cell
         :title="t('theme.cellTitle')"

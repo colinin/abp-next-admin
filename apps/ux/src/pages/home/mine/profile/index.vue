@@ -3,10 +3,12 @@ import { onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
 import { useProfile } from '@abp/account'
 import { useI18n } from '@abp/i18n'
+import { useNavbarBack } from '@/hooks/useNavbarBack'
 import defaultAvatar from '@img/default-avatar.png'
 
 const toast = useToast()
 const { t } = useI18n()
+const { canGoBack, goBack } = useNavbarBack()
 const { profile, loading, avatarUrl, loadProfile, handleAvatarError } = useProfile(defaultAvatar)
 
 function display(value?: string): string {
@@ -31,6 +33,12 @@ onShow(() => {
 
 <template>
   <view>
+    <wd-navbar
+      :title="t('profile.title')"
+      :left-arrow="canGoBack"
+      safe-area-inset-top
+      @click-left="goBack"
+    />
     <wd-cell-group :border="false">
       <wd-cell :title="t('profile.avatar')" is-link center>
         <wd-avatar

@@ -29,7 +29,7 @@
 - Oxlint + Oxfmt 代替 ESLint / Prettier；
 - uni-helper 插件组合：manifest、components、pages、bundle-optimizer、`@uni-ku/root`；
 - UnoCSS 插件、依赖与配置继续保留；当前页面不编写 UnoCSS 类，样式统一使用 Wot 组件；
-- `App.ku.vue` 通过 `wd-config-provider` 包裹 `KuRootView`，应用 `@abp/theme` 提供的 light / dark 主题，并动态同步页面导航栏标题。
+- `App.ku.vue` 通过 `wd-config-provider` 包裹 `KuRootView`，应用 `@abp/theme` 提供的 light / dark 主题；所有页面统一使用 Wot 的 `wd-navbar` 充当导航栏。
 
 ### VS Code 与 Wot UI 类型提示
 
@@ -205,6 +205,7 @@ pnpm dev:mp
 | 4    | 我的 | `pages/home/mine/index`    | `mine.png` / `mine-active.png`       |
 
 - 图标为 `src/static/tabbar/` 下的 81×81 PNG，未选中为中性灰、选中态资产为 Wot UI 默认主色 `#1C64FD`；
+- 所有页面使用 `wd-navbar` 替代默认导航栏：`pages.config.ts` 的 `globalStyle.navigationStyle` 为 `custom`，各页面的 `wd-navbar` `title` 直接使用 `t('xxx')`（tab 页使用 `tabbar.*`，其余使用 `profile.title` / `login.title` / `settings.title`）；非 tab 子页通过 `useNavbarBack()` 显示并处理返回箭头；
 - tabBar 使用原生组件；`src/tabbar/config.ts` 文案使用 `%tabbar.*%` 占位符，由主应用 `src/locale/*.json` 语言包解析；`syncNativeTheme()` 会按主题同步原生 tabBar 的选中色、背景色、未选中色；
 - 登录页不是 tabBar 页面；四个 tabBar 页面都在路由白名单内，游客可以直接访问；
 - 四个 tabBar 页面统一归类到 `src/pages/home/` 下的 `index`、`todo`、`message`、`mine` 子目录；
@@ -225,12 +226,13 @@ apps/ux/
 │  │  └─ en.json                      # 英文文案（Ux 资源）
 │  ├─ hooks/
 │  │  ├─ useAuth.ts                   # OAuth 会话恢复、登录、回调与页面跳转
+│  │  ├─ useNavbarBack.ts             # wd-navbar 子页返回按钮状态与 navigateBack
 │  │  └─ usePagePath.ts               # 当前页面路由
 │  ├─ interceptors/
 │  │  ├─ auth.ts                      # navigateTo / redirectTo 身份校验与路由白名单
 │  │  └─ index.ts                     # 拦截器导出
 │  ├─ App.vue                         # 应用入口：onLaunch 处理 OAuth 回调
-│  ├─ App.ku.vue                      # wd-config-provider 包裹 KuRootView；动态设置导航栏标题
+│  ├─ App.ku.vue                      # wd-config-provider 包裹 KuRootView
 │  ├─ pages/
 │  │  ├─ home/
 │  │  │  ├─ index/index.vue           # 首页：仅显示当前页路径
@@ -453,7 +455,7 @@ export const greetingModule = defineAbpModule({
 
 `src/locale`（主应用）负责 i18n 初始化与本地化资源：`src/locale/index.ts` 使用 `vue-i18n` 官方 `createI18n({ legacy: false, globalInjection: true, messages: ... })`，直接以 `src/locale/zh-Hans.json` / `en.json` 的 `Ux` 资源初始化，并在 `main.ts` 通过 `app.use(i18n)` 安装。`packages/i18n` 只保留 `AbpI18nService` 适配：`src/kernel.ts` 调用 `provideAbpI18n(i18n)` 把主应用的 vue-i18n 实例注入容器；服务监听 `AbpConfigStateService.localization` 的变化，把 ABP `resources` / `values` 以 `ResourceName::Key` 动态 `mergeLocaleMessage()` 到当前 culture，并通过 `t()` / `t$()` 使用该实例；`setLanguage()` 同时更新 `i18n.global.locale`、核心会话语言与 `uni.setLocale()`。全部页面文案均为 i18n key。
 
-uni-app 对接：`src/tabbar/config.ts` 沿用当前配置，使用 `%tabbar.home%` 等占位符，由 uni-app 直接读取 `src/locale/{zh-Hans,en}.json` 语言包解析；页面不再写 `definePage` 标题。`App.ku.vue` 根据当前路由把登录、设置、个人资料页映射到对应标题 key，使用 `uni.setNavigationBarTitle()` 动态设置导航栏标题，并在路由显示 / `currentLanguage$` 变化时同步；其他页面回退为 `ABP`。本实现不使用 `%key%` 页面标题占位符或同步脚本，也不使用 `usePageTitle()` / `useTabBarI18n()` hooks。完整说明见 [packages/i18n/README.md](./packages/i18n/README.md)。
+uni-app 对接：`src/tabbar/config.ts` 沿用当前配置，使用 `%tabbar.home%` 等占位符，由 uni-app 直接读取 `src/locale/{zh-Hans,en}.json` 语言包解析。`pages.config.ts` 的 `globalStyle.navigationStyle` 设置为 `custom` 后，全部页面统一在模板顶部使用 `wd-navbar`，`title` 直接使用 `t('xxx')`（tab 页用 `tabbar.*`，设置 / 个人资料 / 登录页用各自标题 key）；非 tab 子页 `left-arrow` 由 `useNavbarBack()` 控制并处理返回。`App.ku.vue` 只负责主题包裹，不再调用 `uni.setNavigationBarTitle()`。本实现不使用 `%key%` 页面标题占位符或同步脚本，也不使用 `usePageTitle()` / `useTabBarI18n()` hooks。完整说明见 [packages/i18n/README.md](./packages/i18n/README.md)。
 
 ## OAuth / OIDC（独立 `@abp/oauth` pack）
 
@@ -589,7 +591,7 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（202 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（203 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
 - Vitest：42 个测试文件、121 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
 - H5、App、微信小程序生产构建均成功；
@@ -600,7 +602,7 @@ pnpm check
 - 设置页在路由白名单内，游客可从“我的 → 设置”进入；`wd-picker` 只有“浅色 / 深色 / 跟随系统”三项；选择深色并确定后，`wd-dialog` 确认框点击“取消”不改变主题，点击“确认切换”后主题立即生效并持久化到 `abp.theme`，刷新后仍保持；选择“跟随系统”后系统浅色 / 深色变化会实时更新主题、全局背景、导航栏与 tabBar；显式选择浅色时系统切到深色仍保持浅色；SSO 登录、回调与刷新恢复会话在登录页移动后继续通过，浏览器控制台无报错；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
 - 配置与本地化刷新网络验证：应用启动发出 `GET /api/abp/application-localization?cultureName=zh-Hans&onlyDynamics=false`；SSO 回调成功后发出 `GET /api/abp/application-configuration?includeLocalizationResources=false`（并按其当前文化重新加载 localization），随后进入首页，控制台无报错；
-- vue-i18n 集成验证：`main.ts` 安装由主应用 `src/locale/index.ts` 的 `createI18n` 生成、直接使用 `src/locale/{zh-Hans,en}.json` 的实例；`pages.json` 的 tabBar 文案沿用 `src/tabbar/config.ts` 的 `%tabbar.*%` 占位符并由 uni-app 从主应用语言包解析为首页、待办、消息、我的；`App.ku.vue` 在进入设置 / 个人资料页时分别把标题设为“设置”/“个人资料”，返回“我的”恢复 `ABP`；调用 `setLanguage('en')` 后当前页导航标题变为 `Profile` / `Settings`，tabBar 也随 uni-app 语言包切换为英文，页面内容随 vue-i18n 切换，浏览器控制台无报错；单测验证 `t` / `t$` 与 `configState.localization` 动态 merge `AbpIdentity::UserName`；
+- wd-navbar / vue-i18n 集成验证：`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，所有 7 个页面各渲染 1 个 `wd-navbar` 且无 `.uni-page-head`；首页 / 待办 / 消息 / 我的标题来自 `t('tabbar.*')`，设置 / 个人资料 / 登录页标题分别为“设置”“个人资料”“SSO 登录”；设置与个人资料等子页的返回箭头可返回“我的”，游客登录页返回首页；调用 `setLanguage('en')` 后标题与 tabBar 同步切换为 `Home` / `Todo` / `Messages` / `Mine`，控制台无报错；单测覆盖 `t` / `t$` 与 `configState.localization` 动态 merge `AbpIdentity::UserName`；
 - 已登录个人中心进入 `/pages/home/mine/profile/index`；网络记录验证状态为空时首次加载并行发起 `GET /api/account/my-profile` 与 `GET /api/account/my-profile/picture`，将资料与下载头像的 `tempFilePath` 合并写入 `AbpManageProfileState.profile`；个人中心已缓存头像后点击“个人中心”进入资料页不再发起资料请求；刷新页面使状态清空后会再次并行请求两个接口，资料与头像仍正确加载；个人资料页 6 个 Cell 依次为头像、用户名、电子邮件、手机号码、姓氏、名称，数据为 `test1` / `test1@abp.io` / 其余“未设置”；头像 Cell 右侧有 40×40 的 `wd-avatar` 与唯一 right 箭头，`test1` 无头像文件时回落默认头像，浅色 / 深色主题及 OAuth 会话恢复通过，控制台无报错；
 - `@abp/account` 共 6 个代理、55 个 action（17 + 18 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
 - `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 42 个单元测试文件。

@@ -3,6 +3,7 @@ import { abpTabBar } from './src/tabbar/config'
 
 export default defineUniPages({
   globalStyle: {
+    navigationStyle: 'custom',
     navigationBarTitleText: 'ABP',
     navigationBarBackgroundColor: '#f4f1ea',
     navigationBarTextStyle: 'black',
