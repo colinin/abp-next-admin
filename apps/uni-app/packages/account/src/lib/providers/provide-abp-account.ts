@@ -1,0 +1,66 @@
+import { defineAbpModule } from '@abp/core'
+import type { AbpModule, AbpProvider } from '@abp/core'
+import {
+  accountConfigOptionsFactory,
+  type AbpAccountOptions,
+} from '../models/account-options.models'
+import { AbpAccountService } from '../services/account.service'
+import { AbpAuthWrapperService } from '../services/auth-wrapper.service'
+import { AbpIdentityLinkUserService } from '../services/identity-link-user.service'
+import { AbpIdentityUserPasskeyService } from '../services/identity-user-passkey.service'
+import { AbpManageProfileStateService } from '../services/manage-profile-state.service'
+import { AbpMyClaimService } from '../services/my-claim.service'
+import { AbpMySecurityLogService } from '../services/my-security-log.service'
+import { AbpProfileService } from '../services/profile.service'
+import { AbpTenantBoxService } from '../services/tenant-box.service'
+import {
+  ABP_ACCOUNT,
+  ABP_ACCOUNT_CONFIG_OPTIONS,
+  ABP_ACCOUNT_OPTIONS,
+  ABP_AUTH_WRAPPER,
+  ABP_IDENTITY_LINK_USER,
+  ABP_IDENTITY_USER_PASSKEY,
+  ABP_MANAGE_PROFILE_STATE,
+  ABP_MY_CLAIM,
+  ABP_MY_SECURITY_LOG,
+  ABP_PROFILE,
+  ABP_RE_LOGIN_CONFIRMATION,
+  ABP_TENANT_BOX,
+} from '../tokens/account.token'
+
+/**
+ * 启用 @abp/account：账户/资料/安全日志/关联账户/passkey HTTP 代理，
+ * 以及 account-core 的 AuthWrapper、TenantBox 与 ManageProfileState 的无 DOM 实现。
+ *
+ * 用法：createAbpApp(provideAbpCore(...), provideAbpOAuth(...), provideAbpAccount())
+ */
+export function provideAbpAccount(options: AbpAccountOptions = {}): AbpModule {
+  const providers: AbpProvider[] = [
+    { provide: ABP_ACCOUNT_CONFIG_OPTIONS, useValue: options },
+    { provide: ABP_ACCOUNT_OPTIONS, useValue: accountConfigOptionsFactory(options) },
+    {
+      provide: ABP_RE_LOGIN_CONFIRMATION,
+      useValue: options.isPersonalSettingsChangedConfirmationActive ?? true,
+    },
+
+    { provide: AbpAccountService, useClass: AbpAccountService },
+    { provide: ABP_ACCOUNT, useExisting: AbpAccountService },
+    { provide: AbpProfileService, useClass: AbpProfileService },
+    { provide: ABP_PROFILE, useExisting: AbpProfileService },
+    { provide: AbpIdentityLinkUserService, useClass: AbpIdentityLinkUserService },
+    { provide: ABP_IDENTITY_LINK_USER, useExisting: AbpIdentityLinkUserService },
+    { provide: AbpMyClaimService, useClass: AbpMyClaimService },
+    { provide: ABP_MY_CLAIM, useExisting: AbpMyClaimService },
+    { provide: AbpMySecurityLogService, useClass: AbpMySecurityLogService },
+    { provide: ABP_MY_SECURITY_LOG, useExisting: AbpMySecurityLogService },
+    { provide: AbpIdentityUserPasskeyService, useClass: AbpIdentityUserPasskeyService },
+    { provide: ABP_IDENTITY_USER_PASSKEY, useExisting: AbpIdentityUserPasskeyService },
+    { provide: AbpManageProfileStateService, useClass: AbpManageProfileStateService },
+    { provide: ABP_MANAGE_PROFILE_STATE, useExisting: AbpManageProfileStateService },
+    { provide: AbpAuthWrapperService, useClass: AbpAuthWrapperService },
+    { provide: ABP_AUTH_WRAPPER, useExisting: AbpAuthWrapperService },
+    { provide: AbpTenantBoxService, useClass: AbpTenantBoxService },
+    { provide: ABP_TENANT_BOX, useExisting: AbpTenantBoxService },
+  ]
+  return defineAbpModule({ name: '@abp/account', providers })
+}

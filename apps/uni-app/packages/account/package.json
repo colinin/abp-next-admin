@@ -1,0 +1,43 @@
+{
+  "name": "@abp/account",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ABP account HTTP proxies, profile state and account-core services for the uni-app host.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/colinin/abp-next-admin.git",
+    "directory": "apps/uni-app/packages/account"
+  },
+  "keywords": [
+    "abp",
+    "uni-app",
+    "account",
+    "profile",
+    "http-proxy"
+  ],
+  "sideEffects": true,
+  "main": "./dist/public-api.js",
+  "module": "./dist/public-api.js",
+  "types": "./dist/public-api.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/public-api.d.ts",
+      "import": "./dist/public-api.js",
+      "default": "./dist/public-api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b ."
+  },
+  "dependencies": {
+    "@abp/core": "workspace:*",
+    "vue": "catalog:"
+  }
+}

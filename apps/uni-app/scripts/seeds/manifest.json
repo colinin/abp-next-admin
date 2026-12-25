@@ -1,0 +1,12 @@
+{
+  "name": "Labp UX",
+  "appid": "__UNI__6F3A9C2",
+  "description": "Labp UX - ABP-style uni-app workspace",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}

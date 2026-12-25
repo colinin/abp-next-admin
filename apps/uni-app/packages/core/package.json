@@ -1,0 +1,50 @@
+{
+  "name": "@abp/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Module composition, tsyringe providers, environment, storage and Alova HTTP primitives for ABP.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/colinin/abp-next-admin.git",
+    "directory": "apps/uni-app/packages/core"
+  },
+  "keywords": [
+    "abp",
+    "uni-app",
+    "tsyringe",
+    "alova",
+    "dependency-injection"
+  ],
+  "sideEffects": true,
+  "main": "./dist/public-api.js",
+  "module": "./dist/public-api.js",
+  "types": "./dist/public-api.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/public-api.d.ts",
+      "import": "./dist/public-api.js",
+      "default": "./dist/public-api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b ."
+  },
+  "dependencies": {
+    "@alova/adapter-uniapp": "catalog:",
+    "alova": "catalog:",
+    "luxon": "catalog:",
+    "reflect-metadata": "catalog:",
+    "tsyringe": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "@types/luxon": "catalog:"
+  }
+}

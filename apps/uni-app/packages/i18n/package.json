@@ -1,0 +1,43 @@
+{
+  "name": "@abp/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ABP vue-i18n adapter that injects the app instance and merges ABP localization resources.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/colinin/abp-next-admin.git",
+    "directory": "apps/uni-app/packages/i18n"
+  },
+  "keywords": [
+    "abp",
+    "uni-app",
+    "i18n",
+    "localization"
+  ],
+  "sideEffects": true,
+  "main": "./dist/public-api.js",
+  "module": "./dist/public-api.js",
+  "types": "./dist/public-api.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/public-api.d.ts",
+      "import": "./dist/public-api.js",
+      "default": "./dist/public-api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b ."
+  },
+  "dependencies": {
+    "@abp/core": "workspace:*",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:"
+  }
+}

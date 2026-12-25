@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vitest/globals", "@dcloudio/types", "vite/client"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": [
+    "packages/*/src/**/*.spec.ts",
+    "packages/*/src/**/*.d.ts",
+    "packages/*/integration/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}
