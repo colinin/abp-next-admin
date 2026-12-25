@@ -6,25 +6,25 @@ export const abpTabBar = {
   list: [
     {
       pagePath: 'pages/home/index/index',
-      text: '首页',
+      text: '%tabbar.home%',
       iconPath: 'static/tabbar/home.png',
       selectedIconPath: 'static/tabbar/home-active.png',
     },
     {
       pagePath: 'pages/home/todo/index',
-      text: '待办',
+      text: '%tabbar.todo%',
       iconPath: 'static/tabbar/todo.png',
       selectedIconPath: 'static/tabbar/todo-active.png',
     },
     {
       pagePath: 'pages/home/message/index',
-      text: '消息',
+      text: '%tabbar.message%',
       iconPath: 'static/tabbar/message.png',
       selectedIconPath: 'static/tabbar/message-active.png',
     },
     {
       pagePath: 'pages/home/mine/index',
-      text: '我的',
+      text: '%tabbar.mine%',
       iconPath: 'static/tabbar/mine.png',
       selectedIconPath: 'static/tabbar/mine-active.png',
     },

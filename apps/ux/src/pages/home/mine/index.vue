@@ -5,10 +5,12 @@ import { useToast } from '@wot-ui/ui'
 import { useProfile } from '@abp/account'
 import { AbpIconCell } from '@abp/components'
 import { ABP_SESSION_STATE, AbpTenantService, container } from '@abp/core'
+import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
 import defaultAvatar from '@img/default-avatar.png'
 
 const toast = useToast()
+const { t } = useI18n()
 const session = container.resolve(ABP_SESSION_STATE)
 const tenantService = container.resolve(AbpTenantService)
 const { user: authUser, isAuthenticated: authenticated, goToLogin } = useAuth()
@@ -38,9 +40,9 @@ const claimedTenantName = computed(() =>
 const tenantName = computed(() => claimedTenantName.value || resolvedTenantName.value)
 const displayName = computed(() => {
   if (!authenticated.value) {
-    return '游客'
+    return t('mine.guest')
   }
-  return name.value || username.value || '用户'
+  return name.value || username.value || t('mine.defaultUser')
 })
 const secondaryText = computed(() => {
   if (!authenticated.value) {
@@ -51,7 +53,7 @@ const secondaryText = computed(() => {
   }
   return tenantName.value || username.value
 })
-const cardAction = computed(() => (authenticated.value ? '个人中心' : '去登录'))
+const cardAction = computed(() => (authenticated.value ? t('mine.profile') : t('mine.login')))
 
 function refreshProfile(): void {
   if (!authenticated.value) {
@@ -106,7 +108,7 @@ function showAbout(): void {
 
 function clearSession(): void {
   session.clear()
-  toast.success({ msg: '已清除本地会话（abpSession）', duration: 1600 })
+  toast.success({ msg: t('mine.clearSessionSuccess'), duration: 1600 })
 }
 </script>
 
@@ -140,14 +142,14 @@ function clearSession(): void {
 
     <wd-cell-group border>
       <AbpIconCell
-        title="我的待办"
+        :title="t('mine.todo')"
         icon="check-circle-fill"
         icon-color="var(--wot-primary-6)"
         is-link
         @click="goToTab('/pages/home/todo/index')"
       />
       <AbpIconCell
-        title="消息中心"
+        :title="t('mine.messageCenter')"
         icon="message"
         icon-color="var(--wot-success-main)"
         is-link
@@ -159,14 +161,14 @@ function clearSession(): void {
 
     <wd-cell-group border>
       <AbpIconCell
-        title="关于 ABP"
+        :title="t('mine.about')"
         icon="info-circle-fill"
         icon-color="var(--wot-warning-main)"
         is-link
         @click="showAbout"
       />
       <AbpIconCell
-        title="清除本地会话"
+        :title="t('mine.clearSession')"
         icon="delete"
         icon-color="var(--wot-danger-main)"
         is-link
@@ -178,7 +180,7 @@ function clearSession(): void {
 
     <wd-cell-group border>
       <AbpIconCell
-        title="设置"
+        :title="t('settings.title')"
         icon="settings"
         icon-color="var(--wot-primary-6)"
         is-link

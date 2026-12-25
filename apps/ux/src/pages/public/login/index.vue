@@ -2,11 +2,12 @@
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { ABP_ENVIRONMENT, container } from '@abp/core'
+import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
 
 definePage({
   style: {
-    navigationBarTitleText: 'SSO 登录',
+    navigationBarTitleText: '%login.title%',
   },
 })
 
@@ -20,13 +21,14 @@ const {
   restoreSession,
   takeOAuthCallbackUrl,
 } = useAuth()
+const { t } = useI18n()
 const environment = container.resolve(ABP_ENVIRONMENT)
 const phase = ref<LoginPhase>('checking')
 const errorMessage = ref('')
 
 const authority = computed(() => {
   const configured = environment.getIssuer() ?? environment.getApiUrl()
-  return configured.replace(/\/+$/, '') || '未配置'
+  return configured.replace(/\/+$/, '') || t('login.notConfigured')
 })
 const clientId = computed(() => environment.snapshot.oAuthConfig?.clientId ?? '')
 const redirecting = computed(() => phase.value === 'redirecting')
@@ -34,14 +36,14 @@ const loggingIn = computed(
   () => phase.value === 'checking' || phase.value === 'callback' || phase.value === 'success',
 )
 const loginLabel = computed(() => {
-  if (phase.value === 'redirecting') return '正在跳转到认证中心…'
-  if (errorMessage.value) return '重新使用 SSO 登录'
-  return '使用 SSO 登录'
+  if (phase.value === 'redirecting') return t('login.redirecting')
+  if (errorMessage.value) return t('login.relogin')
+  return t('login.useSso')
 })
 const loadingText = computed(() => {
-  if (phase.value === 'callback') return '正在完成 SSO 登录…'
-  if (phase.value === 'success') return '登录成功，正在进入工作台…'
-  return '正在检查登录状态…'
+  if (phase.value === 'callback') return t('login.callbackLoading')
+  if (phase.value === 'success') return t('login.successLoading')
+  return t('login.checking')
 })
 
 onLoad(() => {
@@ -55,7 +57,7 @@ async function bootstrap(): Promise<void> {
     try {
       const loggedIn = await completeLogin(callbackUrl)
       if (!loggedIn) {
-        throw new Error('OIDC 回调未返回有效会话')
+        throw new Error(t('login.invalidCallback'))
       }
       clearOAuthQueryFromUrl()
       phase.value = 'success'
@@ -93,20 +95,20 @@ function formatError(error: unknown): string {
   if (error instanceof Error && error.message) {
     return error.message
   }
-  return 'SSO 登录失败，请稍后重试。'
+  return t('login.failed')
 }
 </script>
 
 <template>
-  <wd-card title="SSO 登录">
+  <wd-card :title="t('login.title')">
     <view v-if="loggingIn">
       <wd-loading :text="loadingText" direction="horizontal" />
     </view>
     <view v-else>
       <wd-cell-group :border="false">
-        <wd-cell title="认证中心" :value="authority" />
-        <wd-cell title="客户端" :value="clientId || '未配置'" />
-        <wd-cell title="授权方式" value="OIDC / PKCE" />
+        <wd-cell :title="t('login.authority')" :value="authority" />
+        <wd-cell :title="t('login.client')" :value="clientId || t('login.notConfigured')" />
+        <wd-cell :title="t('login.grantType')" value="OIDC / PKCE" />
       </wd-cell-group>
       <wd-notice-bar
         v-if="errorMessage"

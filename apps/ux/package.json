@@ -48,6 +48,7 @@
     "@abp/account": "workspace:*",
     "@abp/components": "workspace:*",
     "@abp/core": "workspace:*",
+    "@abp/i18n": "workspace:*",
     "@abp/oauth": "workspace:*",
     "@abp/theme": "workspace:*",
     "@wot-ui/ui": "catalog:",

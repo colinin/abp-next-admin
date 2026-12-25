@@ -1,30 +1,34 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui'
+import { useI18n } from '@abp/i18n'
 import { useThemePreference, type ThemePreference } from '@abp/theme'
 
 definePage({
   style: {
-    navigationBarTitleText: '设置',
+    navigationBarTitleText: '%settings.title%',
   },
 })
 
 const dialog = useDialog()
+const { t } = useI18n()
 const { theme, themePreference, setThemePreference } = useThemePreference()
 
-const themeOptions: Array<{ label: string; value: ThemePreference }> = [
-  { label: '浅色', value: 'light' },
-  { label: '深色', value: 'dark' },
-  { label: '跟随系统', value: 'system' },
-]
-const themeLabels: Record<ThemePreference, string> = {
-  light: '浅色',
-  dark: '深色',
-  system: '跟随系统',
-}
+const themeOptions = computed<Array<{ label: string; value: ThemePreference }>>(() => [
+  { label: t('theme.light'), value: 'light' },
+  { label: t('theme.dark'), value: 'dark' },
+  { label: t('theme.system'), value: 'system' },
+])
+const themeLabels = computed<Record<ThemePreference, string>>(() => ({
+  light: t('theme.light'),
+  dark: t('theme.dark'),
+  system: t('theme.system'),
+}))
 
-const themeLabel = computed(() => themeLabels[themePreference.value])
-const effectiveThemeLabel = computed(() => (theme.value === 'dark' ? '深色模式' : '浅色模式'))
+const themeLabel = computed(() => themeLabels.value[themePreference.value])
+const effectiveThemeLabel = computed(() =>
+  t(theme.value === 'dark' ? 'theme.modeDark' : 'theme.modeLight'),
+)
 const themePickerVisible = ref(false)
 const themePickerValue = ref<(string | number)[]>([themePreference.value])
 
@@ -45,16 +49,14 @@ async function handleThemePicked(event: { value: (string | number)[] }): Promise
   if (!nextPreference || nextPreference === themePreference.value) {
     return
   }
-  const nextName = themeLabels[nextPreference]
+  const nextName = themeLabels.value[nextPreference]
   try {
     const result = await dialog.confirm({
-      title: '切换主题',
+      title: t('theme.switchTitle'),
       msg:
-        nextPreference === 'system'
-          ? '确认切换为跟随系统主题吗？'
-          : `确认切换为${nextName}模式吗？`,
-      confirmButtonText: '确认切换',
-      cancelButtonText: '取消',
+        nextPreference === 'system' ? t('theme.confirmSystem') : t('theme.confirmNamed', nextName),
+      confirmButtonText: t('theme.confirmSwitch'),
+      cancelButtonText: t('common.cancel'),
     })
     if (result.action === 'confirm') {
       setThemePreference(nextPreference)
@@ -69,9 +71,9 @@ async function handleThemePicked(event: { value: (string | number)[] }): Promise
   <view>
     <wd-cell-group :border="false">
       <wd-cell
-        title="主题"
+        :title="t('theme.cellTitle')"
         :value="themeLabel"
-        :label="`当前显示：${effectiveThemeLabel}`"
+        :label="t('theme.currentDisplay', effectiveThemeLabel)"
         is-link
         @click="openThemePicker"
       />
@@ -79,9 +81,9 @@ async function handleThemePicked(event: { value: (string | number)[] }): Promise
     <wd-picker
       v-model:visible="themePickerVisible"
       v-model="themePickerValue"
-      title="选择主题"
-      cancel-button-text="取消"
-      confirm-button-text="确定"
+      :title="t('theme.pickerTitle')"
+      :cancel-button-text="t('common.cancel')"
+      :confirm-button-text="t('common.confirm')"
       :columns="themeOptions"
       @confirm="handleThemePicked"
     />

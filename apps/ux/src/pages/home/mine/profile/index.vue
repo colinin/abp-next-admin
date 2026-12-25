@@ -2,29 +2,31 @@
 import { onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
 import { useProfile } from '@abp/account'
+import { useI18n } from '@abp/i18n'
 import defaultAvatar from '@img/default-avatar.png'
 
 definePage({
   style: {
-    navigationBarTitleText: '个人资料',
+    navigationBarTitleText: '%profile.title%',
   },
 })
 
 const toast = useToast()
+const { t } = useI18n()
 const { profile, loading, avatarUrl, loadProfile, handleAvatarError } = useProfile(defaultAvatar)
 
 function display(value?: string): string {
   if (value?.trim()) {
     return value.trim()
   }
-  return loading.value ? '加载中…' : '未设置'
+  return loading.value ? t('profile.loading') : t('profile.notSet')
 }
 
 async function refreshProfile(): Promise<void> {
   try {
     await loadProfile()
   } catch {
-    toast.error({ msg: '获取个人资料失败，请稍后重试', duration: 1800 })
+    toast.error({ msg: t('profile.loadFailed'), duration: 1800 })
   }
 }
 
@@ -36,7 +38,7 @@ onShow(() => {
 <template>
   <view>
     <wd-cell-group :border="false">
-      <wd-cell title="头像" is-link center>
+      <wd-cell :title="t('profile.avatar')" is-link center>
         <wd-avatar
           :src="avatarUrl"
           mode="aspectFit"
@@ -45,11 +47,11 @@ onShow(() => {
           @error="handleAvatarError"
         />
       </wd-cell>
-      <wd-cell title="用户名" :value="display(profile?.userName)" />
-      <wd-cell title="电子邮件" :value="display(profile?.email)" />
-      <wd-cell title="手机号码" :value="display(profile?.phoneNumber)" />
-      <wd-cell title="姓氏" :value="display(profile?.surname)" />
-      <wd-cell title="名称" :value="display(profile?.name)" />
+      <wd-cell :title="t('profile.userName')" :value="display(profile?.userName)" />
+      <wd-cell :title="t('profile.email')" :value="display(profile?.email)" />
+      <wd-cell :title="t('profile.phoneNumber')" :value="display(profile?.phoneNumber)" />
+      <wd-cell :title="t('profile.surname')" :value="display(profile?.surname)" />
+      <wd-cell :title="t('profile.name')" :value="display(profile?.name)" />
     </wd-cell-group>
 
     <wd-toast />

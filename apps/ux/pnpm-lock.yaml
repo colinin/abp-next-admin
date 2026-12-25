@@ -152,6 +152,9 @@ importers:
       '@abp/core':
         specifier: workspace:*
         version: link:packages/core
+      '@abp/i18n':
+        specifier: workspace:*
+        version: link:packages/i18n
       '@abp/oauth':
         specifier: workspace:*
         version: link:packages/oauth
@@ -322,6 +325,12 @@ importers:
       '@types/luxon':
         specifier: 'catalog:'
         version: 3.7.6
+
+  packages/i18n:
+    dependencies:
+      '@abp/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/oauth:
     dependencies:

@@ -5,6 +5,7 @@
     { "path": "./core" },
     { "path": "./oauth" },
     { "path": "./account" },
+    { "path": "./i18n" },
     { "path": "./theme" }
   ]
 }

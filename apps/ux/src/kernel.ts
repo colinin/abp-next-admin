@@ -1,6 +1,7 @@
 import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 import { provideAbpOAuth } from '@abp/oauth'
 import { provideAbpAccount } from '@abp/account'
+import { provideAbpI18n } from '@abp/i18n'
 import { provideAbpTheme } from '@abp/theme'
 
 /**
@@ -19,5 +20,6 @@ export function setupAbpKernel(): void {
       },
     }),
     provideAbpAccount(),
+    provideAbpI18n(),
   )
 }

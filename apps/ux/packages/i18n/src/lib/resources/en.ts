@@ -1,0 +1,62 @@
+import type { zhHansI18nTexts } from './zh-Hans'
+
+type I18nKey = keyof typeof zhHansI18nTexts
+
+export const enI18nTexts: Record<I18nKey, string> = {
+  'common.cancel': 'Cancel',
+  'common.confirm': 'Confirm',
+
+  'tabbar.home': 'Home',
+  'tabbar.todo': 'Todo',
+  'tabbar.message': 'Messages',
+  'tabbar.mine': 'Mine',
+
+  'mine.guest': 'Guest',
+  'mine.defaultUser': 'User',
+  'mine.profile': 'Profile',
+  'mine.login': 'Sign in',
+  'mine.todo': 'My Todos',
+  'mine.messageCenter': 'Message Center',
+  'mine.about': 'About ABP',
+  'mine.clearSession': 'Clear Local Session',
+  'mine.clearSessionSuccess': 'Local session cleared (abpSession)',
+
+  'profile.title': 'Profile',
+  'profile.loading': 'Loading…',
+  'profile.notSet': 'Not set',
+  'profile.loadFailed': 'Failed to load profile. Please try again later.',
+  'profile.avatar': 'Avatar',
+  'profile.userName': 'Username',
+  'profile.email': 'Email',
+  'profile.phoneNumber': 'Phone Number',
+  'profile.surname': 'Surname',
+  'profile.name': 'Name',
+
+  'login.title': 'SSO Sign In',
+  'login.notConfigured': 'Not configured',
+  'login.redirecting': 'Redirecting to the authentication center…',
+  'login.relogin': 'Sign in with SSO again',
+  'login.useSso': 'Sign in with SSO',
+  'login.callbackLoading': 'Completing SSO sign-in…',
+  'login.successLoading': 'Signed in. Entering the workspace…',
+  'login.checking': 'Checking sign-in status…',
+  'login.invalidCallback': 'The OIDC callback did not return a valid session.',
+  'login.failed': 'SSO sign-in failed. Please try again later.',
+  'login.authority': 'Authority',
+  'login.client': 'Client',
+  'login.grantType': 'Grant Type',
+
+  'settings.title': 'Settings',
+  'theme.cellTitle': 'Theme',
+  'theme.light': 'Light',
+  'theme.dark': 'Dark',
+  'theme.system': 'System',
+  'theme.modeLight': 'Light mode',
+  'theme.modeDark': 'Dark mode',
+  'theme.currentDisplay': 'Currently showing: {0}',
+  'theme.pickerTitle': 'Choose Theme',
+  'theme.switchTitle': 'Switch Theme',
+  'theme.confirmSystem': 'Switch to the system theme?',
+  'theme.confirmNamed': 'Switch to {0} mode?',
+  'theme.confirmSwitch': 'Switch',
+}
