@@ -1,6 +1,5 @@
-import { ABP_STORAGE, type AbpStorage } from '@abp/core'
+import { ABP_STORAGE, inject, injectable, type AbpStorage } from '@abp/core'
 import type { StateStore } from 'oidc-client-ts'
-import { inject, injectable } from 'tsyringe'
 import type { AbpOAuthOptions } from '../models/oauth.models'
 import { ABP_OAUTH_OPTIONS } from '../tokens/oauth.token'
 

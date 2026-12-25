@@ -1,5 +1,4 @@
-import type { AbpHttpInterceptor, AbpRequestConfig } from '@abp/core'
-import { inject, injectable } from 'tsyringe'
+import { inject, injectable, type AbpHttpInterceptor, type AbpRequestConfig } from '@abp/core'
 import type { AbpOAuthService } from '../services/oauth.service'
 import { ABP_OAUTH } from '../tokens/oauth.token'
 

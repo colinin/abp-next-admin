@@ -118,7 +118,7 @@ oauth.onChange((next, previous) => {
 
 ## Storage：基于 AbpStorage 的 oidc-client-ts StateStore
 
-`AbpOAuthStorage` 直接实现 oidc-client-ts 的 `StateStore` 接口（`get` / `set` / `remove` / `getAllKeys`），内部只调用 `AbpStorage`。它使用 tsyringe 的 `@injectable()` 与构造参数 `@inject` 获取依赖，不从外部传 storage / prefix 实例：
+`AbpOAuthStorage` 直接实现 oidc-client-ts 的 `StateStore` 接口（`get` / `set` / `remove` / `getAllKeys`），内部只调用 `AbpStorage`。它使用 `@abp/core` 重导出的 `@injectable()` 与构造参数 `@inject` 获取依赖，不从外部传 storage / prefix 实例：
 
 ```ts
 @injectable()
@@ -135,7 +135,7 @@ export class AbpOAuthStorage implements StateStore {
 }
 ```
 
-`AbpOAuthUserStorage` 与 `AbpOAuthStateStorage` 继承 `AbpOAuthStorage`，分别从注入的 `AbpOAuthOptions` 读取 `userStorePrefix` / `stateStorePrefix`。`provideAbpOAuth()` 用 tsyringe 的 `useClass` 注册它们，再把解析出的两个实例交给 `UserManager`：
+`AbpOAuthUserStorage` 与 `AbpOAuthStateStorage` 继承 `AbpOAuthStorage`，分别从注入的 `AbpOAuthOptions` 读取 `userStorePrefix` / `stateStorePrefix`。`provideAbpOAuth()` 用 `defineAbpModule()` 的 `useClass` provider 注册它们，再把解析出的两个实例交给 `UserManager`：
 
 | UserManager 设置 | Token                   | 默认 AbpStorage key 前缀 | 保存内容                                                    |
 | ---------------- | ----------------------- | ------------------------ | ----------------------------------------------------------- |

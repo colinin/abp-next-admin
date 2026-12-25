@@ -40,7 +40,6 @@
     "@abp/core": "workspace:*",
     "oidc-client-ts": "catalog:",
     "reflect-metadata": "catalog:",
-    "tsyringe": "catalog:",
     "vue": "catalog:"
   }
 }

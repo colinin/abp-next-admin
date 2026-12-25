@@ -1,4 +1,4 @@
-import { ReactiveStore } from '@abp/core'
+import { ReactiveStore, inject, injectable } from '@abp/core'
 import type {
   SigninRedirectArgs,
   SigninSilentArgs,
@@ -7,7 +7,6 @@ import type {
   User,
   UserManager,
 } from 'oidc-client-ts'
-import { inject, injectable } from 'tsyringe'
 import type { ComputedRef } from 'vue'
 import type { AbpOAuthState } from '../models/oauth.models'
 import { ABP_OAUTH_USER_MANAGER } from '../tokens/oauth.token'
