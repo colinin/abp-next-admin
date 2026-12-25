@@ -4,7 +4,12 @@ import type { ComputedRef } from 'vue'
 import type { AbpProfileDto } from '../models'
 
 export interface AbpManageProfileState {
-  profile?: AbpProfileDto
+  profile?: AbpManageProfileDto
+}
+
+/** ManageProfileState 使用的 ProfileDto：在账户资料之上附带可选的 avatar 字段。 */
+export interface AbpManageProfileDto extends AbpProfileDto {
+  avatar?: string
 }
 
 /**
@@ -15,15 +20,15 @@ export interface AbpManageProfileState {
 export class AbpManageProfileStateService {
   private readonly store = new ReactiveStore<AbpManageProfileState>({})
 
-  public getProfile(): AbpProfileDto | undefined {
+  public getProfile(): AbpManageProfileDto | undefined {
     return this.store.state.profile
   }
 
-  public getProfile$(): ComputedRef<AbpProfileDto | undefined> {
+  public getProfile$(): ComputedRef<AbpManageProfileDto | undefined> {
     return this.store.select((state) => state.profile)
   }
 
-  public setProfile(profile: AbpProfileDto): void {
+  public setProfile(profile: AbpManageProfileDto): void {
     this.store.patch({ profile })
   }
 

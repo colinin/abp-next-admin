@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
+import { useProfile } from '@abp/account'
 import { AbpIconCell } from '@abp/components'
 import { ABP_SESSION_STATE, AbpTenantService, container } from '@abp/core'
 import { useAuth } from '@/hooks/useAuth'
@@ -12,7 +14,7 @@ useNativeTheme()
 const session = container.resolve(ABP_SESSION_STATE)
 const tenantService = container.resolve(AbpTenantService)
 const { user: authUser, isAuthenticated: authenticated, goToLogin } = useAuth()
-const avatarFailed = ref(false)
+const { avatarUrl, handleAvatarError, loadProfile } = useProfile(defaultAvatar)
 const resolvedTenantName = ref('')
 
 function readProfileText(keys: readonly string[]): string {
@@ -51,16 +53,18 @@ const secondaryText = computed(() => {
   }
   return tenantName.value || username.value
 })
-const avatarUrl = computed(() => {
-  if (!authenticated.value || avatarFailed.value) {
-    return defaultAvatar
-  }
-  return readProfileText(['picture', 'avatar', 'avatarUrl', 'avatar_url']) || defaultAvatar
-})
 const cardAction = computed(() => (authenticated.value ? '个人中心' : '去登录'))
 
-watch(authUser, () => {
-  avatarFailed.value = false
+function refreshProfile(): void {
+  if (!authenticated.value) {
+    return
+  }
+  // 资料加载失败时仍可展示 OAuth 会话中的姓名，不阻断个人页。
+  void loadProfile().catch(() => undefined)
+}
+
+onShow(() => {
+  refreshProfile()
 })
 
 watch(
@@ -82,14 +86,12 @@ watch(
   { immediate: true },
 )
 
-function handleAvatarError(): void {
-  avatarFailed.value = true
-}
-
 function handleProfileAction(): void {
   if (!authenticated.value) {
     goToLogin()
+    return
   }
+  uni.navigateTo({ url: '/pages/home/mine/profile/index' })
 }
 
 function goToTab(url: string): void {

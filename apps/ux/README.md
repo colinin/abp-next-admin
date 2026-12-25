@@ -82,7 +82,7 @@ pnpm dev:h5
 3. 后端重定向到 `.env` 中的 `VITE_OAUTH_REDIRECT_URI=http://localhost:5173/`；
 4. `App.vue` 的 `onLaunch` 暂存回调地址并通过 `uni.reLaunch` 打开登录页；登录页读取参数调用 `handleLoginCallback()` 换取 token，把 User 写入 `AbpStorage` 后通过 `uni.switchTab` 进入首页。
 
-`src/kernel.ts` 给 `provideAbpOAuth()` 传入 `settings.loadUserInfo: true`：授权码换 token 后 oidc-client-ts 会继续请求 `/connect/userinfo`，补全头像、姓名、租户等 claims，供个人中心展示。
+`src/kernel.ts` 给 `provideAbpOAuth()` 传入 `settings.loadUserInfo: true`：授权码换 token 后 oidc-client-ts 会继续请求 `/connect/userinfo`，补全姓名、租户等 claims。个人中心与个人资料页共用 `@abp/account` 的 `useProfile(defaultAvatar)`：优先复用 `AbpManageProfileStateService` 中已缓存的头像；只有 `profile.avatar` 缺失时才并行调用 `AbpProfileService.get()` 与 `AbpProfileService.getPicture()`，并把下载结果的 `tempFilePath` 写入 `profile.avatar`。
 
 ### 路由拦截器
 
@@ -101,14 +101,16 @@ pnpm dev:h5
 
 `src/pages/home/mine/index.vue` 顶部卡片绑定 `oauth.user$` / `oauth.isAuthenticated$` 与 `AbpStorage` 恢复的会话：
 
-| 状态   | 左侧头像                                                                                                  | 中间（flex col）                                                                                            | 右侧                  |
-| ------ | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------- |
-| 已登录 | `profile.picture`（兼容 `avatar` / `avatarUrl` / `avatar_url`），缺省或图片加载失败显示本地设计的默认头像 | 第一行 `name`（兼容 `given_name`），缺失回落 username；第二行 `租户名 / username`，host 用户只显示 username | 向右箭头 + `个人中心` |
-| 游客   | 本地设计的默认头像                                                                                        | `游客`                                                                                                      | 向右箭头 + `去登录`   |
+| 状态   | 左侧头像                                                                                                                                                           | 中间（flex col）                                                                                            | 右侧                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------------- |
+| 已登录 | `AbpManageProfileState.profile.avatar`（由 `AbpProfileService.get()` 与 `getPicture()` 并行加载后写入的 `tempFilePath`），缺省或图片加载失败显示本地设计的默认头像 | 第一行 `name`（兼容 `given_name`），缺失回落 username；第二行 `租户名 / username`，host 用户只显示 username | 向右箭头 + `个人中心` |
+| 游客   | 本地设计的默认头像                                                                                                                                                 | `游客`                                                                                                      | 向右箭头 + `去登录`   |
 
 默认头像为本地设计的 `src/static/images/default-avatar.png`（`#EEEEEE` 浅灰底 + `#BCBCBC` 中性人物剪影），不再使用 Wot 的 `user` 图标；`wd-avatar` 使用 `mode="aspectFit"`、`size=56`、`shape="round"`，内部图片与头像容器同为 56×56，中心完全对齐。
 
-username 依次读取 `preferred_username` / `unique_name` / `username`。租户名依次读取 `tenant_name` / `tenantname` / `tenantName` claim；如果只有 `tenantid` 而没有租户名，会调用 `AbpTenantService.findTenantById` 补全，查询失败时仍展示用户名。游客点击卡片通过 `uni.navigateTo` 进入登录页；已登录卡片不触发导航。
+username 依次读取 `preferred_username` / `unique_name` / `username`。租户名依次读取 `tenant_name` / `tenantname` / `tenantName` claim；如果只有 `tenantid` 而没有租户名，会调用 `AbpTenantService.findTenantById` 补全，查询失败时仍展示用户名。游客点击卡片通过 `uni.navigateTo` 进入登录页；已登录卡片通过 `uni.navigateTo` 进入个人资料页 `/pages/home/mine/profile/index`。个人资料页不在路由白名单中，未登录时会按拦截器改写为登录页。
+
+个人资料页通过 `useProfile(defaultAvatar)` 读取资料与头像：优先使用 `AbpManageProfileState` 已缓存的 `profile.avatar`，不存在时才并行调用 `ABP_PROFILE.get()` 与 `ABP_PROFILE.getPicture()` 并写回状态，全部使用 Wot 组件：Cell 从上到下依次为头像、用户名、电子邮件、手机号码、姓氏、名称；头像 Cell 左侧 `title="头像"`，右侧默认插槽显示 40px 的 `wd-avatar` 缩小版并设置 `is-link` 提供 right 箭头（为后续点击编辑头像预留），`center` 让 Cell 内容垂直居中、高度随 avatar 与默认内边距自适应。`useProfile(defaultAvatar)` 位于 `@abp/account`，统一提供 `profile`、`loading`、`avatarUrl`、`loadProfile()` 与 `handleAvatarError()`，在头像缺失或加载失败时回落本地默认头像。
 
 个人中心由 Wot 组件与 `@abp/components` 的 `AbpIconCell` 组成：顶部是未设置 `title` 的 `wd-cell-group` + `wd-cell`，使用 prefix 插槽放 `wd-avatar`，title / label 属性展示姓名与 `租户名 / username`，默认插槽展示“去登录 / 个人中心”并由 `is-link` 提供向右箭头；下面的菜单是三组同样不设置 `title` 的 `wd-cell-group`，菜单项使用 `AbpIconCell`（我的待办、消息中心；关于 ABP、清除本地会话；设置）。`AbpIconCell` 封装 `wd-cell` + 有色 `wd-icon`，颜色使用 Wot 语义变量：待办 / 设置为 `--wot-primary-6` 蓝色，消息为 `--wot-success-main` 绿色，关于为 `--wot-warning-main` 橙色，清除本地会话为 `--wot-danger-main` 红色，随 light / dark 主题自动适配。图标使用 Wot `wd-cell__prefix` 类，主题中的 `cellIconSpacingRight: '12px'` 增大图标与文本间距。其中“设置”通过 `uni.navigateTo('/pages/settings/index')` 跳转设置页，设置页在路由白名单中。组间使用 `wd-gap`，页面没有自定义 CSS 或 UnoCSS。
 
@@ -213,7 +215,7 @@ pnpm dev:mp
 ```text
 apps/ux/
 ├─ src/                               # uni-app 宿主应用
-│  ├─ kernel.ts                       # 组合根：setupAbpKernel() 初始化 core + oauth 容器
+│  ├─ kernel.ts                       # 组合根：setupAbpKernel() 初始化 core + oauth + account 容器
 │  ├─ main.ts                         # createSSRApp，挂载到 uni 运行时，注入 container
 │  ├─ hooks/
 │  │  ├─ useAuth.ts                   # OAuth 会话恢复、登录、回调与页面跳转
@@ -233,7 +235,8 @@ apps/ux/
 │  │  │  ├─ index/index.vue           # 首页：仅显示当前页路径
 │  │  │  ├─ todo/index.vue            # 待办：仅显示当前页路径
 │  │  │  ├─ message/index.vue         # 消息：仅显示当前页路径
-│  │  │  └─ mine/index.vue            # Wot Cell 个人中心（资料 + 菜单 + 设置）
+│  │  │  ├─ mine/index.vue            # Wot Cell 个人中心（资料 + 菜单 + 设置）
+│  │  │  └─ mine/profile/index.vue    # 个人资料页（头像 Cell + 用户名/邮箱/手机/姓氏/名称）
 │  │  ├─ settings/index.vue           # 设置：主题切换与确认弹窗
 │  │  └─ public/login/index.vue       # SSO 登录页（普通页面，由“去登录”进入）
 │  ├─ static/abp-icons/mark.svg        # UnoCSS 本地 abp-icons 图标集
@@ -252,8 +255,9 @@ apps/ux/
 │  │  └─ src/
 │  │     ├─ public-api.ts             # 包唯一出口
 │  │     └─ lib/
+│  │        ├─ composables/           # useProfile：资料加载、缓存优先与头像回退
 │  │        ├─ models/                # account / profile / link-user / claim / security-log / passkey DTO
-│  │        ├─ services/              # 6 个 HTTP 代理 + AuthWrapper / TenantBox / ManageProfileState
+│  │        ├─ services/              # 6 个 HTTP 代理 + AuthWrapper / TenantBox / ManageProfileState（profile 类型含 avatar）
 │  │        ├─ tokens/                # ABP_ACCOUNT* / ABP_PROFILE* 等服务 Token
 │  │        ├─ providers/             # provideAbpAccount
 │  │        └─ constants.ts           # remoteServiceName = AbpAccount
@@ -419,7 +423,7 @@ export const greetingModule = defineAbpModule({
 - 6 个 HTTP 代理：`AbpAccountService`（17）、`AbpProfileService`（18）、`AbpIdentityLinkUserService`（8）、`AbpMyClaimService`（2）、`AbpMySecurityLogService`（3）、`AbpIdentityUserPasskeyService`（7）；
 - 相比 Angular 11 proxy 补上 `verifyPasswordResetToken`、DynamicClaims refresh、全部 LINGYUN Account/Profile/LinkUser/Claim/SecurityLog/passkey action，并补齐 `IdentityUserDto` 的 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`；后端 C# proxy 缺失的 passkey 也按 HttpApi 源码纳入；
 - `AbpProfileService.changePicture(filePath)` 走 uni upload，`getPicture()` 走 uni download 并返回 `tempFilePath`/`statusCode`；`@abp/core` 的 HTTP 适配器补充了 `uni.downloadFile` 响应归一化，不创建 DOM / Blob URL；
-- account-core 的 `AbpAuthWrapperService` 只保留多租户与本地登录配置的响应式判断，`AbpTenantBoxService` 只保留无 UI 的租户切换，`AbpManageProfileStateService` 用 Vue `ComputedRef` 替代 Angular Observable；
+- account-core 的 `AbpAuthWrapperService` 只保留多租户与本地登录配置的响应式判断，`AbpTenantBoxService` 只保留无 UI 的租户切换，`AbpManageProfileStateService` 用 Vue `ComputedRef` 替代 Angular Observable，其 `profile` 类型为扩展了 `avatar?: string` 的 `AbpManageProfileDto`；`useProfile(defaultAvatar)` 统一加载资料与头像：优先使用已缓存的 `profile.avatar`，不存在时才调用接口，并在缺失或失败时回落默认头像；
 - 不迁移 Angular 组件/模板/表单、Router/guards/resolvers、extensible form contributors、Toast/modal、Host Web login/logout/check-password、external logins、QR code、captcha、WorkWeixin OAuth 与 WebAuthn `navigator.credentials` 等 DOM/浏览器内容。
 
 ## OAuth / OIDC（独立 `@abp/oauth` pack）
@@ -479,7 +483,7 @@ await oauth.login()
 
 - `tsconfig.json`（宿主）：采用 `Bundler` 解析、`@/*` / `@img/*` 别名、uni 类型与 `@uni-helper/uni-types/volar-plugin`，并通过 `types` 引入 Wot 官方的 `@wot-ui/ui/global`（所有 `wd-*` 组件的 props / events / slots 类型均可推导）；同时检查 Vite / UnoCSS / uni 配置文件，排除 `packages`。
 - `tsconfig.base.json`（pack 编译基础）：`strict`、声明文件与 sourcemap、`experimentalDecorators` 与 `emitDecoratorMetadata`，供 tsyringe 读取构造函数元数据。
-- `packages/tsconfig.json`：project references 列表（`./components`、`./core`、`./oauth`、`./account`）；四个 pack 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`；components pack 额外声明 `*.vue` 模块 shim 以支持 TS render 函数组件编译；account pack 仅依赖 core。
+- `packages/tsconfig.json`：project references 列表（`./components`、`./core`、`./oauth`、`./account`）；四个 pack 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`；components pack 额外声明 `*.vue` 模块 shim 以支持 TS render 函数组件编译；account pack 仅依赖 core；`useProfile` 优先使用已缓存的 `profile.avatar`，不存在时并行调用 `get()` 与 `getPicture()` 并把 `tempFilePath` 写入 `profile.avatar`。
 - `tsconfig.test.json`：继承根配置并加入 Vitest 类型，检查 `packages/*/src/**/*.spec.ts`。
 
 ### Vite 与 uni 插件
@@ -523,7 +527,7 @@ src/**/*.vue ──Vite Vue HMR────────────────�
 - `App.ku.vue`：`<wd-config-provider :theme="theme" :theme-vars="themeVars"><KuRootView /></wd-config-provider>`，替代了之前的自定义全局状态条；`App.vue` 已移除 `<style>` 块，`main.ts` 引入 `@wot-ui/ui/styles/theme/index.scss` 以加载 Wot 主题基础变量；
 - 页面样式规则：除 `styles/` 中的主题配置外不手写 CSS，页面 `<style>` 与 UnoCSS 工具类均禁止使用，统一使用 Wot 组件；确实需要定制样式的复杂页面必须先确认；
 - UnoCSS 插件、依赖和 `uno.config.ts` 保留，当前页面不再使用其工具类：`presetUni`、`presetIcons` + `FileSystemIconLoader('./src/static/abp-icons')`、`presetLegacyCompat`、directive / variant group transformer、品牌色与安全区工具类仍可用于后续经确认的页面；图标集合名 `abp-icons`，`mark.svg` 对应 `i-abp-icons-mark`（列入 safelist）；
-- 首页、待办、消息页面只通过一个 `<view>` 显示 `usePagePath()` 的当前路由；个人中心与登录页全部由 Wot 组件组成，不含手写 CSS / UnoCSS。
+- 首页、待办、消息页面只通过一个 `<view>` 显示 `usePagePath()` 的当前路由；个人中心、个人资料页与登录页全部由 Wot 组件组成，不含手写 CSS / UnoCSS。
 
 ### Oxlint 与 Oxfmt
 
@@ -556,9 +560,9 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（175 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（188 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：29 个测试文件、115 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 9 个用例覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项、AuthWrapper、TenantBox、ManageProfileState；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
+- Vitest：39 个测试文件、117 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
@@ -566,8 +570,9 @@ pnpm check
 - 全局主题：`wd-config-provider` 根节点背景、文字颜色随主题变化（浅色根背景 `rgb(244, 241, 234)` → 深色 `rgb(12, 23, 20)`，页面无额外纵向溢出）；原生导航栏背景与前景色随主题更新；tabBar 选中文字浅色 `rgb(28, 100, 253)`、深色 `rgb(68, 128, 255)`，从设置页返回与切换 tab 后保持正确；
 - 设置页在路由白名单内，游客可从“我的 → 设置”进入；`wd-picker` 只有“浅色 / 深色 / 跟随系统”三项；选择深色并确定后，`wd-dialog` 确认框点击“取消”不改变主题，点击“确认切换”后主题立即生效并持久化到 `abp.theme`，刷新后仍保持；选择“跟随系统”后系统浅色 / 深色变化会实时更新主题、全局背景、导航栏与 tabBar；显式选择浅色时系统切到深色仍保持浅色；SSO 登录、回调与刷新恢复会话在登录页移动后继续通过，浏览器控制台无报错；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
+- 已登录个人中心进入 `/pages/home/mine/profile/index`；网络记录验证状态为空时首次加载并行发起 `GET /api/account/my-profile` 与 `GET /api/account/my-profile/picture`，将资料与下载头像的 `tempFilePath` 合并写入 `AbpManageProfileState.profile`；个人中心已缓存头像后点击“个人中心”进入资料页不再发起资料请求；刷新页面使状态清空后会再次并行请求两个接口，资料与头像仍正确加载；个人资料页 6 个 Cell 依次为头像、用户名、电子邮件、手机号码、姓氏、名称，数据为 `test1` / `test1@abp.io` / 其余“未设置”；头像 Cell 右侧有 40×40 的 `wd-avatar` 与唯一 right 箭头，`test1` 无头像文件时回落默认头像，浅色 / 深色主题及 OAuth 会话恢复通过，控制台无报错；
 - `@abp/account` 共 6 个代理、55 个 action（17 + 18 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
-- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 29 个单元测试文件。
+- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 39 个单元测试文件。
 
 ## 已知边界
 

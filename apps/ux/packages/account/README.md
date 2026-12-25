@@ -51,11 +51,13 @@ const profile = await app.resolve(ABP_PROFILE).get()
 
 ## account-core 的无 DOM 服务
 
-| 服务                                                        | 说明                                                                                                                                                |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AbpAuthWrapperService` / `ABP_AUTH_WRAPPER`                | 保留 `isMultiTenancyEnabled$` 与 `enableLocalLogin$`（`Abp.Account.EnableLocalLogin` 不为大小写不敏感的 `false` 时为 true），不访问 Angular route。 |
-| `AbpTenantBoxService` / `ABP_TENANT_BOX`                    | `currentTenant$` 与 `switchTenant(name?)`：按名称调用核心租户查询并写入 session；空名称清除租户并刷新应用配置。无 modal/toast 状态。                |
-| `AbpManageProfileStateService` / `ABP_MANAGE_PROFILE_STATE` | `getProfile()`、`getProfile$()`、`setProfile()`、`clear()`、`onChange()`；`getProfile$()` 返回 Vue `ComputedRef`，替代 Angular/RxJS Observable。    |
+| 服务                                                        | 说明                                                                                                                                                                                                              |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AbpAuthWrapperService` / `ABP_AUTH_WRAPPER`                | 保留 `isMultiTenancyEnabled$` 与 `enableLocalLogin$`（`Abp.Account.EnableLocalLogin` 不为大小写不敏感的 `false` 时为 true），不访问 Angular route。                                                               |
+| `AbpTenantBoxService` / `ABP_TENANT_BOX`                    | `currentTenant$` 与 `switchTenant(name?)`：按名称调用核心租户查询并写入 session；空名称清除租户并刷新应用配置。无 modal/toast 状态。                                                                              |
+| `AbpManageProfileStateService` / `ABP_MANAGE_PROFILE_STATE` | `getProfile()`、`getProfile$()`、`setProfile()`、`clear()`、`onChange()`；`getProfile$()` 返回 Vue `ComputedRef`，替代 Angular/RxJS Observable。profile 类型为扩展了 `avatar?: string` 的 `AbpManageProfileDto`。 |
+
+`useProfile(defaultAvatar)` 也从本包导出，统一提供 `profile`、`loading`、`avatarUrl`、`loadProfile()` 与 `handleAvatarError()`：优先使用 `AbpManageProfileStateService` 已缓存的 `profile.avatar`；只有头像不存在时才并行调用 `AbpProfileService.get()` 与 `AbpProfileService.getPicture()`，并把下载结果的 `tempFilePath` 写入 `profile.avatar`。字段缺失或图片加载失败时使用传入的默认头像。
 
 配置与纯工具（来自 Angular `AccountModule` 的非 DOM 部分）：
 
@@ -74,5 +76,5 @@ const profile = await app.resolve(ABP_PROFILE).get()
 
 ```powershell
 pnpm build:packages # tsc -b packages，输入 packages/account/src，输出 packages/account/dist
-pnpm test           # 包含本包的路由映射、token 注册与 account-core 状态服务测试
+pnpm test           # 本包测试与各服务同目录：services/*.spec.ts、models/*.spec.ts、providers/*.spec.ts
 ```
