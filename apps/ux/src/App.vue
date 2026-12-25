@@ -8,23 +8,27 @@ const configState = container.resolve(ABP_CONFIG_STATE)
 const sessionState = container.resolve(ABP_SESSION_STATE)
 
 async function refreshStartupLocalization(): Promise<void> {
-  const language =
-    sessionState.getLanguage() ||
-    configState.getOne('localization')?.currentCulture?.cultureName ||
-    uni.getLocale()
-  if (!language) {
-    return
+  try {
+    const language =
+      sessionState.getLanguage() ||
+      configState.getOne('localization')?.currentCulture?.cultureName ||
+      uni.getLocale()
+    if (!language) {
+      return
+    }
+    await configState.refreshLocalization(language)
+  } catch (error) {
+    console.warn('refresh localization error: ', error)
   }
-  await configState.refreshLocalization(language).catch(() => {
-    // 本地化资源加载失败不阻断应用启动。
-  })
 }
 
 async function refreshStartupState(): Promise<void> {
-  await configState.refreshAppState().catch(() => {
-    // 应用程序配置加载失败不阻断应用启动。
-  })
-  await refreshStartupLocalization()
+  try {
+    await configState.refreshAppState()
+    await refreshStartupLocalization()
+  } catch (error) {
+    console.warn('refresh startup state error: ', error)
+  }
 }
 
 onLaunch(() => {
