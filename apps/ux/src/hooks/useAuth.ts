@@ -1,4 +1,4 @@
-import { container } from '@abp/core'
+import { ABP_CONFIG_STATE, container } from '@abp/core'
 import { ABP_OAUTH } from '@abp/oauth'
 
 export const LOGIN_PAGE = '/pages/public/login/index'
@@ -64,6 +64,7 @@ export function clearOAuthQueryFromUrl(): void {
  */
 export function useAuth() {
   const oauth = container.resolve(ABP_OAUTH)
+  const configState = container.resolve(ABP_CONFIG_STATE)
 
   async function restoreSession(): Promise<boolean> {
     try {
@@ -81,7 +82,11 @@ export function useAuth() {
   /** 完成授权码回调；仅返回有效且未过期的已登录状态。 */
   async function completeLogin(callbackUrl: string): Promise<boolean> {
     const user = await oauth.handleLoginCallback(callbackUrl)
-    return Boolean(user && oauth.isAuthenticated)
+    const loggedIn = Boolean(user && oauth.isAuthenticated)
+    if (loggedIn) {
+      await configState.refreshAppState()
+    }
+    return loggedIn
   }
 
   return {

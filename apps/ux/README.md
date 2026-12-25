@@ -80,7 +80,9 @@ pnpm dev:h5
 1. 游客从“我的”页顶部用户卡片的“去登录”通过 `uni.navigateTo` 进入白名单内的登录页；
 2. 点击“使用 SSO 登录”调用 `AbpOAuthService.login()`，浏览器通过 OIDC Authorization Code + PKCE 跳转到 `http://localhost:30000/connect/authorize`，由后端认证中心完成身份校验；
 3. 后端重定向到 `.env` 中的 `VITE_OAUTH_REDIRECT_URI=http://localhost:5173/`；
-4. `App.vue` 的 `onLaunch` 暂存回调地址并通过 `uni.reLaunch` 打开登录页；登录页读取参数调用 `handleLoginCallback()` 换取 token，把 User 写入 `AbpStorage` 后通过 `uni.switchTab` 进入首页。
+4. `App.vue` 的 `onLaunch` 暂存回调地址并通过 `uni.reLaunch` 打开登录页；登录页读取参数调用 `handleLoginCallback()` 换取 token，把 User 写入 `AbpStorage`，再由 `completeLogin()` 调用 `AbpConfigStateService.refreshAppState()` 刷新应用配置（包含当前文化的本地化资源），最后通过 `uni.switchTab` 进入首页。
+
+`App.vue` 的 `onLaunch` 启动时解析 `ABP_CONFIG_STATE` 与 `ABP_SESSION_STATE`，按会话语言、当前配置文化、`uni.getLocale()` 的顺序取语言并调用 `AbpConfigStateService.refreshLocalization(language)` 刷新本地化资源；加载失败不阻断应用启动。
 
 `src/kernel.ts` 给 `provideAbpOAuth()` 传入 `settings.loadUserInfo: true`：授权码换 token 后 oidc-client-ts 会继续请求 `/connect/userinfo`，补全姓名、租户等 claims。个人中心与个人资料页共用 `@abp/account` 的 `useProfile(defaultAvatar)`：优先复用 `AbpManageProfileStateService` 中已缓存的头像；只有 `profile.avatar` 缺失时才并行调用 `AbpProfileService.get()` 与 `AbpProfileService.getPicture()`，并把下载结果的 `tempFilePath` 写入 `profile.avatar`。
 
@@ -577,6 +579,7 @@ pnpm check
 - 全局主题：`wd-config-provider` 根节点背景、文字颜色随主题变化（浅色根背景 `rgb(244, 241, 234)` → 深色 `rgb(12, 23, 20)`，页面无额外纵向溢出）；原生导航栏背景与前景色随主题更新；`@abp/theme` 只由 `App.ku.vue` 的 `useTheme()` 订阅，设置页通过 `useThemePreference()` 读写状态；系统切到深色后从设置页返回缓存的个人中心，导航栏背景变为 `rgb(12, 23, 20)`、tabBar 背景变为 `rgb(20, 33, 28)`，tabBar 选中文字从浅色 `rgb(20, 108, 91)` 切换为深色 `rgb(174, 209, 202)`，系统切回浅色后恢复；浏览器控制台无报错；
 - 设置页在路由白名单内，游客可从“我的 → 设置”进入；`wd-picker` 只有“浅色 / 深色 / 跟随系统”三项；选择深色并确定后，`wd-dialog` 确认框点击“取消”不改变主题，点击“确认切换”后主题立即生效并持久化到 `abp.theme`，刷新后仍保持；选择“跟随系统”后系统浅色 / 深色变化会实时更新主题、全局背景、导航栏与 tabBar；显式选择浅色时系统切到深色仍保持浅色；SSO 登录、回调与刷新恢复会话在登录页移动后继续通过，浏览器控制台无报错；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
+- 配置与本地化刷新网络验证：应用启动发出 `GET /api/abp/application-localization?cultureName=zh-Hans&onlyDynamics=false`；SSO 回调成功后发出 `GET /api/abp/application-configuration?includeLocalizationResources=false`（并按其当前文化重新加载 localization），随后进入首页，控制台无报错；
 - 已登录个人中心进入 `/pages/home/mine/profile/index`；网络记录验证状态为空时首次加载并行发起 `GET /api/account/my-profile` 与 `GET /api/account/my-profile/picture`，将资料与下载头像的 `tempFilePath` 合并写入 `AbpManageProfileState.profile`；个人中心已缓存头像后点击“个人中心”进入资料页不再发起资料请求；刷新页面使状态清空后会再次并行请求两个接口，资料与头像仍正确加载；个人资料页 6 个 Cell 依次为头像、用户名、电子邮件、手机号码、姓氏、名称，数据为 `test1` / `test1@abp.io` / 其余“未设置”；头像 Cell 右侧有 40×40 的 `wd-avatar` 与唯一 right 箭头，`test1` 无头像文件时回落默认头像，浅色 / 深色主题及 OAuth 会话恢复通过，控制台无报错；
 - `@abp/account` 共 6 个代理、55 个 action（17 + 18 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
 - `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 41 个单元测试文件。
