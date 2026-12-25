@@ -1,20 +1,20 @@
 {
-  "name": "@abp/components",
+  "name": "@abp/theme",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reusable Wot UI components for the ABP uni-app.",
+  "description": "ABP uni-app theme variables, shared preference state and native theme synchronization.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/colinin/abp-next-admin.git",
-    "directory": "apps/ux/packages/components"
+    "directory": "apps/uni-app/packages/theme"
   },
   "keywords": [
     "abp",
     "uni-app",
-    "wot-ui",
-    "components"
+    "theme",
+    "wot-ui"
   ],
   "sideEffects": true,
   "main": "./dist/public-api.js",
@@ -36,6 +36,8 @@
     "build": "tsc -b ."
   },
   "dependencies": {
+    "@abp/core": "workspace:*",
+    "@dcloudio/uni-app": "catalog:",
     "@wot-ui/ui": "catalog:",
     "vue": "catalog:"
   }

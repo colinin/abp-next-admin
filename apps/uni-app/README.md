@@ -60,7 +60,7 @@
 
 ```powershell
 # 在仓库根目录执行
-cd apps/ux
+cd apps/uni-app
 pnpm install
 pnpm dev:h5
 ```
@@ -180,7 +180,7 @@ pnpm dev:app
 pnpm build:app
 ```
 
-CLI 生成的是 App 资源，不直接安装到手机。用 HBuilderX 打开项目根目录 `apps/ux` 进行真机 / 模拟器运行，或将 `dist/app` 作为本地目录导入 HBuilderX 后运行、云打包。`dev:app` 会持续更新 `dist/app`。
+CLI 生成的是 App 资源，不直接安装到手机。用 HBuilderX 打开项目根目录 `apps/uni-app` 进行真机 / 模拟器运行，或将 `dist/app` 作为本地目录导入 HBuilderX 后运行、云打包。`dev:app` 会持续更新 `dist/app`。
 
 `manifest.config.ts` 中的 `appid` 为占位值 `__UNI__6F3A9C2`；正式发行前替换为 DCloud 开发者中心的 AppID，并补齐签名、权限、原生 SDK 配置。
 
@@ -216,7 +216,7 @@ pnpm dev:mp
 ## 目录
 
 ```text
-apps/ux/
+apps/uni-app/
 ├─ src/                               # uni-app 宿主应用
 │  ├─ kernel.ts                       # 组合根：setupAbpKernel() 初始化 core + oauth + account + theme + i18n 容器
 │  ├─ main.ts                         # createSSRApp，app.use(i18n)，挂载到 uni 运行时，注入 container

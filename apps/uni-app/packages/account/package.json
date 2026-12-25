@@ -1,20 +1,21 @@
 {
-  "name": "@abp/i18n",
+  "name": "@abp/account",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ABP vue-i18n adapter that injects the app instance and merges ABP localization resources.",
+  "description": "ABP account HTTP proxies, profile state and account-core services for the uni-app host.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/colinin/abp-next-admin.git",
-    "directory": "apps/ux/packages/i18n"
+    "directory": "apps/uni-app/packages/account"
   },
   "keywords": [
     "abp",
     "uni-app",
-    "i18n",
-    "localization"
+    "account",
+    "profile",
+    "http-proxy"
   ],
   "sideEffects": true,
   "main": "./dist/public-api.js",
@@ -37,7 +38,6 @@
   },
   "dependencies": {
     "@abp/core": "workspace:*",
-    "vue": "catalog:",
-    "vue-i18n": "catalog:"
+    "vue": "catalog:"
   }
 }

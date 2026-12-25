@@ -1,20 +1,20 @@
 {
-  "name": "@abp/theme",
+  "name": "@abp/i18n",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ABP uni-app theme variables, shared preference state and native theme synchronization.",
+  "description": "ABP vue-i18n adapter that injects the app instance and merges ABP localization resources.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/colinin/abp-next-admin.git",
-    "directory": "apps/ux/packages/theme"
+    "directory": "apps/uni-app/packages/i18n"
   },
   "keywords": [
     "abp",
     "uni-app",
-    "theme",
-    "wot-ui"
+    "i18n",
+    "localization"
   ],
   "sideEffects": true,
   "main": "./dist/public-api.js",
@@ -37,8 +37,7 @@
   },
   "dependencies": {
     "@abp/core": "workspace:*",
-    "@dcloudio/uni-app": "catalog:",
-    "@wot-ui/ui": "catalog:",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "vue-i18n": "catalog:"
   }
 }

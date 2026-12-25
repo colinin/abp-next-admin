@@ -32,7 +32,7 @@ t('theme.currentDisplay', '深色模式') // 当前显示：深色模式
 
 ## 主应用资源与页面标题
 
-- `apps/ux/src/locale/{zh-Hans,en}.json` 是 `Ux` 文案的唯一源，`src/locale/index.ts` 使用
+- `apps/uni-app/src/locale/{zh-Hans,en}.json` 是 `Ux` 文案的唯一源，`src/locale/index.ts` 使用
   `createI18n` 直接消费；uni-app 也直接用该目录的语言包解析 `%tabbar.*%` 占位符；没有同步脚本；
 - `src/tabbar/config.ts` 保持 `%tabbar.home%` 等当前占位符配置，由 uni-app 直接读取 `src/locale/*.json` 语言包解析；
 - 所有页面使用 `wd-navbar` 替代默认导航栏，`pages.config.ts` 的 `globalStyle.navigationStyle` 为

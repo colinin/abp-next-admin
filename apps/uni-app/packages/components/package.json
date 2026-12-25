@@ -1,21 +1,20 @@
 {
-  "name": "@abp/account",
+  "name": "@abp/components",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ABP account HTTP proxies, profile state and account-core services for the uni-app host.",
+  "description": "Reusable Wot UI components for the ABP uni-app.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/colinin/abp-next-admin.git",
-    "directory": "apps/ux/packages/account"
+    "directory": "apps/uni-app/packages/components"
   },
   "keywords": [
     "abp",
     "uni-app",
-    "account",
-    "profile",
-    "http-proxy"
+    "wot-ui",
+    "components"
   ],
   "sideEffects": true,
   "main": "./dist/public-api.js",
@@ -37,7 +36,7 @@
     "build": "tsc -b ."
   },
   "dependencies": {
-    "@abp/core": "workspace:*",
+    "@wot-ui/ui": "catalog:",
     "vue": "catalog:"
   }
 }
