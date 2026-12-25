@@ -2,7 +2,7 @@
 
 ## ℹ️ Description
 
-`@abp/core` 是 ABP 的第一个 pack，也是后续业务 pack 的共同基础设施。它按照 `packs/*`、`src/public-api.ts` + `src/lib/*` 结构组织，向外提供：
+`@abp/core` 是 ABP 的第一个 pack，也是后续业务 pack 的共同基础设施。它按照 `packages/*`、`src/public-api.ts` + `src/lib/*` 结构组织，向外提供：
 
 - 面向 tsyringe 的模块组合 API：`createAbpApp()`、`defineAbpModule()`、`provideAbpCore()`；
 - 声明式 provider（值、类、工厂、别名）与生命周期映射；
@@ -41,7 +41,7 @@ src/
    └─ utils/                     # 响应式存储、深度合并、字符串、本地化、生成器等
 ```
 
-项目内只从 `@abp/core` 导入，不直接引用 `packs/core/src` 或 `dist` 的内部文件。
+项目内只从 `@abp/core` 导入，不直接引用 `packages/core/src` 或 `dist` 的内部文件。
 
 ## 🧭 从 `@abp/ng.core` 移植的范围
 
@@ -62,7 +62,7 @@ src/
 在工作区根目录安装后 `postinstall` 已构建本包。如果手动使用：
 
 ```powershell
-pnpm build:packs
+pnpm build:packages
 pnpm test
 ```
 
@@ -519,8 +519,8 @@ ABP 的校验规则已移植为与 UI 框架无关的工厂：每个工厂返回
 ## 构建、类型与测试
 
 ```powershell
-pnpm build:packs     # tsc -b packs
-pnpm dev:packs       # tsc -b packs --watch --preserveWatchOutput
+pnpm build:packages     # tsc -b packages
+pnpm dev:packages       # tsc -b packages --watch --preserveWatchOutput
 pnpm test            # vitest run（全部 pack：28 个测试文件 / 105 个用例）
 pnpm typecheck
 pnpm lint
@@ -529,7 +529,7 @@ pnpm format:check
 
 构建属性（`tsconfig.base.json`）：`module: ESNext`、`moduleResolution: Bundler`、`target: ES2020`、`strict`、`declaration` + `declarationMap` + `sourcemap`、`experimentalDecorators`、`emitDecoratorMetadata`。相对导入省略 `.js` 是刻意选择，产物面向 Vite / uni-app 打包器，不保证 Node 原生 ESM 直接加载。
 
-源码与测试同目录（`*.spec.ts`）。`packs/core/tsconfig.json` 排除 `src/**/*.spec.ts`，`tsconfig.test.json` 与 Vitest 分别负责测试类型检查和执行；`vite.config.ts` 与 `vitest.config.ts` 都将 tsyringe、`@alova/adapter-uniapp` 固定到 ESM 构建，避免出现两份容器 / 元数据。
+源码与测试同目录（`*.spec.ts`）。`packages/core/tsconfig.json` 排除 `src/**/*.spec.ts`，`tsconfig.test.json` 与 Vitest 分别负责测试类型检查和执行；`vite.config.ts` 与 `vitest.config.ts` 都将 tsyringe、`@alova/adapter-uniapp` 固定到 ESM 构建，避免出现两份容器 / 元数据。
 
 当前测试覆盖：
 

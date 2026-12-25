@@ -23,10 +23,10 @@ export default defineConfig({
     environment: 'node',
     ...(oauthIntegration
       ? {
-          include: ['packs/oauth/integration/**/*.integration.spec.ts'],
+          include: ['packages/oauth/integration/**/*.integration.spec.ts'],
           testTimeout: 60_000,
           hookTimeout: 30_000,
         }
-      : { include: ['packs/*/src/**/*.spec.ts'] }),
+      : { include: ['packages/*/src/**/*.spec.ts'] }),
   },
 })

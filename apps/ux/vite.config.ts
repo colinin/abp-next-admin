@@ -27,7 +27,7 @@ const tsyringeEntry = moduleRequire.resolve('tsyringe/dist/esm2015/index.js')
 const uniappAdapterEntry = moduleRequire.resolve(
   '@alova/adapter-uniapp/dist/alova-adapter-uniapp.esm.js',
 )
-const packsDirectory = new URL('./packs/', import.meta.url)
+const packagesDirectory = new URL('./packages/', import.meta.url)
 
 function isPackManifest(value: unknown): value is PackManifest {
   return (
@@ -36,16 +36,16 @@ function isPackManifest(value: unknown): value is PackManifest {
 }
 
 /**
- * 与 ABP 的 packs/* 工作区一致：每个 pack 都是独立包，入口统一为 dist/public-api.js。
+ * 与 ABP 的 packages/* 工作区一致：每个 pack 都是独立包，入口统一为 dist/public-api.js。
  * 开发与测试直接解析构建产物，这样 tsc watch 一写入新产物就会进入 Vite 的模块图。
  */
 function discoverPackAliases(): PackAlias[] {
   const aliases: PackAlias[] = []
-  for (const entry of readdirSync(packsDirectory, { withFileTypes: true })) {
+  for (const entry of readdirSync(packagesDirectory, { withFileTypes: true })) {
     if (!entry.isDirectory()) {
       continue
     }
-    const manifestFile = new URL(`${entry.name}/package.json`, packsDirectory)
+    const manifestFile = new URL(`${entry.name}/package.json`, packagesDirectory)
     if (!existsSync(manifestFile)) {
       continue
     }
@@ -55,7 +55,7 @@ function discoverPackAliases(): PackAlias[] {
     }
     aliases.push({
       find: manifest.name,
-      replacement: fileURLToPath(new URL(`${entry.name}/dist/public-api.js`, packsDirectory)),
+      replacement: fileURLToPath(new URL(`${entry.name}/dist/public-api.js`, packagesDirectory)),
     })
   }
   return aliases
@@ -111,7 +111,7 @@ export default defineConfig({
     ],
   },
   optimizeDeps: {
-    // 工作区源码由 tsc 输出到 packs/*/dist；不要让旧预构建缓存遮蔽新导出。
+    // 工作区源码由 tsc 输出到 packages/*/dist；不要让旧预构建缓存遮蔽新导出。
     exclude: packAliases.map((alias) => alias.find),
   },
   css: {
@@ -127,7 +127,7 @@ export default defineConfig({
     strictPort: false,
     hmr: true,
     watch: {
-      // packs/*/dist 必须保持被监听：它是 tsc watch 到 H5 HMR 的桥梁。
+      // packages/*/dist 必须保持被监听：它是 tsc watch 到 H5 HMR 的桥梁。
       ignored: ['**/.tmp/**', '**/coverage/**'],
     },
   },

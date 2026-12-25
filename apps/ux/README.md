@@ -1,6 +1,6 @@
 # ABP
 
-`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packs/*` 是独立编译的包，当前包含 `packs/core`（`@abp/core`）与 `packs/oauth`（`@abp/oauth`）。
+`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packages/*` 是独立编译的包，当前包含 `packages/core`（`@abp/core`）与 `packages/oauth`（`@abp/oauth`）。
 
 ![H5 首页桌面端运行截图](./docs/preview-h5-desktop.png)
 
@@ -10,16 +10,16 @@
 
 ### 包组织风格
 
-| 约定                                                                                                                                   | 在本工程中的落地                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 根工作区以 `packs/*` 组织独立包                                                                                                        | `pnpm-workspace.yaml` 只登记 `packs/*`，根包是 `abp`                                                                 |
-| 包使用 `@abp/<capability>` 或 `@abp/ng.<capability>` 命名                                                                              | `@abp/core` 与独立 OAuth 模块 `@abp/oauth`                                                                           |
-| 包的 `package.json` 描述完整的 npm 元信息：`name`、`version`、`license`、`repository.directory`、`keywords`、`main` / `types`、`files` | `packs/core` 与 `packs/oauth` 都使用相同结构，并各自维护 `README.md`                                                 |
-| 源码以 `src/public-api.ts` 作为唯一出口，实现按职责放在 `src/lib/*`                                                                    | 每个 pack 的 `src/public-api.ts` 重导出自身 `lib/*`，OAuth 通过 `@abp/core` 复用容器与存储                           |
-| 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析 |
-| 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packs` 输出 `packs/core/dist` 与 `packs/oauth/dist`；单测放在 `src/lib/*/*.spec.ts`；包文档与根文档分开维护  |
+| 约定                                                                                                                                   | 在本工程中的落地                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 根工作区以 `packages/*` 组织独立包                                                                                                     | `pnpm-workspace.yaml` 只登记 `packages/*`，根包是 `abp`                                                                      |
+| 包使用 `@abp/<capability>` 或 `@abp/ng.<capability>` 命名                                                                              | `@abp/core` 与独立 OAuth 模块 `@abp/oauth`                                                                                   |
+| 包的 `package.json` 描述完整的 npm 元信息：`name`、`version`、`license`、`repository.directory`、`keywords`、`main` / `types`、`files` | `packages/core` 与 `packages/oauth` 都使用相同结构，并各自维护 `README.md`                                                   |
+| 源码以 `src/public-api.ts` 作为唯一出口，实现按职责放在 `src/lib/*`                                                                    | 每个 pack 的 `src/public-api.ts` 重导出自身 `lib/*`，OAuth 通过 `@abp/core` 复用容器与存储                                   |
+| 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析         |
+| 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packages` 输出 `packages/core/dist` 与 `packages/oauth/dist`；单测放在 `src/lib/*/*.spec.ts`；包文档与根文档分开维护 |
 
-当前有两个 pack：`packs/core` 与依赖它的 `packs/oauth`，`packs/tsconfig.json` 的 `references` 依次为 `./core`、`./oauth`。Vite 的别名扫描会自动发现 `packs/*` 中的新包。
+当前有两个 pack：`packages/core` 与依赖它的 `packages/oauth`，`packages/tsconfig.json` 的 `references` 依次为 `./core`、`./oauth`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
 
 ### 工程配置
 
@@ -31,7 +31,7 @@
 - UnoCSS 的 uni 预设、图标预设、旧环境兼容与 transformer；
 - `App.ku.vue` 通过 `KuRootView` 包裹页面，并在外层挂载跨页面常驻组件。
 
-**实现说明**：`packs/core` 的 API、模块系统、HTTP 服务、拦截器、测试与根应用页面均为独立编写。
+**实现说明**：`packages/core` 的 API、模块系统、HTTP 服务、拦截器、测试与根应用页面均为独立编写。
 
 ## 技术栈
 
@@ -59,31 +59,31 @@ pnpm install
 pnpm dev:h5
 ```
 
-安装依赖后，`postinstall` 会执行 `pnpm build:packs`，生成各 pack 的 `dist/public-api.js` 与类型声明。H5 开发服务器默认监听 `http://localhost:5173/`。
+安装依赖后，`postinstall` 会执行 `pnpm build:packages`，生成各 pack 的 `dist/public-api.js` 与类型声明。H5 开发服务器默认监听 `http://localhost:5173/`。
 
 如果当前 worktree 没有 `src/manifest.json` / `src/pages.json`（它们在正常开发中是插件生成物），`scripts/ensure-uni-config.mjs` 会从 `scripts/seeds` 复制最小种子；随后 `UniManifest` 与 `UniPages` 按根目录配置覆盖成完整内容。
 
 ## 命令
 
-| 命令                                     | 作用                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| `pnpm dev`                               | 等同于 `pnpm dev:h5`                                                |
-| `pnpm dev:h5`                            | 同时启动 `tsc -b packs --watch` 与 uni H5 开发服务器（带 Vite HMR） |
-| `pnpm build:h5`                          | H5 生产构建，输出 `dist/h5`                                         |
-| `pnpm dev:app`                           | App 开发模式监听编译，输出 `dist/app`                               |
-| `pnpm build:app`                         | App 发行资源构建，输出 `dist/app`                                   |
-| `pnpm dev:mp` / `pnpm dev:mp-weixin`     | 微信小程序开发模式监听编译，输出 `dist/mp-weixin`                   |
-| `pnpm build:mp` / `pnpm build:mp-weixin` | 微信小程序生产构建，输出 `dist/mp-weixin`                           |
-| `pnpm build`                             | 顺序执行 H5、App、微信小程序生产构建                                |
-| `pnpm build:packs`                       | 编译全部 pack（core、oauth）                                        |
-| `pnpm dev:packs`                         | 只监听 pack 的 TypeScript 编译                                      |
-| `pnpm typecheck`                         | 构建 packs + `vue-tsc` 检查根应用 + `tsc` 检查测试                  |
-| `pnpm test`                              | 构建 packs 后执行 `vitest run`                                      |
-| `pnpm test:oauth:integration`            | 对着已启动的 oidc-mock-server 执行真实 OAuth 授权码 + PKCE 集成测试 |
-| `pnpm test:watch`                        | 监听模式运行 Vitest                                                 |
-| `pnpm lint` / `pnpm lint:fix`            | Oxlint 检查 / 自动修复（warning 也视为失败）                        |
-| `pnpm format` / `pnpm format:check`      | Oxfmt 写入 / 只检查格式                                             |
-| `pnpm check`                             | `format:check` → `lint` → `typecheck` → `test` → 三端构建           |
+| 命令                                     | 作用                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                               | 等同于 `pnpm dev:h5`                                                   |
+| `pnpm dev:h5`                            | 同时启动 `tsc -b packages --watch` 与 uni H5 开发服务器（带 Vite HMR） |
+| `pnpm build:h5`                          | H5 生产构建，输出 `dist/h5`                                            |
+| `pnpm dev:app`                           | App 开发模式监听编译，输出 `dist/app`                                  |
+| `pnpm build:app`                         | App 发行资源构建，输出 `dist/app`                                      |
+| `pnpm dev:mp` / `pnpm dev:mp-weixin`     | 微信小程序开发模式监听编译，输出 `dist/mp-weixin`                      |
+| `pnpm build:mp` / `pnpm build:mp-weixin` | 微信小程序生产构建，输出 `dist/mp-weixin`                              |
+| `pnpm build`                             | 顺序执行 H5、App、微信小程序生产构建                                   |
+| `pnpm build:packages`                    | 编译全部 pack（core、oauth）                                           |
+| `pnpm dev:packages`                      | 只监听 pack 的 TypeScript 编译                                         |
+| `pnpm typecheck`                         | 构建 packages + `vue-tsc` 检查根应用 + `tsc` 检查测试                  |
+| `pnpm test`                              | 构建 packages 后执行 `vitest run`                                      |
+| `pnpm test:oauth:integration`            | 对着已启动的 oidc-mock-server 执行真实 OAuth 授权码 + PKCE 集成测试    |
+| `pnpm test:watch`                        | 监听模式运行 Vitest                                                    |
+| `pnpm lint` / `pnpm lint:fix`            | Oxlint 检查 / 自动修复（warning 也视为失败）                           |
+| `pnpm format` / `pnpm format:check`      | Oxfmt 写入 / 只检查格式                                                |
+| `pnpm check`                             | `format:check` → `lint` → `typecheck` → `test` → 三端构建              |
 
 `dev:*` 写入的 App 和小程序产物是未压缩、带 sourcemap 的开发版本；H5 dev 在内存中编译，不生成静态目录。
 
@@ -153,7 +153,7 @@ apps/ux/
 │  ├─ env.d.ts / uni.scss
 │  ├─ manifest.json                   # UniManifest 生成（已忽略）
 │  └─ pages.json                      # UniPages 生成（已忽略）
-├─ packs/
+├─ packages/
 │  ├─ tsconfig.json                   # solution references：core → oauth
 │  ├─ core/                           # @abp/core
 │  │  ├─ package.json / tsconfig.json / README.md
@@ -195,11 +195,11 @@ apps/ux/
 └─ package.json
 ```
 
-`src/manifest.json`、`src/pages.json`、`src/types/*.d.ts` 与 `packs/*/dist` 都是生成物，不纳入版本管理，也不应手工编辑。
+`src/manifest.json`、`src/pages.json`、`src/types/*.d.ts` 与 `packages/*/dist` 都是生成物，不纳入版本管理，也不应手工编辑。
 
 ## core 的公共 API
 
-完整参考见 [packs/core/README.md](./packs/core/README.md)。核心用法：
+完整参考见 [packages/core/README.md](./packages/core/README.md)。核心用法：
 
 ### 已移植的非 Web 能力
 
@@ -291,7 +291,7 @@ export const greetingModule = defineAbpModule({
 
 ## OAuth / OIDC（独立 `@abp/oauth` pack）
 
-OAuth 不在 core 内：`packs/oauth` 是第二个独立 pack（`@abp/oauth`，版本 `0.1.0`），依赖 `@abp/core` 与 `oidc-client-ts` 3.5.0。完整 API、配置项与安全说明见 [packs/oauth/README.md](./packs/oauth/README.md)。
+OAuth 不在 core 内：`packages/oauth` 是第二个独立 pack（`@abp/oauth`，版本 `0.1.0`），依赖 `@abp/core` 与 `oidc-client-ts` 3.5.0。完整 API、配置项与安全说明见 [packages/oauth/README.md](./packages/oauth/README.md)。
 
 - `provideAbpOAuth(options?)` 注册 `@abp/oauth` 模块；`createAbpApp(provideAbpCore(...), provideAbpOAuth(...))` 组合两个模块；
 - `ABP_OAUTH`（`AbpOAuthService`）封装 `UserManager`，提供 `login()`、`logout()`、`handleLoginCallback()`、`handleLogoutCallback()`、`refreshToken()`、`initialize()`、`getAccessToken()` 等方法，以及 `user$` / `isAuthenticated$` / `accessToken$` / `expiresAt$` / `state$` 响应式快照；
@@ -344,10 +344,10 @@ await oauth.login()
 
 ### tsconfig
 
-- `tsconfig.json`（宿主）：采用 `Bundler` 解析、`@/*` / `@img/*` 别名、uni 类型与 `@uni-helper/uni-types/volar-plugin`，并通过 `types` 引入 Wot 官方的 `@wot-ui/ui/global`（所有 `wd-*` 组件的 props / events / slots 类型均可推导）；同时检查 Vite / UnoCSS / uni 配置文件，排除 `packs`。
+- `tsconfig.json`（宿主）：采用 `Bundler` 解析、`@/*` / `@img/*` 别名、uni 类型与 `@uni-helper/uni-types/volar-plugin`，并通过 `types` 引入 Wot 官方的 `@wot-ui/ui/global`（所有 `wd-*` 组件的 props / events / slots 类型均可推导）；同时检查 Vite / UnoCSS / uni 配置文件，排除 `packages`。
 - `tsconfig.base.json`（pack 编译基础）：`strict`、声明文件与 sourcemap、`experimentalDecorators` 与 `emitDecoratorMetadata`，供 tsyringe 读取构造函数元数据。
-- `packs/tsconfig.json`：project references 列表（`./core` → `./oauth`）；`packs/core/tsconfig.json` 与 `packs/oauth/tsconfig.json` 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`。
-- `tsconfig.test.json`：继承根配置并加入 Vitest 类型，检查 `packs/*/src/**/*.spec.ts`。
+- `packages/tsconfig.json`：project references 列表（`./core` → `./oauth`）；`packages/core/tsconfig.json` 与 `packages/oauth/tsconfig.json` 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`。
+- `tsconfig.test.json`：继承根配置并加入 Vitest 类型，检查 `packages/*/src/**/*.spec.ts`。
 
 ### Vite 与 uni 插件
 
@@ -367,19 +367,19 @@ await oauth.login()
 ### HMR 与子包监听
 
 ```text
-packs/core/src/lib/*.ts ──tsc -b packs --watch──> packs/core/dist/lib/*.js
+packages/core/src/lib/*.ts ──tsc -b packages --watch──> packages/core/dist/lib/*.js
                                                         │
 src/**/*.vue ──Vite Vue HMR───────────────────────┐    │
                                                   ▼    ▼
                                      H5 Vite dev server
 ```
 
-- `vite.config.ts` 扫描 `packs/*/package.json`，把所有 `@abp/*` 包映射到 `packs/<name>/dist/public-api.js`，并把它们放入 `optimizeDeps.exclude`，避免旧预构建缓存遮蔽新导出；
-- `dev:h5` / `dev:app` / `dev:mp-weixin` 通过 `concurrently -k` 并行执行 `pnpm dev:packs` 与 uni 监听编译；任一进程失败会结束另一进程；
-- `server.watch.ignored` 仅忽略 `.tmp` 与 coverage，**不能忽略 `packs/*/dist`**，否则 H5 看不到子包更新；
+- `vite.config.ts` 扫描 `packages/*/package.json`，把所有 `@abp/*` 包映射到 `packages/<name>/dist/public-api.js`，并把它们放入 `optimizeDeps.exclude`，避免旧预构建缓存遮蔽新导出；
+- `dev:h5` / `dev:app` / `dev:mp-weixin` 通过 `concurrently -k` 并行执行 `pnpm dev:packages` 与 uni 监听编译；任一进程失败会结束另一进程；
+- `server.watch.ignored` 仅忽略 `.tmp` 与 coverage，**不能忽略 `packages/*/dist`**，否则 H5 看不到子包更新；
 - tsyringe 同时提供 CJS 与 ESM，Vite 和 Vitest 都把它别名到 `dist/esm2015/index.js` 并加入 dedupe，保证 `@injectable()` 元数据与容器读取的是同一份记录；`@alova/adapter-uniapp` 同样指向其 ESM 构建；
-- 已用真实无头浏览器验证：修改 `src/pages/index/index.vue` 后 Vite 输出 `hmr update /src/pages/index/index.vue`，页面文本更新且窗口探针保留（不是整页刷新）；修改 `SystemClock.now()` 后 tsc 重新输出 `packs/core/dist/lib/services/system-clock.service.js`，Vite 自动整页刷新使新实现生效，随后恢复源码；
-- 依赖装饰器元数据的服务（`@injectable()` / `@inject()`）应放在 `packs/*` 中由 tsc 编译，不建议直接放进宿主 `src` 交给 esbuild 转译。
+- 已用真实无头浏览器验证：修改 `src/pages/index/index.vue` 后 Vite 输出 `hmr update /src/pages/index/index.vue`，页面文本更新且窗口探针保留（不是整页刷新）；修改 `SystemClock.now()` 后 tsc 重新输出 `packages/core/dist/lib/services/system-clock.service.js`，Vite 自动整页刷新使新实现生效，随后恢复源码；
+- 依赖装饰器元数据的服务（`@injectable()` / `@inject()`）应放在 `packages/*` 中由 tsc 编译，不建议直接放进宿主 `src` 交给 esbuild 转译。
 
 ### UnoCSS 与 `App.ku.vue`
 

@@ -228,14 +228,14 @@ abp.oauth.user.user:https://idp.example.com/:ABP_App
 在工作区根目录执行：
 
 ```powershell
-pnpm build:packs
+pnpm build:packages
 pnpm test
 pnpm typecheck
 ```
 
 ### 真实 oidc-mock-server 集成测试
 
-`packs/oauth/integration/oauth.integration.spec.ts` 对着真实运行的 oidc-mock-server 走完整授权码 + PKCE 流程，不包含在默认 `pnpm test` / `pnpm check` 中。先启动服务，再执行：
+`packages/oauth/integration/oauth.integration.spec.ts` 对着真实运行的 oidc-mock-server 走完整授权码 + PKCE 流程，不包含在默认 `pnpm test` / `pnpm check` 中。先启动服务，再执行：
 
 ```powershell
 pnpm test:oauth:integration

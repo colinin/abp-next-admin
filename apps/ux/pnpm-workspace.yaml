@@ -1,7 +1,7 @@
-# 工作区子包统一放在 packs/*，按独立包的方式组织与构建；
-# 根目录本身是 uni-app 宿主，packs/core 以 @abp/core 被依赖。
+# 工作区子包统一放在 packages/*，按独立包的方式组织与构建；
+# 根目录本身是 uni-app 宿主，packages/core 以 @abp/core 被依赖。
 packages:
-  - packs/*
+  - packages/*
 
 # 第三方依赖版本集中在本 catalog；严格模式拒绝在 package.json 中散落版本号。
 catalogMode: strict

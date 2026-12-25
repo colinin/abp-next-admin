@@ -145,10 +145,10 @@ importers:
     dependencies:
       '@abp/core':
         specifier: workspace:*
-        version: link:packs/core
+        version: link:packages/core
       '@abp/oauth':
         specifier: workspace:*
-        version: link:packs/oauth
+        version: link:packages/oauth
       '@dcloudio/uni-app':
         specifier: 'catalog:'
         version: 3.0.0-5020620260917001(@dcloudio/types@3.4.31)(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@5.8.3))
@@ -271,7 +271,7 @@ importers:
         specifier: 'catalog:'
         version: 3.4.4(typescript@5.8.3)
 
-  packs/core:
+  packages/core:
     dependencies:
       '@alova/adapter-uniapp':
         specifier: 'catalog:'
@@ -296,7 +296,7 @@ importers:
         specifier: 'catalog:'
         version: 3.7.6
 
-  packs/oauth:
+  packages/oauth:
     dependencies:
       '@abp/core':
         specifier: workspace:*

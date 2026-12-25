@@ -8,7 +8,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/colinin/abp-next-admin.git",
-    "directory": "apps/ux/packs/oauth"
+    "directory": "apps/ux/packages/oauth"
   },
   "keywords": [
     "abp",

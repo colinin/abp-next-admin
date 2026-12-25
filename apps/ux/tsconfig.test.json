@@ -5,6 +5,10 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
   },
-  "include": ["packs/*/src/**/*.spec.ts", "packs/*/src/**/*.d.ts", "packs/*/integration/**/*.ts"],
+  "include": [
+    "packages/*/src/**/*.spec.ts",
+    "packages/*/src/**/*.d.ts",
+    "packages/*/integration/**/*.ts"
+  ],
   "exclude": ["node_modules", "dist"]
 }

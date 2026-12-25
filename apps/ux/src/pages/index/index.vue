@@ -101,7 +101,7 @@ const treeLines = [
 const metrics = [
   { value: '03', label: '跨端平台' },
   { value: '17', label: '核心服务' },
-  { value: '02', label: '独立 packs' },
+  { value: '02', label: '独立 packages' },
 ] as const
 
 const platforms = ['H5', 'App', 'MP'] as const
@@ -172,7 +172,7 @@ function formatTime(value: Date): string {
         </view>
         <view class="flex shrink-0 items-center gap-2 font-mono text-[11px] text-muted">
           <view class="h-1.5 w-1.5 rounded-full bg-[#2f9e7c]" />
-          <text>v0.1.0 · 2 packs</text>
+          <text>v0.1.0 · 2 packages</text>
         </view>
       </view>
 
@@ -394,10 +394,10 @@ function formatTime(value: Date): string {
           class="min-w-0 flex-1 rounded-3xl bg-gradient-to-br from-brand-forest to-brand-deep p-5 text-white shadow-xl"
         >
           <text class="font-mono text-[11px] font-semibold tracking-widest text-gold">
-            PACKS / CORE + OAUTH
+            PACKAGES / CORE + OAUTH
           </text>
           <text class="mt-2 block font-mono text-xl font-bold leading-snug text-white">
-            packs/core → packs/oauth
+            packages/core → packages/oauth
           </text>
           <text class="mt-3 block text-[13px] leading-relaxed text-white/70">
             core 提供 DI、配置、HTTP 与 AbpStorage；oauth 作为独立 pack 依赖 core，用 oidc-client-ts
@@ -406,7 +406,7 @@ function formatTime(value: Date): string {
           <view
             class="mt-4 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 font-mono text-[11px] leading-loose text-[#aecfc0]"
           >
-            <text class="block font-semibold text-gold">packs/core/src</text>
+            <text class="block font-semibold text-gold">packages/core/src</text>
             <text v-for="line in treeLines" :key="line" class="block whitespace-pre">
               {{ line }}
             </text>

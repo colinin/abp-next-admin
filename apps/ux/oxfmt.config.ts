@@ -3,7 +3,7 @@ import { defineConfig } from 'oxfmt'
 const generatedOutputs = [
   '.tmp',
   'dist',
-  'packs/*/dist',
+  'packages/*/dist',
   'unpackage',
   'coverage',
   'src/types',

@@ -51,5 +51,5 @@
     "oxfmt.config.ts",
     "oxlint.config.ts"
   ],
-  "exclude": ["node_modules", "dist", "packs"]
+  "exclude": ["node_modules", "dist", "packages"]
 }
