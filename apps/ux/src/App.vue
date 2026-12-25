@@ -1,8 +1,16 @@
 <script setup lang="ts">
 import { onLaunch } from '@dcloudio/uni-app'
+import { LOGIN_PAGE, useAuth } from '@/hooks/useAuth'
+
+const { rememberOAuthCallbackUrl, restoreSession } = useAuth()
 
 onLaunch(() => {
-  // 应用级生命周期入口。依赖容器已在组合根 src/kernel.ts 中创建。
+  // OAuth 回调统一回到根路径，由登录页读取 code/state 并完成 token 交换。
+  if (rememberOAuthCallbackUrl()) {
+    uni.reLaunch({ url: LOGIN_PAGE })
+    return
+  }
+  void restoreSession()
 })
 </script>
 

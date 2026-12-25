@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui'
-import { ABP_CLOCK, ABP_ENVIRONMENT, ABP_HTTP, HttpStatusError } from '@abp/core'
-import { abpApp } from '@/kernel'
-
-interface DemoTodo {
-  readonly userId: number
-  readonly id: number
-  readonly title: string
-  readonly completed: boolean
-}
+import {
+  ABP_CLOCK,
+  ABP_ENVIRONMENT,
+  ABP_HTTP,
+  HttpStatusError,
+  container,
+  type AbpApplicationConfiguration,
+  type AbpCurrentUser,
+} from '@abp/core'
 
 interface LayerItem {
   readonly index: string
@@ -21,9 +21,9 @@ interface LayerItem {
 type NetworkTagType = 'default' | 'primary' | 'success' | 'danger'
 
 const toast = useToast()
-const environmentService = abpApp.resolve(ABP_ENVIRONMENT)
-const clock = abpApp.resolve(ABP_CLOCK)
-const http = abpApp.resolve(ABP_HTTP)
+const environmentService = container.resolve(ABP_ENVIRONMENT)
+const clock = container.resolve(ABP_CLOCK)
+const http = container.resolve(ABP_HTTP)
 const environment = environmentService.environment$
 const apiBaseUrl = environmentService.getApiUrl() || '未配置 VITE_API_DEFAULT_URL'
 
@@ -37,25 +37,25 @@ const resolvedAtText = computed(() => formatTime(resolvedAt.value))
 
 const networkLoading = ref(false)
 const networkError = ref('')
-const networkTodo = ref<DemoTodo | null>(null)
+const networkUser = ref<AbpCurrentUser | null>(null)
 const networkRequestedAt = ref<Date | null>(null)
 const networkStatus = computed(() => {
   if (networkLoading.value) return '请求中'
   if (networkError.value) return '请求失败'
-  if (networkTodo.value) return '请求成功'
+  if (networkUser.value) return '请求成功'
   return '待测试'
 })
 const networkTagType = computed<NetworkTagType>(() => {
   if (networkLoading.value) return 'primary'
   if (networkError.value) return 'danger'
-  if (networkTodo.value) return 'success'
+  if (networkUser.value) return 'success'
   return 'default'
 })
 const networkHint = computed(() => {
-  if (networkLoading.value) return '正在通过 Alova 适配器发起请求…'
-  if (networkError.value) return '请求失败，检查网络或替换 .env 中的 API 地址后重试'
+  if (networkLoading.value) return '正在携带访问令牌请求 ABP 后端…'
+  if (networkError.value) return '请求失败，请确认 ABP 后端已启动并且接口地址配置正确'
   if (networkRequestedAt.value) return `请求完成 · ${formatTime(networkRequestedAt.value)}`
-  return '点击按钮，通过 ABP_HTTP 发起 GET 请求'
+  return '点击按钮，使用当前 OAuth 会话访问 ABP 后端'
 })
 
 const layers: readonly LayerItem[] = [
@@ -107,7 +107,7 @@ const metrics = [
 const platforms = ['H5', 'App', 'MP'] as const
 
 function resolveAgain(): void {
-  const nextEnvironmentService = abpApp.resolve(ABP_ENVIRONMENT)
+  const nextEnvironmentService = container.resolve(ABP_ENVIRONMENT)
   resolutionCount.value += 1
   resolvedAt.value = clock.now()
   toast.success({
@@ -119,15 +119,22 @@ function resolveAgain(): void {
   })
 }
 
-async function requestTodo(): Promise<void> {
+async function requestApplicationConfiguration(): Promise<void> {
   if (networkLoading.value) return
 
   networkLoading.value = true
   networkError.value = ''
-  networkTodo.value = null
+  networkUser.value = null
 
   try {
-    networkTodo.value = await http.get<DemoTodo>('/todos/1', { timeout: 8000 })
+    const configuration = await http.get<AbpApplicationConfiguration>(
+      '/api/abp/application-configuration',
+      {
+        params: { includeLocalizationResources: false },
+        timeout: 15000,
+      },
+    )
+    networkUser.value = configuration.currentUser ?? { isAuthenticated: false }
   } catch (error) {
     if (error instanceof HttpStatusError) {
       networkError.value = `HTTP ${error.statusCode} · 请求失败`
@@ -265,16 +272,16 @@ function formatTime(value: Date): string {
               <wd-tag type="success" variant="light" round size="small">Online</wd-tag>
             </view>
             <text class="mt-4 block text-[13px] leading-relaxed text-muted">
-              页面通过 abpApp.resolve(ABP_ENVIRONMENT) 取回环境服务；provideAbpCore()
+              页面通过 container.resolve(ABP_ENVIRONMENT) 取回环境服务；provideAbpCore()
               负责把实现注册进容器。
             </text>
             <view class="mt-4 rounded-2xl border border-[#dde8e1] bg-[#f2f6f3] px-4 py-3 font-mono">
               <text class="block text-[11px] leading-normal text-muted">
-                // 所有解析都经过组合根暴露的 abpApp
+                // 所有解析都经过组合根初始化的 container
               </text>
               <text class="mt-1 block text-[11px] font-semibold leading-relaxed text-[#1a4338]">
                 <text class="text-[#ac5e30]">const</text>
-                env = abpApp.resolve(ABP_ENVIRONMENT)
+                env = container.resolve(ABP_ENVIRONMENT)
               </text>
             </view>
             <wd-cell-group :border="false" custom-class="!mt-2">
@@ -317,7 +324,7 @@ function formatTime(value: Date): string {
               </wd-tag>
             </view>
             <text class="mt-4 block text-[13px] leading-relaxed text-muted">
-              ABP_HTTP 由 AlovaHttpService 实现，底层使用 uni.request 适配器。
+              ABP_HTTP 由 AlovaHttpService 实现，并通过 OAuth 拦截器携带 Bearer Token。
             </text>
             <view
               class="mt-4 flex flex-wrap items-center gap-2 rounded-2xl bg-[#172e29] px-3 py-2.5 text-white"
@@ -327,18 +334,21 @@ function formatTime(value: Date): string {
               >
                 GET
               </text>
-              <text class="font-mono text-[15px] font-semibold">/todos/1</text>
-              <text
-                class="ml-auto max-w-full overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[10px] text-white/45"
-              >
-                {{ apiBaseUrl }}
+              <text class="min-w-0 break-all font-mono text-[13px] font-semibold">
+                /api/abp/application-configuration
               </text>
             </view>
+            <text class="mt-2 block break-all font-mono text-[10px] text-muted">
+              {{ apiBaseUrl }}
+            </text>
             <view class="mt-3 min-h-[150px] flex flex-col justify-center">
-              <wd-cell-group v-if="networkTodo" :border="false">
-                <wd-cell title="title" :value="networkTodo.title" />
-                <wd-cell title="id / userId" :value="`${networkTodo.id} / ${networkTodo.userId}`" />
-                <wd-cell title="completed" :value="networkTodo.completed ? 'true' : 'false'" />
+              <wd-cell-group v-if="networkUser" :border="false">
+                <wd-cell
+                  title="isAuthenticated"
+                  :value="networkUser.isAuthenticated ? 'true' : 'false'"
+                />
+                <wd-cell title="userName" :value="networkUser.userName || '—'" />
+                <wd-cell title="email" :value="networkUser.email || '—'" />
               </wd-cell-group>
               <wd-notice-bar
                 v-else-if="networkError"
@@ -353,7 +363,7 @@ function formatTime(value: Date): string {
                     <text
                       class="block max-w-[260px] text-center text-xs leading-relaxed text-muted"
                     >
-                      点击下方按钮，看看数据如何穿过拦截器与适配器。
+                      点击下方按钮，用当前 OAuth 会话访问 ABP 后端。
                     </text>
                   </template>
                 </wd-empty>
@@ -369,7 +379,7 @@ function formatTime(value: Date): string {
               icon="link"
               :loading="networkLoading"
               :disabled="networkLoading"
-              @click="requestTodo"
+              @click="requestApplicationConfiguration"
             >
               发送 GET 请求
             </wd-button>

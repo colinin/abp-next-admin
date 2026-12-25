@@ -28,7 +28,7 @@ OAuth 的配置、服务、Token 与 HTTP 拦截器都在本包内；`@abp/core`
 | `VITE_OAUTH_SCOPE`                    | `scope`                        | `scope`                       |
 | `VITE_OAUTH_RESPONSE_TYPE`            | `responseType`                 | `response_type`               |
 
-宿主 `src/kernel.ts` 已组合 `provideAbpCore(...)` 与 `provideAbpOAuth()`。仓库 `.env` 中的 `issuer`、`clientId`、`redirectUri` 是占位示例，接入真实 IdP 前需替换；缺少必填项时会抛出 `[abp.oauth] Missing required OIDC settings`。
+宿主 `src/kernel.ts` 已组合 `provideAbpCore(...)` 与 `provideAbpOAuth()`。仓库 `.env` 默认指向本地 `http://localhost:30000` 后端与公共客户端 `vue-oauth-client`，回调为 `http://localhost:5173/`；接入其他 IdP 时替换对应变量。缺少必填项时会抛出 `[abp.oauth] Missing required OIDC settings`。
 
 也可以绕过环境变量，直接传入 `settings`（会覆盖环境映射值）：
 
@@ -38,7 +38,7 @@ import { provideAbpOAuth } from '@abp/oauth'
 
 const environment = readEnvironment()
 
-export const abpApp = createAbpApp(
+createAbpApp(
   provideAbpCore({ environment }),
   provideAbpOAuth({
     settings: {
@@ -60,9 +60,10 @@ export const abpApp = createAbpApp(
 ### 2. 使用 OAuth 服务
 
 ```ts
+import { container } from '@abp/core'
 import { ABP_OAUTH } from '@abp/oauth'
 
-const oauth = abpApp.resolve(ABP_OAUTH)
+const oauth = container.resolve(ABP_OAUTH)
 
 // 应用启动时：从 AbpStorage 恢复当前用户，并开启 token 过期事件。
 await oauth.initialize()

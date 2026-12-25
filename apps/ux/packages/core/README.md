@@ -71,7 +71,7 @@ pnpm test
 ```ts
 import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 
-export const abpApp = createAbpApp(
+createAbpApp(
   provideAbpCore({
     environment: readEnvironment(),
   }),
@@ -81,12 +81,14 @@ export const abpApp = createAbpApp(
 页面 / 其他模块通过 Token 解析：
 
 ```ts
-import { ABP_CLOCK, ABP_ENVIRONMENT, ABP_HTTP } from '@abp/core'
+import { ABP_CLOCK, ABP_ENVIRONMENT, ABP_HTTP, container } from '@abp/core'
 
-const env = abpApp.resolve(ABP_ENVIRONMENT)
-const clock = abpApp.resolve(ABP_CLOCK)
-const http = abpApp.resolve(ABP_HTTP)
+const env = container.resolve(ABP_ENVIRONMENT)
+const clock = container.resolve(ABP_CLOCK)
+const http = container.resolve(ABP_HTTP)
 ```
+
+下文示例默认已从 `@abp/core` 导入 `container`，直接调用 `container.resolve(token)` 获取服务。
 
 `createAbpApp(...modules)` 的执行顺序：
 
@@ -142,7 +144,7 @@ export class GreetingService {
 }
 ```
 
-宿主应通过 `createAbpApp()` 启用模块，再由 `abpApp.resolve()` 解析；不要直接 `new` 服务或绕过模块注册修改 tsyringe 容器，否则生命周期与测试隔离都不可控。
+宿主应通过 `createAbpApp()` 启用模块，再从 `@abp/core` 导入 `container`，由 `container.resolve()` 解析；不要直接 `new` 服务或绕过模块注册修改 tsyringe 容器，否则生命周期与测试隔离都不可控。
 
 ## `provideAbpCore()` 与 Token
 
@@ -214,7 +216,7 @@ const coreModule = provideAbpCore({
 `AbpEnvironmentService`（`ABP_ENVIRONMENT`）由 `@injectable()` 装饰，构造参数注入 `ABP_CORE_OPTIONS`：
 
 ```ts
-const environment = abpApp.resolve(ABP_ENVIRONMENT)
+const environment = container.resolve(ABP_ENVIRONMENT)
 
 environment.snapshot // 当前 AbpEnvironment
 environment.environment$ // ComputedRef<AbpEnvironment>
@@ -236,7 +238,7 @@ stop()
 `ABP_CONFIG_STATE` 管理 ABP 的 `ApplicationConfigurationDto` 等价结构：`localization`、`auth`、`setting`、`currentUser`、`features`、`globalFeatures`、`multiTenancy`、`currentTenant`、`clock`、`timing` 等字段。初始快照为 `{}`，不会在解析服务时主动发请求。
 
 ```ts
-const config = abpApp.resolve(ABP_CONFIG_STATE)
+const config = container.resolve(ABP_CONFIG_STATE)
 
 config.setState({
   auth: { grantedPolicies: { 'App.Users.Read': true } },
@@ -268,7 +270,7 @@ config.getGlobalFeatureIsEnabled('Global.One')
 ### `AbpPermissionService`（`ABP_PERMISSION`）
 
 ```ts
-const permissions = abpApp.resolve(ABP_PERMISSION)
+const permissions = container.resolve(ABP_PERMISSION)
 
 permissions.getGrantedPolicy('App.Users.Read')
 permissions.getGrantedPolicy('App.Users.Read && App.Users.Edit')
@@ -283,7 +285,7 @@ permissions.filterItemsByPolicy$(items)
 ### `AbpSessionStateService`（`ABP_SESSION_STATE`）
 
 ```ts
-const session = abpApp.resolve(ABP_SESSION_STATE)
+const session = container.resolve(ABP_SESSION_STATE)
 session.getLanguage()
 session.setLanguage('zh-Hans')
 session.getTenant()
@@ -298,7 +300,7 @@ session.clear()
 ### `AbpMultiTenancyService`（`ABP_MULTI_TENANCY`）
 
 ```ts
-const tenancy = abpApp.resolve(ABP_MULTI_TENANCY)
+const tenancy = container.resolve(ABP_MULTI_TENANCY)
 await tenancy.setTenantByName('Acme')
 await tenancy.setTenantById('tenant-1')
 ```
@@ -310,7 +312,7 @@ await tenancy.setTenantById('tenant-1')
 ## 本地化：`AbpLocalizationService`
 
 ```ts
-const l10n = abpApp.resolve(ABP_LOCALIZATION)
+const l10n = container.resolve(ABP_LOCALIZATION)
 
 l10n.instant('App::Hello', 'ABP')
 l10n.instant({ key: 'App::Missing', defaultValue: 'Fallback' })
@@ -338,7 +340,7 @@ l10n.addLocalization([
 ### `AbpTimeService`（`ABP_TIME`）
 
 ```ts
-const time = abpApp.resolve(ABP_TIME)
+const time = container.resolve(ABP_TIME)
 time.now('UTC')
 time.toZone('2026-01-02T03:04:05.000Z', 'Asia/Shanghai')
 time.format('2026-01-02T03:04:05.000Z', 'yyyy-LL-dd HH:mm', 'UTC')
@@ -357,7 +359,7 @@ time.formatWithoutTimeZone('2024-01-02T03:04:05', 'yyyy-LL-dd HH:mm')
 ### `AbpInternetConnectionService`（`ABP_INTERNET_CONNECTION`）
 
 ```ts
-const network = abpApp.resolve(ABP_INTERNET_CONNECTION)
+const network = container.resolve(ABP_INTERNET_CONNECTION)
 await network.refresh()
 network.isOnline
 network.networkType
@@ -380,9 +382,9 @@ network.dispose()
 ## HTTP：`AlovaHttpService`
 
 ```ts
-import { ABP_HTTP } from '@abp/core'
+import { ABP_HTTP, container } from '@abp/core'
 
-const http = abpApp.resolve(ABP_HTTP)
+const http = container.resolve(ABP_HTTP)
 
 interface Todo {
   id: number
@@ -472,12 +474,12 @@ interface AbpResult<TResult = unknown> {
 ## 时钟与存储
 
 ```ts
-import { ABP_CLOCK, ABP_STORAGE } from '@abp/core'
+import { ABP_CLOCK, ABP_STORAGE, container } from '@abp/core'
 
-const clock = abpApp.resolve(ABP_CLOCK)
+const clock = container.resolve(ABP_CLOCK)
 const now: Date = clock.now()
 
-const storage = abpApp.resolve(ABP_STORAGE)
+const storage = container.resolve(ABP_STORAGE)
 storage.write('profile', { name: 'Abp' })
 storage.read<{ name: string }>('profile')
 storage.has('profile')

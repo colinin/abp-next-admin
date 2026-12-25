@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui'
-import { ABP_ENVIRONMENT, ABP_SESSION_STATE } from '@abp/core'
+import { ABP_ENVIRONMENT, ABP_SESSION_STATE, AbpTenantService, container } from '@abp/core'
 import AbpTabPage from '@/components/AbpTabPage.vue'
-import { abpApp } from '@/kernel'
+import { useAuth } from '@/hooks/useAuth'
 
 interface StackItem {
   readonly name: string
@@ -26,8 +26,89 @@ const stackItems: readonly StackItem[] = [
 
 const platform = detectPlatform()
 const toast = useToast()
-const environment = abpApp.resolve(ABP_ENVIRONMENT)
-const session = abpApp.resolve(ABP_SESSION_STATE)
+const environment = container.resolve(ABP_ENVIRONMENT)
+const session = container.resolve(ABP_SESSION_STATE)
+const tenantService = container.resolve(AbpTenantService)
+const { user: authUser, isAuthenticated: authenticated, goToLogin } = useAuth()
+const avatarFailed = ref(false)
+const resolvedTenantName = ref('')
+
+function readProfileText(keys: readonly string[]): string {
+  const profile = authUser.value?.profile as Record<string, unknown> | undefined
+  if (!profile) {
+    return ''
+  }
+  for (const key of keys) {
+    const value = profile[key]
+    if (typeof value === 'string' && value.trim()) {
+      return value.trim()
+    }
+  }
+  return ''
+}
+
+const name = computed(() => readProfileText(['name', 'given_name']))
+const username = computed(() => readProfileText(['preferred_username', 'unique_name', 'username']))
+const tenantId = computed(() => readProfileText(['tenant_id', 'tenantid', 'tenantId']))
+const claimedTenantName = computed(() =>
+  readProfileText(['tenant_name', 'tenantname', 'tenantName']),
+)
+const tenantName = computed(() => claimedTenantName.value || resolvedTenantName.value)
+const displayName = computed(() => {
+  if (!authenticated.value) {
+    return '游客'
+  }
+  return name.value || username.value || '用户'
+})
+const secondaryText = computed(() => {
+  if (!authenticated.value) {
+    return ''
+  }
+  if (tenantName.value && username.value) {
+    return `${tenantName.value} / ${username.value}`
+  }
+  return tenantName.value || username.value
+})
+const avatarUrl = computed(() => {
+  if (!authenticated.value || avatarFailed.value) {
+    return ''
+  }
+  return readProfileText(['picture', 'avatar', 'avatarUrl', 'avatar_url'])
+})
+const cardAction = computed(() => (authenticated.value ? '个人中心' : '去登录'))
+
+watch(authUser, () => {
+  avatarFailed.value = false
+})
+
+watch(
+  [authenticated, tenantId, claimedTenantName],
+  async ([isAuthenticated, currentTenantId, claimedName]) => {
+    resolvedTenantName.value = ''
+    if (!isAuthenticated || !currentTenantId || claimedName) {
+      return
+    }
+    try {
+      const result = await tenantService.findTenantById(currentTenantId)
+      if (isAuthenticated && tenantId.value === currentTenantId && result.success && result.name) {
+        resolvedTenantName.value = result.name
+      }
+    } catch {
+      // 租户名只用于资料展示，查询失败时仍展示用户名。
+    }
+  },
+  { immediate: true },
+)
+
+function handleAvatarError(): void {
+  avatarFailed.value = true
+}
+
+function handleProfileAction(): void {
+  if (!authenticated.value) {
+    goToLogin()
+  }
+}
 
 const runtimeRows = computed<readonly RuntimeRow[]>(() => {
   const env = environment.snapshot
@@ -83,22 +164,42 @@ function detectPlatform(): string {
   >
     <view
       class="rounded-3xl bg-gradient-to-br from-brand-forest via-brand-dark to-brand-deep p-5 text-white shadow-xl"
+      @click="handleProfileAction"
     >
       <view class="flex items-center gap-3">
         <wd-avatar
-          text="AB"
+          :src="avatarUrl"
+          icon="user"
           :size="56"
-          shape="square"
+          shape="round"
           bg-color="rgba(244, 220, 138, 0.14)"
           color="#f4dc8a"
+          @error="handleAvatarError"
         />
         <view class="flex min-w-0 flex-1 flex-col">
-          <text class="text-xl font-extrabold leading-tight text-white">ABP 开发者</text>
-          <text class="mt-1 font-mono text-[11px] leading-snug text-white/55">
-            @abp/core · maintainer
+          <text class="truncate text-xl font-extrabold leading-tight text-white">
+            {{ displayName }}
+          </text>
+          <text
+            v-if="secondaryText"
+            class="mt-1 truncate font-mono text-[11px] leading-snug text-white/55"
+          >
+            {{ secondaryText }}
           </text>
         </view>
-        <wd-tag type="success" variant="dark" round>在线</wd-tag>
+        <view class="flex shrink-0 items-center gap-0.5">
+          <text
+            class="text-xs font-semibold"
+            :class="authenticated ? 'text-white/60' : 'text-gold'"
+          >
+            {{ cardAction }}
+          </text>
+          <wd-icon
+            name="arrow-right"
+            size="14px"
+            :color="authenticated ? 'rgba(255,255,255,0.6)' : '#f4dc8a'"
+          />
+        </view>
       </view>
     </view>
 

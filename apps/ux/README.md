@@ -1,10 +1,10 @@
 # ABP
 
-`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packages/*` 是独立编译的包，当前包含 `packages/core`（`@abp/core`）与 `packages/oauth`（`@abp/oauth`）。
+`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packages/*` 是独立编译的包，当前包含 `packages/core`（`@abp/core`）与 `packages/oauth`（`@abp/oauth`）。宿主提供基于 OIDC Authorization Code + PKCE 的 SSO 登录页与路由守卫，首页和四个 tabBar 页面可游客访问。
 
-![H5 首页桌面端运行截图](./docs/preview-h5-desktop.png)
+![H5 SSO 登录页桌面端运行截图](./docs/preview-login-desktop.png)
 
-移动端截图见 [docs/preview-h5-mobile.png](./docs/preview-h5-mobile.png)。
+登录页移动端截图见 [docs/preview-login-mobile.png](./docs/preview-login-mobile.png)；个人中心的 [游客态](./docs/preview-mine-guest-mobile.png) 与 [已登录态](./docs/preview-mine-auth-mobile.png) 展示用户卡片；工作台首页见 [桌面端预览](./docs/preview-h5-desktop.png) 与 [移动端预览](./docs/preview-h5-mobile.png)。
 
 ## 工程约定
 
@@ -62,6 +62,60 @@ pnpm dev:h5
 安装依赖后，`postinstall` 会执行 `pnpm build:packages`，生成各 pack 的 `dist/public-api.js` 与类型声明。H5 开发服务器默认监听 `http://localhost:5173/`。
 
 如果当前 worktree 没有 `src/manifest.json` / `src/pages.json`（它们在正常开发中是插件生成物），`scripts/ensure-uni-config.mjs` 会从 `scripts/seeds` 复制最小种子；随后 `UniManifest` 与 `UniPages` 按根目录配置覆盖成完整内容。
+
+本地联调前先启动后端（默认 `http://localhost:30000`），并确认后端的 `App:CorsOrigins` 与 `OpenIddict:Applications:VueOAuthClient:RootUrls` 都包含 `http://localhost:5173`。打开 `http://localhost:5173/` 默认进入首页（无需登录）；点击底部“我的”进入个人中心，再点击游客卡片右侧的“去登录”即可进入 SSO 登录页。
+
+## SSO 登录与路由守卫
+
+`src/pages/login/index.vue` 是普通页面，只提供一个 **使用 SSO 登录** 入口，不包含用户名密码表单、租户选择或其他登录方式。界面使用 Wot UI 与 UnoCSS，桌面端双栏、移动端上下堆叠。默认首页是 `pages/index/index`，不包含登录守卫；首页、待办、消息、我的四个 tabBar 页面全部在白名单内，可以游客访问。
+
+登录链路：
+
+1. 游客从“我的”页顶部用户卡片的“去登录”通过 `uni.navigateTo` 进入白名单内的登录页；
+2. 点击“使用 SSO 登录”调用 `AbpOAuthService.login()`，浏览器通过 OIDC Authorization Code + PKCE 跳转到 `http://localhost:30000/connect/authorize`，由后端认证中心完成身份校验；
+3. 后端重定向到 `.env` 中的 `VITE_OAUTH_REDIRECT_URI=http://localhost:5173/`；
+4. `App.vue` 的 `onLaunch` 暂存回调地址并通过 `uni.reLaunch` 打开登录页；登录页读取参数调用 `handleLoginCallback()` 换取 token，把 User 写入 `AbpStorage` 后通过 `uni.switchTab` 进入首页。
+
+`src/kernel.ts` 给 `provideAbpOAuth()` 传入 `settings.loadUserInfo: true`：授权码换 token 后 oidc-client-ts 会继续请求 `/connect/userinfo`，补全头像、姓名、租户等 claims，供个人中心展示。
+
+### 路由拦截器
+
+`src/interceptors/auth.ts` 在 `createApp()` 启动时通过 `setupAuthInterceptors()` 只注册一次 `uni.addInterceptor('navigateTo', ...)` 与 `uni.addInterceptor('redirectTo', ...)`。白名单常量 `AUTH_ROUTE_WHITELIST` 包含：
+
+- `/pages/index/index`
+- `/pages/todo/index`
+- `/pages/message/index`
+- `/pages/mine/index`
+- `/pages/login/index`（登录页自身，避免未登录时重定向循环）
+
+路径先去掉 query / hash 并补全前导 `/`，再与白名单精确匹配。白名单路由直接放行；非白名单路由会 `await restoreSession()` 校验 OAuth 会话，已登录放行，未登录时把本次导航的 `url` 改写为登录页。uni-app 的异步 `invoke` 返回 `false` 无法可靠取消导航，因此通过改写目标地址自动跳到登录页。`switchTab` / `reLaunch` 不在拦截范围内；四个 tabBar 页面均已加入白名单。
+
+### 个人中心用户卡片
+
+`src/pages/mine/index.vue` 顶部卡片绑定 `oauth.user$` / `oauth.isAuthenticated$` 与 `AbpStorage` 恢复的会话：
+
+| 状态   | 左侧头像                                                                                                | 中间（flex col）                                                                                            | 右侧                  |
+| ------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------- |
+| 已登录 | `profile.picture`（兼容 `avatar` / `avatarUrl` / `avatar_url`），缺省或图片加载失败显示默认 `user` 图标 | 第一行 `name`（兼容 `given_name`），缺失回落 username；第二行 `租户名 / username`，host 用户只显示 username | 向右箭头 + `个人中心` |
+| 游客   | 默认 `user` 图标                                                                                        | `游客`                                                                                                      | 向右箭头 + `去登录`   |
+
+username 依次读取 `preferred_username` / `unique_name` / `username`。租户名依次读取 `tenant_name` / `tenantname` / `tenantName` claim；如果只有 `tenantid` 而没有租户名，会调用 `AbpTenantService.findTenantById` 补全，查询失败时仍展示用户名。游客点击卡片通过 `uni.navigateTo` 进入登录页；已登录卡片不触发导航。
+
+`src/hooks/useAuth.ts` 导出 `useAuth()` 组合式函数，集中封装 OAuth 服务解析、会话恢复（`restoreSession()`）、`login()`、回调换取登录态（`completeLogin()`）、`goToHome()`、`goToLogin()`、OAuth 回调地址暂存与 `clearOAuthQueryFromUrl()`，并返回响应式的 `user` / `isAuthenticated`。`App.vue` 在 setup 中调用 `useAuth()`，`onLaunch` 先处理回调地址，否则调用 `void restoreSession()` 预热 `AbpStorage` 会话；拦截器在 `invoke` 内调用 `useAuth().restoreSession()`。首页不包含登录守卫；已登录时访问登录页仍会直接进入工作台。刷新页面后会从 `AbpStorage` 恢复 OAuth 会话。会话有效时，首页的网络请求演示会通过 `ABP_HTTP` 访问 `GET /api/abp/application-configuration`，并展示后端返回的 `isAuthenticated`、`userName`、`email`。
+
+`.env` 默认联调配置：
+
+```dotenv
+VITE_API_DEFAULT_URL=http://localhost:30000
+VITE_OAUTH_ISSUER=http://localhost:30000
+VITE_OAUTH_CLIENT_ID=vue-oauth-client
+VITE_OAUTH_REDIRECT_URI=http://localhost:5173/
+VITE_OAUTH_POST_LOGOUT_REDIRECT_URI=http://localhost:5173/
+VITE_OAUTH_SCOPE=openid profile email phone roles address offline_access lingyun-abp-application
+VITE_OAUTH_RESPONSE_TYPE=code
+```
+
+`vue-oauth-client` 是公共客户端，使用 PKCE（S256），前端不保存 client secret。若更换前端域名或端口，需要同时更新 `.env` 的回调地址与后端白名单。路由拦截器与登录页在三端均可编译；浏览器式授权跳转仍需要 `window`、fetch 与 Web Crypto，当前面向 H5 / WebView，App 原生与微信小程序的自定义 navigator 需另行实现。
 
 ## 命令
 
@@ -127,6 +181,7 @@ pnpm dev:mp
 
 - 图标为 `src/static/tabbar/` 下的 81×81 PNG，未选中 `#7d877f`、选中 `#146c5b`，与 Wot 主题松石绿一致；
 - tabBar 背景 `#fffdf9`、选中文字 `#146c5b`、未选中文字 `#7d877f`，使用原生 tabBar 而非页面内模拟组件；
+- 登录页不是 tabBar 页面；四个 tabBar 页面都在路由白名单内，游客可以直接访问，个人中心顶部卡片根据登录状态展示“游客 / 去登录”或用户资料与“个人中心”；
 - **首页**保留 DI / Alova / Wot UI 演示；**待办**支持分段筛选、勾选切换完成状态、进度统计与重置；**消息**支持未读筛选、单条已读、全部已读与重置；**我的**展示运行栈与当前环境，并可环境自检、清除 `abpSession`；
 - 三个业务页共用 `src/components/AbpTabPage.vue` 的页面骨架，保持与首页相同的暖色背景、品牌头部与卡片风格；
 - 已在 H5 实测四个 tab 依次显示「首页 / 待办 / 消息 / 我的」，点击切换后路由与选中状态正确，待办完成进度与消息已读交互生效；App / 小程序产物中的 `tabBar.list` 及静态图标已核验。
@@ -136,16 +191,22 @@ pnpm dev:mp
 ```text
 apps/ux/
 ├─ src/                               # uni-app 宿主应用
-│  ├─ kernel.ts                       # 组合根：core + 配置齐全时启用 oauth
-│  ├─ main.ts                         # createSSRApp，挂载到 uni 运行时
-│  ├─ App.vue                         # Wot 主题变量、全局页面样式、onLaunch
+│  ├─ kernel.ts                       # 组合根：setupAbpKernel() 初始化 core + oauth 容器
+│  ├─ main.ts                         # createSSRApp，挂载到 uni 运行时，注入 container
+│  ├─ hooks/
+│  │  └─ useAuth.ts                   # useAuth()：OAuth 会话恢复、登录、回调与页面跳转
+│  ├─ interceptors/
+│  │  ├─ auth.ts                      # navigateTo / redirectTo 身份校验与路由白名单
+│  │  └─ index.ts                     # 拦截器导出
+│  ├─ App.vue                         # Wot 主题变量、全局页面样式、onLaunch 处理 OAuth 回调
 │  ├─ App.ku.vue                      # @uni-ku/root：全局状态条 + KuRootView
 │  ├─ components/AbpGlobalStatus.vue   # 用 UnoCSS 原子类实现的全局常驻组件
 │  ├─ components/AbpTabPage.vue        # 待办 / 消息 / 我的 共用的页面骨架
 │  ├─ pages/index/index.vue           # DI / Alova / Wot UI 演示页
+│  ├─ pages/login/index.vue           # SSO 登录页（普通页面，由“去登录”进入）
 │  ├─ pages/todo/index.vue            # 待办：筛选、完成状态、进度统计
 │  ├─ pages/message/index.vue         # 消息：未读筛选、单条 / 全部已读
-│  ├─ pages/mine/index.vue            # 我的：运行栈、环境自检、会话清理
+│  ├─ pages/mine/index.vue            # 我的：用户资料卡、运行栈、环境自检、会话清理
 │  ├─ static/abp-icons/mark.svg        # UnoCSS 本地 abp-icons 图标集
 │  ├─ static/tabbar/*.png             # 4 组原生 tabBar 图标（普通 / 选中）
 │  ├─ tabbar/config.ts                # tabBar 文案、颜色、路径与图标配置
@@ -185,7 +246,9 @@ apps/ux/
 ├─ scripts/
 │  ├─ ensure-uni-config.mjs
 │  └─ seeds/{manifest,pages}.json
-├─ docs/preview-h5-*.png              # 实际运行截图
+├─ docs/preview-login-*.png           # SSO 登录页运行截图
+├─ docs/preview-mine-*.png            # 游客 / 已登录个人中心截图
+├─ docs/preview-h5-*.png              # 工作台首页运行截图
 ├─ pages.config.ts / manifest.config.ts
 ├─ uno.config.ts / wot-ui-resolver.ts
 ├─ vite.config.ts / vitest.config.ts
@@ -221,20 +284,23 @@ Angular / Web 专属的 components、directives、pipes、guards、路由、DOM�
 // src/kernel.ts
 import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 
-export const abpApp = createAbpApp(
-  provideAbpCore({
-    environment: readEnvironment(),
-  }),
-)
+export function setupAbpKernel(): void {
+  createAbpApp(
+    provideAbpCore({
+      environment: readEnvironment(),
+    }),
+  )
+}
 ```
+
+`main.ts` 的 `createApp()` 会先调用 `setupAbpKernel()`；`createAbpApp()` 初始化 core 的全局 `container`。页面直接从 `@abp/core` 导入 `container` 并通过 `container.resolve()` 解析 Token。
 
 ```ts
 // 页面或其他模块
-import { ABP_ENVIRONMENT, ABP_HTTP } from '@abp/core'
-import { abpApp } from '@/kernel'
+import { ABP_ENVIRONMENT, ABP_HTTP, container } from '@abp/core'
 
-const environment = abpApp.resolve(ABP_ENVIRONMENT)
-const http = abpApp.resolve(ABP_HTTP)
+const environment = container.resolve(ABP_ENVIRONMENT)
+const http = container.resolve(ABP_HTTP)
 const todo = await http.get<{ id: number; title: string }>('/todos/1')
 ```
 
@@ -311,16 +377,16 @@ OAuth 不在 core 内：`packages/oauth` 是第二个独立 pack（`@abp/oauth`�
 
 ### 配置与启用
 
-`readEnvironment()` 新增读取 `VITE_OAUTH_CLIENT_ID`、`VITE_OAUTH_REDIRECT_URI`、`VITE_OAUTH_POST_LOGOUT_REDIRECT_URI`、`VITE_OAUTH_SCOPE`、`VITE_OAUTH_RESPONSE_TYPE`（与原有 `VITE_OAUTH_ISSUER` 一起进入 `environment.oAuthConfig`）。宿主 `src/kernel.ts` 已组合 `provideAbpCore(...)` 与 `provideAbpOAuth()`；仓库 `.env` 中的 `VITE_OAUTH_ISSUER` / `VITE_OAUTH_CLIENT_ID` / `VITE_OAUTH_REDIRECT_URI` 是占位示例，接入真实 IdP 前必须替换。缺少必填 OIDC 设置时，解析 OAuth / HTTP 服务会抛出 `[abp.oauth] Missing required OIDC settings`。
+`readEnvironment()` 新增读取 `VITE_OAUTH_CLIENT_ID`、`VITE_OAUTH_REDIRECT_URI`、`VITE_OAUTH_POST_LOGOUT_REDIRECT_URI`、`VITE_OAUTH_SCOPE`、`VITE_OAUTH_RESPONSE_TYPE`（与原有 `VITE_OAUTH_ISSUER` 一起进入 `environment.oAuthConfig`）。宿主 `src/kernel.ts` 已组合 `provideAbpCore(...)` 与 `provideAbpOAuth(...)`，其中 OAuth 通过 `settings.loadUserInfo: true` 在回调后加载 `/connect/userinfo`；仓库 `.env` 默认指向本地后端 `http://localhost:30000` 和公共客户端 `vue-oauth-client`，回调为 `http://localhost:5173/`。接入其他 IdP 时替换这些变量即可。缺少必填 OIDC 设置时，解析 OAuth / HTTP 服务会抛出 `[abp.oauth] Missing required OIDC settings`。
 
 `provideAbpOAuth({ settings })` 的 `settings` 会覆盖/补全 `environment.oAuthConfig` 的映射（ABP camelCase 字段和 oidc-client-ts snake_case 字段都支持），最终交给 `UserManager`。`authority` 会自动补末尾 `/`；缺少 `authority`、`client_id` 或 `redirect_uri` 时在解析 OAuth 服务时抛出 `[abp.oauth] Missing required OIDC settings`。
 
 ```ts
-import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
+import { container, createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 import { ABP_OAUTH, provideAbpOAuth } from '@abp/oauth'
 
 const environment = readEnvironment()
-const abpApp = createAbpApp(
+createAbpApp(
   provideAbpCore({ environment }),
   provideAbpOAuth({
     settings: {
@@ -333,7 +399,7 @@ const abpApp = createAbpApp(
   }),
 )
 
-const oauth = abpApp.resolve(ABP_OAUTH)
+const oauth = container.resolve(ABP_OAUTH)
 await oauth.initialize()
 await oauth.login()
 ```
@@ -398,11 +464,11 @@ src/**/*.vue ──Vite Vue HMR────────────────�
 
 ## 环境变量
 
-| 文件        | 使用时机                        | 说明                                                                                 |
-| ----------- | ------------------------------- | ------------------------------------------------------------------------------------ |
-| `.env`      | 所有模式                        | 共享的 `VITE_*` 默认值，当前应用名 `ABP`、API `https://jsonplaceholder.typicode.com` |
-| `.env.dev`  | `pnpm dev:*`（`--mode dev`）    | `VITE_APP_PRODUCTION=false`                                                          |
-| `.env.prod` | `pnpm build:*`（`--mode prod`） | `VITE_APP_PRODUCTION=true`                                                           |
+| 文件        | 使用时机                        | 说明                                                                                                                                            |
+| ----------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.env`      | 所有模式                        | 共享的 `VITE_*` 默认值：应用名 `ABP`；API 与 OAuth issuer 为 `http://localhost:30000`；客户端 `vue-oauth-client`；回调 `http://localhost:5173/` |
+| `.env.dev`  | `pnpm dev:*`（`--mode dev`）    | `VITE_APP_PRODUCTION=false`                                                                                                                     |
+| `.env.prod` | `pnpm build:*`（`--mode prod`） | `VITE_APP_PRODUCTION=true`                                                                                                                      |
 
 只有 `VITE_` 前缀变量会进入客户端。`.env.local` / `.env.*.local` 可用于本地覆盖，已被忽略。`readEnvironment()` 的字段映射与解析规则见 core README。
 
@@ -421,18 +487,21 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（138 个受检文件，223 条规则）；
-- `vue-tsc` 与测试 `tsc` 类型检查通过；`wd-button` 非法 `type` 的类型探针按预期报 TS2322，确认 Wot 组件类型推导生效；
+- Oxlint 0 warning / 0 error（143 个受检文件，223 条规则）；
+- `vue-tsc` 与测试 `tsc` 类型检查通过；
 - Vitest：28 个测试文件、105 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；
 - H5、App、微信小程序生产构建均成功；
-- H5 无头浏览器验证了 SFC HMR（保留页面探针）、core pack 监听刷新、Wot UI 按钮点击和真实 `GET /todos/1` 响应。
-- H5 无头浏览器验证了原生 tabBar 的 4 个标签、逐项点击切换与选中态；使用 Wot Segmented 筛选、Checkbox 切换待办完成状态（进度 40% → 60%）、消息标记已读、Wot Button 发起真实 `GET /todos/1` 并渲染结果；四个页面横向溢出均为 0，浏览器控制台无报错；
-- App / 微信小程序产物均包含同一份 `tabBar.list` 与图标资源，三端生产构建成功。
-- `pnpm test:oauth:integration`：2 个真实集成用例通过；连接 oidc-mock-server 完成授权码 + PKCE 登录、User 通过 `AbpStorage` 恢复、refresh token 刷新以及 userinfo / Bearer 拦截器验证。该测试独立运行，默认 `pnpm check` 仍只执行 28 个单元测试文件。
+- 三端 `pages.json` 均以 `pages/index/index` 为 home，`pages/login/index` 注册为普通页面；
+- H5 无头浏览器验证：游客打开根路径直接进入首页，四个 tabBar 页面均可访问；个人中心顶部显示默认头像图标、`游客` 与向右箭头 + `去登录`；点击后通过 `uni.navigateTo` 进入登录页；
+- `uni.navigateTo` / `uni.redirectTo` 的未登录探针（目标为非白名单的 `/pages/guard-probe/index`）均被改写到登录页；登录后同一探针不再跳转登录页（该探针页面不存在，底层返回 `page ... is not found`，符合预期）；
+- 本地后端（`http://localhost:30000`，`vue-oauth-client`）实际联调：点击“使用 SSO 登录”跳到认证中心 `/Account/Login`，授权请求包含 `redirect_uri=http://localhost:5173/`、`response_type=code` 与 `code_challenge_method=S256`；登录后回调换取 token 并进入首页，刷新后会话仍从 `AbpStorage` 恢复；浏览器控制台无报错；
+- 已登录的个人中心显示用户名 `test1`（无 `name` 时回落 username）、第二行 `test1`、默认头像与“个人中心”；注入 `picture` 与 `tenantid` 后卡片渲染出头像图片并补全租户名 `tenant-a / test1`，恢复后回退默认头像；390px 视口横向溢出为 0；
+- 登录后的首页通过 `ABP_HTTP`（Bearer 拦截器）调用 `GET /api/abp/application-configuration`，返回并展示了 `isAuthenticated=true` 与当前用户资料；登录页、工作台与游客 / 已登录个人中心截图已更新到 `docs/`；
+- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 28 个单元测试文件。
 
 ## 已知边界
 
-- 当前包含 `@abp/core` 与独立 `@abp/oauth` 两个 pack；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理，App 原生 / 微信小程序的自定义 navigator、AuthGuard、PipeToLogin、SSO impersonation 尚未移植；
+- 当前包含 `@abp/core` 与独立 `@abp/oauth` 两个 pack；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理。宿主提供 SSO 登录页、个人中心用户卡片与 `navigateTo` / `redirectTo` 路由拦截器；包级 AuthGuard、PipeToLogin、SSO impersonation 及 App 原生 / 微信小程序的自定义 navigator 尚未移植；当前仅实现 SSO 登录，暂未提供退出登录与其他登录方式；
 - Angular / Web 专属能力（组件、指令、管道、路由、DOM、SSR 等）按边界未移植，完整清单见 core README；
 - `@abp/core` 与 `@abp/oauth` 暂时是 `private: true`；要发布到 npm 时需确认 scope、补充/调整 `repository` 与 `publishConfig` 后再移除 private；
 - 默认 `UniStorageService`（`AbpStorage`）不是加密存储，OAuth token 会以字符串保存在 uni 同步存储中；生产环境应替换为安全存储并验证多用户共享设备场景；
