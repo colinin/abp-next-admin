@@ -82,7 +82,7 @@ pnpm dev:h5
 3. 后端重定向到 `.env` 中的 `VITE_OAUTH_REDIRECT_URI=http://localhost:5173/`；
 4. `App.vue` 的 `onLaunch` 暂存回调地址并通过 `uni.reLaunch` 打开登录页；登录页读取参数调用 `handleLoginCallback()` 换取 token，把 User 写入 `AbpStorage`，再由 `completeLogin()` 调用 `AbpConfigStateService.refreshAppState()` 刷新应用配置（包含当前文化的本地化资源），最后通过 `uni.switchTab` 进入首页。
 
-`App.vue` 的 `onLaunch` 启动时先等待 `AbpConfigStateService.refreshAppState()` 完成（含 application-configuration 与当前文化 localization），再按会话语言、当前配置文化、`uni.getLocale()` 的顺序取语言并调用 `refreshLocalization(language)` 刷新本地化资源；这样已持久化的会话语言不会被执行较晚的 app state 刷新覆盖。加载失败不阻断应用启动。
+`App.vue` 的 `onLaunch` 启动时解析会话语言、当前配置文化、`uni.getLocale()`，并只调用一次 `AbpConfigStateService.refreshAppState(preferredLanguage)`：服务内部先取 application-configuration，再用首选语言（或后端配置的当前文化）请求一次 application-localization 并合并写入状态。这样刷新页面时只会发出一次 localization 请求，同时保留已持久化的会话语言；登录回调的 `completeLogin()` 也传入会话语言。加载失败不阻断应用启动。
 
 `src/kernel.ts` 给 `provideAbpOAuth()` 传入 `settings.loadUserInfo: true`：授权码换 token 后 oidc-client-ts 会继续请求 `/connect/userinfo`，补全姓名、租户等 claims。个人中心与个人资料页共用 `@abp/account` 的 `useProfile(defaultAvatar)`：优先复用 `AbpManageProfileStateService` 中已缓存的头像；只有 `profile.avatar` 缺失时才并行调用 `AbpProfileService.get()` 与 `AbpProfileService.getPicture()`，并把下载结果的 `tempFilePath` 写入 `profile.avatar`。
 
@@ -604,6 +604,7 @@ pnpm check
 - 全局主题：`wd-config-provider` 根节点背景、文字颜色随主题变化（浅色根背景 `rgb(244, 241, 234)` → 深色 `rgb(12, 23, 20)`，页面无额外纵向溢出）；原生导航栏背景与前景色随主题更新；`@abp/theme` 只由 `App.ku.vue` 的 `useTheme()` 订阅，设置页通过 `useThemePreference()` 读写状态；系统切到深色后从设置页返回缓存的个人中心，导航栏背景变为 `rgb(12, 23, 20)`、tabBar 背景变为 `rgb(20, 33, 28)`，tabBar 选中文字从浅色 `rgb(20, 108, 91)` 切换为深色 `rgb(174, 209, 202)`，系统切回浅色后恢复；浏览器控制台无报错；
 - 设置页在路由白名单内，游客可从“我的 → 设置”进入；`wd-picker` 只有“浅色 / 深色 / 跟随系统”三项；选择深色并确定后，`wd-dialog` 确认框点击“取消”不改变主题，点击“确认切换”后主题立即生效并持久化到 `abp.theme`，刷新后仍保持；选择“跟随系统”后系统浅色 / 深色变化会实时更新主题、全局背景、导航栏与 tabBar；显式选择浅色时系统切到深色仍保持浅色；SSO 登录、回调与刷新恢复会话在登录页移动后继续通过，浏览器控制台无报错；
 - 多语言切换验证：`localization.languages` 返回 `简体中文` / `English`；设置页语言 picker 正确展示选项，选择 English 后发出 `GET /api/abp/application-localization?cultureName=en&onlyDynamics=false`，navbar 标题、tabBar（`Home` / `Todo` / `Messages` / `Mine`）与页面内容切换英文，vue-i18n locale、`AbpSessionState` 语言与 `uni.getLocale()` 均为 `en`；刷新后仍保持英文且标题为 `Settings`，主题 picker 仍可正常打开；
+- 启动本地化去重验证：刷新页面时默认会话只发出 1 次 `GET /api/abp/application-localization?cultureName=zh-Hans&onlyDynamics=false`；`abpSession.language=en` 时只发出 1 次 `?cultureName=en&onlyDynamics=false` 且页面标题为 `Settings`，控制台无报错；登录后的 `refreshAppState` 也只发出一次 localization 请求；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
 - 配置与本地化刷新网络验证：应用启动发出 `GET /api/abp/application-localization?cultureName=zh-Hans&onlyDynamics=false`；SSO 回调成功后发出 `GET /api/abp/application-configuration?includeLocalizationResources=false`（并按其当前文化重新加载 localization），随后进入首页，控制台无报错；
 - wd-navbar / vue-i18n 集成验证：`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，所有 7 个页面各渲染 1 个 `wd-navbar` 且无 `.uni-page-head`；首页 / 待办 / 消息 / 我的标题来自 `t('tabbar.*')`，设置 / 个人资料 / 登录页标题分别为“设置”“个人资料”“SSO 登录”；设置与个人资料等子页的返回箭头可返回“我的”，游客登录页返回首页；调用 `setLanguage('en')` 后标题与 tabBar 同步切换为 `Home` / `Todo` / `Messages` / `Mine`，控制台无报错；单测覆盖 `t` / `t$` 与 `configState.localization` 动态 merge `AbpIdentity::UserName`；

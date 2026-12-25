@@ -1,4 +1,4 @@
-import { ABP_CONFIG_STATE, container } from '@abp/core'
+import { ABP_CONFIG_STATE, ABP_SESSION_STATE, container } from '@abp/core'
 import { ABP_OAUTH } from '@abp/oauth'
 
 export const LOGIN_PAGE = '/pages/public/login/index'
@@ -65,6 +65,7 @@ export function clearOAuthQueryFromUrl(): void {
 export function useAuth() {
   const oauth = container.resolve(ABP_OAUTH)
   const configState = container.resolve(ABP_CONFIG_STATE)
+  const sessionState = container.resolve(ABP_SESSION_STATE)
 
   async function restoreSession(): Promise<boolean> {
     try {
@@ -84,7 +85,7 @@ export function useAuth() {
     const user = await oauth.handleLoginCallback(callbackUrl)
     const loggedIn = Boolean(user && oauth.isAuthenticated)
     if (loggedIn) {
-      await configState.refreshAppState()
+      await configState.refreshAppState(sessionState.getLanguage() || undefined)
     }
     return loggedIn
   }

@@ -7,25 +7,13 @@ const { rememberOAuthCallbackUrl, restoreSession } = useAuth()
 const configState = container.resolve(ABP_CONFIG_STATE)
 const sessionState = container.resolve(ABP_SESSION_STATE)
 
-async function refreshStartupLocalization(): Promise<void> {
+async function refreshStartupState(): Promise<void> {
   try {
     const language =
       sessionState.getLanguage() ||
       configState.getOne('localization')?.currentCulture?.cultureName ||
       uni.getLocale()
-    if (!language) {
-      return
-    }
-    await configState.refreshLocalization(language)
-  } catch (error) {
-    console.warn('refresh localization error: ', error)
-  }
-}
-
-async function refreshStartupState(): Promise<void> {
-  try {
-    await configState.refreshAppState()
-    await refreshStartupLocalization()
+    await configState.refreshAppState(language || undefined)
   } catch (error) {
     console.warn('refresh startup state error: ', error)
   }

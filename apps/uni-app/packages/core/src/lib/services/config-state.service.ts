@@ -172,13 +172,15 @@ export class AbpConfigStateService {
   }
 
   /**
-   * 从 ABP 后端刷新应用配置：先取 application-configuration，再按当前文化取本地化资源。
+   * 从 ABP 后端刷新应用配置：先取 application-configuration，再取一次本地化资源。
+   * 传入 preferredLanguage 时优先按该语言请求 localization，否则使用后端配置的当前文化。
    */
-  public async refreshAppState(): Promise<AbpApplicationConfiguration> {
+  public async refreshAppState(preferredLanguage?: string): Promise<AbpApplicationConfiguration> {
     const config = await this.configurationClient.get({
       includeLocalizationResources: false,
     })
-    const cultureName = config.localization?.currentCulture?.cultureName
+    const cultureName =
+      preferredLanguage?.trim() || config.localization?.currentCulture?.cultureName
     if (cultureName) {
       const localization = await this.localizationClient.get({
         cultureName,

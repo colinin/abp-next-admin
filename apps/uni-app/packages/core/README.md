@@ -260,7 +260,7 @@ config.getGlobalFeatureIsEnabled('Global.One')
 - 同步方法：`getAll()`、`getOne(key)`、`getDeep(keys)`、`getFeature(key)`、`getFeatures(keys)`、`getFeatureIsEnabled(key)`、`getSetting(key)`、`getSettings(keyword?)`、`getGlobalFeatures()`、`getGlobalFeatureIsEnabled(key)`；
 - 对应 `$` 方法返回 `ComputedRef`：`getAll$()`、`getOne$(key)`、`getDeep$(keys)`、`getFeature$(key)`、`getFeatures$(keys)`、`getFeatureIsEnabled$(key)`、`getSetting$(key)`、`getSettings$(keyword?)`、`getGlobalFeatures$()`、`getGlobalFeatureIsEnabled$(key)`；
 - `setState(config)` 整体替换，`patchState(partial)` 浅合并，`reset()` 清空，`onChange(listener)` 订阅替换并返回取消函数；
-- `async refreshAppState()` 调 `GET /api/abp/application-configuration`（`includeLocalizationResources=false`），再按返回的 `localization.currentCulture.cultureName` 调 `GET /api/abp/application-localization`，合并两个结果后写入状态；`defaultResourceName` 缺失时回退到 `Environment.localization.defaultResourceName`；
+- `async refreshAppState(preferredLanguage?: string)` 调 `GET /api/abp/application-configuration`（`includeLocalizationResources=false`），再按 `preferredLanguage`（未传入时用返回的 `localization.currentCulture.cultureName`）调用一次 `GET /api/abp/application-localization`，合并两个结果后写入状态；`defaultResourceName` 缺失时回退到 `Environment.localization.defaultResourceName`；
 - `async refreshLocalization(language)` 只刷新指定语言的资源并合并进当前配置。
 
 三个客户端由 `provideAbpCore()` 注册并复用 `ABP_HTTP`：`AbpApplicationConfigurationService`、`AbpApplicationLocalizationService`、`AbpTenantService`。请求统一使用 `apiName: 'abp'`（环境未定义 `apis.abp` 时按环境规则回退 default）。ABP 后端未启用或无需配置时，业务可直接 `setState()` 注入静态配置。
