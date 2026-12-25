@@ -5,6 +5,7 @@ import {
   type AbpConfigStateService,
   type AbpEnvironment,
 } from '@abp/core'
+import { createI18n } from 'vue-i18n'
 import { describe, expect, it, vi } from 'vitest'
 import { ABP_I18N, provideAbpI18n } from '../../public-api'
 
@@ -14,15 +15,38 @@ const environment: AbpEnvironment = {
   apis: { default: { url: 'https://api.example.com' } },
 }
 
+const messages = {
+  'zh-Hans': {
+    'mine.profile': '个人中心',
+    'theme.currentDisplay': '当前显示：{0}',
+    'mine.login': '去登录',
+  },
+  en: {
+    'mine.profile': 'Profile',
+    'theme.currentDisplay': 'Currently showing: {0}',
+    'mine.login': 'Sign in',
+  },
+}
+
 function createI18nApp() {
   const setLocale = vi.fn<(locale: string) => void>()
+  const vueI18n = createI18n({
+    legacy: false,
+    locale: 'zh-Hans',
+    fallbackLocale: 'zh-Hans',
+    messages,
+  })
   vi.stubGlobal('uni', {
     getStorageSync: () => '',
     setStorageSync: () => undefined,
     getStorageInfoSync: () => ({ keys: [], currentSize: 0, limitSize: 0 }),
     setLocale,
   })
-  return { app: createAbpApp(provideAbpCore({ environment }), provideAbpI18n()), setLocale }
+  return {
+    app: createAbpApp(provideAbpCore({ environment }), provideAbpI18n(vueI18n)),
+    setLocale,
+    vueI18n,
+  }
 }
 
 function setCulture(configState: AbpConfigStateService, cultureName: string): void {
@@ -37,8 +61,8 @@ function setCulture(configState: AbpConfigStateService, cultureName: string): vo
 }
 
 describe('AbpI18nService', () => {
-  it('registers the Ux resource and translates through AbpLocalizationService.instant', () => {
-    const { app, setLocale } = createI18nApp()
+  it('bridges the app i18n instance and dynamically merges ABP localization resources', () => {
+    const { app, setLocale, vueI18n } = createI18nApp()
     try {
       const configState = app.resolve(ABP_CONFIG_STATE)
       setCulture(configState, 'zh-Hans')
@@ -53,6 +77,18 @@ describe('AbpI18nService', () => {
       expect(i18n.t$('mine.login').value).toBe('Sign in')
       expect(i18n.currentLanguage).toBe('en')
       expect(i18n.currentLanguage$.value).toBe('en')
+
+      configState.setState({
+        localization: {
+          currentCulture: { cultureName: 'en', isRightToLeft: false },
+          resources: {
+            AbpIdentity: {
+              texts: { UserName: 'User name' },
+            },
+          },
+        },
+      })
+      expect(vueI18n.global.t('AbpIdentity::UserName')).toBe('User name')
 
       i18n.setLanguage('zh-Hans')
       expect(setLocale).toHaveBeenCalledWith('zh-Hans')

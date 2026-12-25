@@ -5,12 +5,6 @@ import { useProfile } from '@abp/account'
 import { useI18n } from '@abp/i18n'
 import defaultAvatar from '@img/default-avatar.png'
 
-definePage({
-  style: {
-    navigationBarTitleText: '%profile.title%',
-  },
-})
-
 const toast = useToast()
 const { t } = useI18n()
 const { profile, loading, avatarUrl, loadProfile, handleAvatarError } = useProfile(defaultAvatar)

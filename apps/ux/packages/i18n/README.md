@@ -1,12 +1,17 @@
 # @abp/i18n
 
-宿主 UI 的 i18n 子包：保存应用自有文案（`Ux` 资源），并把页面与配置中的翻译统一适配到
-`@abp/core` 的 `AbpLocalizationService.instant`。
+主应用 i18n 适配子包：`vue-i18n` 的 `createI18n` 初始化与 `Ux` 本地化资源由主应用
+`src/locale` 持有；本包负责把主应用的 i18n 实例注入容器，并监听
+`AbpConfigStateService` 的 `localization` 变化，把 ABP 后端本地化资源动态合并到 `vue-i18n`。
 
 ## 使用
 
-`src/kernel.ts` 在 `createAbpApp()` 中追加 `provideAbpI18n()`，注册 `ABP_I18N` 服务。
-页面通过 `useI18n()` 使用：
+主应用 `src/locale/index.ts` 使用官方 `createI18n` 创建实例（`legacy: false`、`globalInjection: true`），
+`messages` 直接来自 `src/locale/zh-Hans.json` / `en.json` 的 `Ux` 资源；`src/main.ts` 调用 `app.use(i18n)`。
+`src/kernel.ts` 在 `createAbpApp()` 中调用 `provideAbpI18n(i18n)`，把该实例注册为
+`ABP_I18N_INSTANCE`。
+
+页面通过 `useI18n()` 使用 `@abp/i18n` 的适配器：
 
 ```ts
 import { useI18n } from '@abp/i18n'
@@ -16,33 +21,21 @@ t('mine.profile') // 个人中心（当前语言为 zh-Hans 时）
 t('theme.currentDisplay', '深色模式') // 当前显示：深色模式
 ```
 
-- `AbpI18nService.t()` / `t$()` 分别调用核心 `AbpLocalizationService.instant` / `get`，文本统一使用
-  `Ux::key` 资源命名；
-- 服务构造时调用 `localization.addLocalization()` 注册 `zh-Hans`、`zh`、`zh-CN`、`en`、`en-US`
-  五组文化别名，因此能随核心 localization 状态响应式更新；
-- `currentLanguage` / `currentLanguage$` / `setLanguage()` 代理核心 localization 的语言状态；
-  `setLanguage()` 同时调用 `uni.setLocale()`，让 uni-app 原生页面标题、tabBar 与核心本地化使用同一语言。
+- `AbpI18nService` 注入 `ABP_CONFIG_STATE`、`ABP_SESSION_STATE` 与 `ABP_I18N_INSTANCE`；
+- 构造时 `watch(() => configState.getOne('localization'), ..., { immediate: true, deep: true, flush: 'sync' })`，
+  当 localization 出现或变化时同步 `i18n.global.locale`，并把 `localization.resources`（以及
+  `localization.values`）经 `resolveLocalizationResource()` 合并 baseResources 后，以
+  `ResourceName::Key` 为平铺 key 调用 `i18n.global.mergeLocaleMessage(culture, messages)`；
+  例如 `AbpIdentity::UserName` 可直接通过 `i18n.global.t()` 使用；
+- `t()` / `t$()` 使用注入实例的 `i18n.global.t`；`currentLanguage` / `currentLanguage$` 读取
+  `vue-i18n` 的 `locale`；`setLanguage()` 更新 `i18n.global.locale`、核心会话语言与 `uni.setLocale()`。
 
-## 资源
+## 主应用资源与页面标题
 
-- `src/lib/resources/zh-Hans.ts`：简体中文源文案，同时导出 `I18nKey` 类型；
-- `src/lib/resources/en.ts`：英文文案，与中文资源键保持一一对应；
-- `src/lib/resources/index.ts`：`abpI18nLocalizations` 与 `ABP_I18N_RESOURCE_NAME = 'Ux'`；
-- 宿主 `src/locale/{zh-Hans,zh,zh-CN,en,en-US}.json`：与 `Ux` 资源同键的 uni-app 原生语言包，
-  供 uni-app 解析 `pages.json` / `definePage` 中的 `%key%` 占位符。
-
-## uni-app 原生对接
-
-- `src/tabbar/config.ts` 直接写 `text: '%tabbar.home%'`、`'%tabbar.todo%'`、`'%tabbar.message%'`、`'%tabbar.mine%'`，
-  由 uni-app 使用语言包渲染，不再调用 `getAbpI18nText()` 或 `uni.setTabBarItem()`；
-- `%login.title%`、`%settings.title%`、`%profile.title%` 直接用于三个页面的
-  `definePage({ style: { navigationBarTitleText: ... } })`，由 uni-app 的导航栏 i18n getter 解析；
-- 页面内容中的动态文案仍由 `useI18n().t()` / `t$()` 经 `AbpLocalizationService.instant` / `get` 获取；
-  调用 `setLanguage()` 时核心语言与 `uni.setLocale()` 同步更新，原生占位符与 `t()` 文本一起切换。
-
-## 构建
-
-```powershell
-pnpm build:packages
-pnpm test
-```
+- `apps/ux/src/locale/{zh-Hans,en}.json` 是 `Ux` 文案的唯一源，`src/locale/index.ts` 使用
+  `createI18n` 直接消费；uni-app 也直接用该目录的语言包解析 `%tabbar.*%` 占位符；没有同步脚本；
+- `src/tabbar/config.ts` 保持 `%tabbar.home%` 等当前占位符配置，由 uni-app 直接读取 `src/locale/*.json` 语言包解析；
+- 页面不再写入 `definePage` 标题；`App.ku.vue` 根据当前路由把 `profile` / `login` / `settings`
+  映射到 `Ux` 标题 key，并通过 `uni.setNavigationBarTitle()` 动态设置导航栏标题；监听
+  `currentLanguage$` 在语言变化时重新应用；
+- `@abp/i18n` 包不再包含初始化、资源或 `@abp/i18n/i18n` 子路径导出。

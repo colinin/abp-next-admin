@@ -5,12 +5,6 @@ import { ABP_ENVIRONMENT, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
 
-definePage({
-  style: {
-    navigationBarTitleText: '%login.title%',
-  },
-})
-
 type LoginPhase = 'checking' | 'idle' | 'redirecting' | 'callback' | 'success' | 'error'
 
 const {

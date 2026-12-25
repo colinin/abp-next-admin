@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ABP uni-app host localization resources and AbpLocalizationService.instant adapter.",
+  "description": "ABP vue-i18n adapter that injects the app instance and merges ABP localization resources.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -36,6 +36,8 @@
     "build": "tsc -b ."
   },
   "dependencies": {
-    "@abp/core": "workspace:*"
+    "@abp/core": "workspace:*",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:"
   }
 }

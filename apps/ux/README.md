@@ -19,7 +19,7 @@
 | 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析                                                                                                            |
 | 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packages` 输出 `packages/account/dist`、`packages/components/dist`、`packages/core/dist`、`packages/oauth/dist`、`packages/theme/dist` 与 `packages/i18n/dist`；单测放在 `src/lib/**/*.spec.ts`；包文档与根文档分开维护 |
 
-当前有六个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC，`packages/theme` 提供 Wot 主题变量、系统主题监听与原生主题同步，`packages/i18n` 提供宿主 UI 文案与 `AbpLocalizationService.instant` 适配。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`、`./i18n`、`./theme`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
+当前有六个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC，`packages/theme` 提供 Wot 主题变量、系统主题监听与原生主题同步，`packages/i18n` 提供 `vue-i18n` 实例注入与 ABP 配置本地化适配。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`、`./i18n`、`./theme`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
 
 ### 工程配置
 
@@ -29,7 +29,7 @@
 - Oxlint + Oxfmt 代替 ESLint / Prettier；
 - uni-helper 插件组合：manifest、components、pages、bundle-optimizer、`@uni-ku/root`；
 - UnoCSS 插件、依赖与配置继续保留；当前页面不编写 UnoCSS 类，样式统一使用 Wot 组件；
-- `App.ku.vue` 通过 `wd-config-provider` 包裹 `KuRootView`，应用 `@abp/theme` 提供的 light / dark 主题。
+- `App.ku.vue` 通过 `wd-config-provider` 包裹 `KuRootView`，应用 `@abp/theme` 提供的 light / dark 主题，并动态同步页面导航栏标题。
 
 ### VS Code 与 Wot UI 类型提示
 
@@ -154,7 +154,7 @@ VITE_OAUTH_RESPONSE_TYPE=code
 | `pnpm dev:mp` / `pnpm dev:mp-weixin`     | 微信小程序开发模式监听编译，输出 `dist/mp-weixin`                      |
 | `pnpm build:mp` / `pnpm build:mp-weixin` | 微信小程序生产构建，输出 `dist/mp-weixin`                              |
 | `pnpm build`                             | 顺序执行 H5、App、微信小程序生产构建                                   |
-| `pnpm build:packages`                    | 编译全部 pack（core、oauth）                                           |
+| `pnpm build:packages`                    | 编译全部 pack                                                          |
 | `pnpm dev:packages`                      | 只监听 pack 的 TypeScript 编译                                         |
 | `pnpm typecheck`                         | 构建 packages + `vue-tsc` 检查根应用 + `tsc` 检查测试                  |
 | `pnpm test`                              | 构建 packages 后执行 `vitest run`                                      |
@@ -205,7 +205,7 @@ pnpm dev:mp
 | 4    | 我的 | `pages/home/mine/index`    | `mine.png` / `mine-active.png`       |
 
 - 图标为 `src/static/tabbar/` 下的 81×81 PNG，未选中为中性灰、选中态资产为 Wot UI 默认主色 `#1C64FD`；
-- tabBar 使用原生组件；`src/tabbar/config.ts` 文案直接使用 `%tabbar.*%` 占位符，由 `src/locale/*.json` 解析；`syncNativeTheme()` 会按主题同步原生 tabBar 的选中色、背景色、未选中色；
+- tabBar 使用原生组件；`src/tabbar/config.ts` 文案使用 `%tabbar.*%` 占位符，由主应用 `src/locale/*.json` 语言包解析；`syncNativeTheme()` 会按主题同步原生 tabBar 的选中色、背景色、未选中色；
 - 登录页不是 tabBar 页面；四个 tabBar 页面都在路由白名单内，游客可以直接访问；
 - 四个 tabBar 页面统一归类到 `src/pages/home/` 下的 `index`、`todo`、`message`、`mine` 子目录；
 - **首页**、**待办**、**消息** 已删除原有演示内容，只通过一个 `<view>` 显示当前页路径（`/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`）；
@@ -218,7 +218,11 @@ pnpm dev:mp
 apps/ux/
 ├─ src/                               # uni-app 宿主应用
 │  ├─ kernel.ts                       # 组合根：setupAbpKernel() 初始化 core + oauth + account + theme + i18n 容器
-│  ├─ main.ts                         # createSSRApp，挂载到 uni 运行时，注入 container
+│  ├─ main.ts                         # createSSRApp，app.use(i18n)，挂载到 uni 运行时，注入 container
+│  ├─ locale/                         # 主应用 vue-i18n 初始化与 Ux 文案 JSON
+│  │  ├─ index.ts                     # createI18n 实例（main.ts 安装、kernel 注入）
+│  │  ├─ zh-Hans.json                 # 简体中文文案（Ux 资源）
+│  │  └─ en.json                      # 英文文案（Ux 资源）
 │  ├─ hooks/
 │  │  ├─ useAuth.ts                   # OAuth 会话恢复、登录、回调与页面跳转
 │  │  └─ usePagePath.ts               # 当前页面路由
@@ -226,7 +230,7 @@ apps/ux/
 │  │  ├─ auth.ts                      # navigateTo / redirectTo 身份校验与路由白名单
 │  │  └─ index.ts                     # 拦截器导出
 │  ├─ App.vue                         # 应用入口：onLaunch 处理 OAuth 回调
-│  ├─ App.ku.vue                      # wd-config-provider 包裹 KuRootView
+│  ├─ App.ku.vue                      # wd-config-provider 包裹 KuRootView；动态设置导航栏标题
 │  ├─ pages/
 │  │  ├─ home/
 │  │  │  ├─ index/index.vue           # 首页：仅显示当前页路径
@@ -239,10 +243,7 @@ apps/ux/
 │  ├─ static/abp-icons/mark.svg        # UnoCSS 本地 abp-icons 图标集
 │  ├─ static/images/default-avatar.png # 本地设计的默认用户头像（浅灰底 + 中性人物剪影）
 │  ├─ static/tabbar/*.png             # 4 组原生 tabBar 图标（普通 / 选中）
-│  ├─ tabbar/config.ts                # tabBar 文案（%tabbar.*% 占位符）、颜色、路径与图标配置
-│  ├─ locale/                         # uni-app 原生语言包（Ux 资源键，供 pages.json 占位符解析）
-│  │  ├─ zh-Hans.json / zh.json / zh-CN.json
-│  │  └─ en.json / en-US.json
+│  ├─ tabbar/config.ts                # tabBar 文案（vue-i18n t 取值）、颜色、路径与图标配置
 │  ├─ types/                          # 插件生成的组件 / 自动导入 / 页面类型（已忽略）
 │  ├─ env.d.ts
 │  ├─ manifest.json                   # UniManifest 生成（已忽略）
@@ -295,16 +296,15 @@ apps/ux/
 │           ├─ services/              # AbpOAuthService、AbpOAuthStorage（StateStore → AbpStorage）
 │           ├─ interceptors/          # AbpOAuthHttpInterceptor（Bearer）
 │           └─ utils/                 # environment.oAuthConfig → UserManagerSettings
-│  ├─ i18n/                           # @abp/i18n（Ux 资源和 AbpLocalizationService.instant 适配）
+│  ├─ i18n/                           # @abp/i18n（vue-i18n 实例注入与 ABP 本地化适配）
 │  │  ├─ package.json / tsconfig.json / README.md
 │  │  ├─ dist/                        # tsc 构建产物（已忽略）
 │  │  └─ src/
 │  │     ├─ public-api.ts             # 包唯一出口
 │  │     └─ lib/
-│  │        ├─ resources/             # zh-Hans / en 文案、文化别名、I18nKey
-│  │        ├─ services/              # AbpI18nService：t / t$ → instant / get，并同步 uni.setLocale
-│  │        ├─ providers/             # provideAbpI18n
-│  │        ├─ tokens/                # ABP_I18N
+│  │        ├─ services/              # AbpI18nService：t / t$ → 注入的 vue-i18n；监听 localization 动态 merge
+│  │        ├─ providers/             # provideAbpI18n(i18n)
+│  │        ├─ tokens/                # ABP_I18N / ABP_I18N_INSTANCE
 │  │        └─ composables/           # useI18n
 │  └─ theme/                          # @abp/theme（Wot 主题变量、偏好状态与原生同步）
 │     ├─ package.json / tsconfig.json / README.md
@@ -451,9 +451,9 @@ export const greetingModule = defineAbpModule({
 
 ## 国际化（`@abp/i18n` pack）
 
-`packages/i18n` 提供宿主 UI 的 `Ux` 本地化资源（`zh-Hans` / `zh` / `zh-CN` / `en` / `en-US`）和 `AbpI18nService` 适配器：`useI18n()` 返回的 `t()` / `t$()` 分别调用核心 `AbpLocalizationService.instant` / `get`，由 `provideAbpI18n()` 注册到 `@abp/core` 容器；`setLanguage()` 同时调用 `uni.setLocale()`，让核心本地化与 uni-app 原生占位符一起切换。全部页面、设置项、登录状态、个人资料字段、提示文案和 tabBar 文案均改为 i18n key，不再在宿主运行时代码中直接写中文字符串。
+`src/locale`（主应用）负责 i18n 初始化与本地化资源：`src/locale/index.ts` 使用 `vue-i18n` 官方 `createI18n({ legacy: false, globalInjection: true, messages: ... })`，直接以 `src/locale/zh-Hans.json` / `en.json` 的 `Ux` 资源初始化，并在 `main.ts` 通过 `app.use(i18n)` 安装。`packages/i18n` 只保留 `AbpI18nService` 适配：`src/kernel.ts` 调用 `provideAbpI18n(i18n)` 把主应用的 vue-i18n 实例注入容器；服务监听 `AbpConfigStateService.localization` 的变化，把 ABP `resources` / `values` 以 `ResourceName::Key` 动态 `mergeLocaleMessage()` 到当前 culture，并通过 `t()` / `t$()` 使用该实例；`setLanguage()` 同时更新 `i18n.global.locale`、核心会话语言与 `uni.setLocale()`。全部页面文案均为 i18n key。
 
-uni-app 原生对接：`src/locale/{zh-Hans,zh,zh-CN,en,en-US}.json` 提供与 `Ux` 同键的 flat 语言包；`src/tabbar/config.ts` 的 `text` 直接使用 `%tabbar.home%`、`%tabbar.todo%`、`%tabbar.message%`、`%tabbar.mine%`，登录页、设置页、个人资料页的 `definePage` 标题直接使用 `%login.title%`、`%settings.title%`、`%profile.title%`，由 uni-app 解析。`getAbpI18nText()`、`usePageTitle()`、`useTabBarI18n()` 与运行时 `uni.setTabBarItem()` 方案均已移除。完整说明见 [packages/i18n/README.md](./packages/i18n/README.md)。
+uni-app 对接：`src/tabbar/config.ts` 沿用当前配置，使用 `%tabbar.home%` 等占位符，由 uni-app 直接读取 `src/locale/{zh-Hans,en}.json` 语言包解析；页面不再写 `definePage` 标题。`App.ku.vue` 根据当前路由把登录、设置、个人资料页映射到对应标题 key，使用 `uni.setNavigationBarTitle()` 动态设置导航栏标题，并在路由显示 / `currentLanguage$` 变化时同步；其他页面回退为 `ABP`。本实现不使用 `%key%` 页面标题占位符或同步脚本，也不使用 `usePageTitle()` / `useTabBarI18n()` hooks。完整说明见 [packages/i18n/README.md](./packages/i18n/README.md)。
 
 ## OAuth / OIDC（独立 `@abp/oauth` pack）
 
@@ -589,9 +589,9 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（204 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（202 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：42 个测试文件、121 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源注册、`instant` / `t$` 的中英文切换、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
+- Vitest：42 个测试文件、121 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
@@ -600,14 +600,14 @@ pnpm check
 - 设置页在路由白名单内，游客可从“我的 → 设置”进入；`wd-picker` 只有“浅色 / 深色 / 跟随系统”三项；选择深色并确定后，`wd-dialog` 确认框点击“取消”不改变主题，点击“确认切换”后主题立即生效并持久化到 `abp.theme`，刷新后仍保持；选择“跟随系统”后系统浅色 / 深色变化会实时更新主题、全局背景、导航栏与 tabBar；显式选择浅色时系统切到深色仍保持浅色；SSO 登录、回调与刷新恢复会话在登录页移动后继续通过，浏览器控制台无报错；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
 - 配置与本地化刷新网络验证：应用启动发出 `GET /api/abp/application-localization?cultureName=zh-Hans&onlyDynamics=false`；SSO 回调成功后发出 `GET /api/abp/application-configuration?includeLocalizationResources=false`（并按其当前文化重新加载 localization），随后进入首页，控制台无报错；
-- uni-app i18n 验证：生成的 `pages.json` 中 tabBar 文案为 `%tabbar.home%` 等占位符、三个页面标题为 `%settings.title%` / `%profile.title%` / `%login.title%`；中文环境下 tabBar 与页面内容渲染为首页、待办、消息、我的与设置、个人资料；调用 `AbpI18nService.setLanguage('en')` 后标题、tabBar 与页面内容同步切换为英文，再切回 `zh-Hans` 恢复，控制台无报错；
+- vue-i18n 集成验证：`main.ts` 安装由主应用 `src/locale/index.ts` 的 `createI18n` 生成、直接使用 `src/locale/{zh-Hans,en}.json` 的实例；`pages.json` 的 tabBar 文案沿用 `src/tabbar/config.ts` 的 `%tabbar.*%` 占位符并由 uni-app 从主应用语言包解析为首页、待办、消息、我的；`App.ku.vue` 在进入设置 / 个人资料页时分别把标题设为“设置”/“个人资料”，返回“我的”恢复 `ABP`；调用 `setLanguage('en')` 后当前页导航标题变为 `Profile` / `Settings`，tabBar 也随 uni-app 语言包切换为英文，页面内容随 vue-i18n 切换，浏览器控制台无报错；单测验证 `t` / `t$` 与 `configState.localization` 动态 merge `AbpIdentity::UserName`；
 - 已登录个人中心进入 `/pages/home/mine/profile/index`；网络记录验证状态为空时首次加载并行发起 `GET /api/account/my-profile` 与 `GET /api/account/my-profile/picture`，将资料与下载头像的 `tempFilePath` 合并写入 `AbpManageProfileState.profile`；个人中心已缓存头像后点击“个人中心”进入资料页不再发起资料请求；刷新页面使状态清空后会再次并行请求两个接口，资料与头像仍正确加载；个人资料页 6 个 Cell 依次为头像、用户名、电子邮件、手机号码、姓氏、名称，数据为 `test1` / `test1@abp.io` / 其余“未设置”；头像 Cell 右侧有 40×40 的 `wd-avatar` 与唯一 right 箭头，`test1` 无头像文件时回落默认头像，浅色 / 深色主题及 OAuth 会话恢复通过，控制台无报错；
 - `@abp/account` 共 6 个代理、55 个 action（17 + 18 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
 - `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 42 个单元测试文件。
 
 ## 已知边界
 
-- 当前包含 `@abp/account`、`@abp/components`、`@abp/core`、独立 `@abp/oauth`、`@abp/theme` 与 `@abp/i18n` 六个 pack；`@abp/theme` 统一封装 Wot 主题变量、系统主题监听、原生导航栏 / tabBar 同步与设置页偏好控制；`@abp/i18n` 封装 Ux 资源与 `instant` 适配；`@abp/account` 的 HTTP/状态范围与 DOM 排除清单见包内 README；`@abp/components` 目前提供 `AbpIconCell` 等可复用 Wot 组件；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理。宿主提供 SSO 登录页、个人中心用户卡片与 `navigateTo` / `redirectTo` 路由拦截器；包级 AuthGuard、PipeToLogin、SSO impersonation 及 App 原生 / 微信小程序的自定义 navigator 尚未移植；当前仅实现 SSO 登录，暂未提供退出登录与其他登录方式；
+- 当前包含 `@abp/account`、`@abp/components`、`@abp/core`、独立 `@abp/oauth`、`@abp/theme` 与 `@abp/i18n` 六个 pack；`@abp/theme` 统一封装 Wot 主题变量、系统主题监听、原生导航栏 / tabBar 同步与设置页偏好控制；主应用封装 Ux 资源与 `vue-i18n` 初始化；`@abp/i18n` 提供注入式适配并监听配置本地化动态 merge ABP 资源；`@abp/account` 的 HTTP/状态范围与 DOM 排除清单见包内 README；`@abp/components` 目前提供 `AbpIconCell` 等可复用 Wot 组件；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理。宿主提供 SSO 登录页、个人中心用户卡片与 `navigateTo` / `redirectTo` 路由拦截器；包级 AuthGuard、PipeToLogin、SSO impersonation 及 App 原生 / 微信小程序的自定义 navigator 尚未移植；当前仅实现 SSO 登录，暂未提供退出登录与其他登录方式；
 - Angular / Web 专属能力（组件、指令、管道、路由、DOM、SSR 等）按边界未移植，完整清单见 core README；
 - `@abp/account`、`@abp/components`、`@abp/core` 与 `@abp/oauth` 暂时是 `private: true`；要发布到 npm 时需确认 scope、补充/调整 `repository` 与 `publishConfig` 后再移除 private；
 - 默认 `UniStorageService`（`AbpStorage`）不是加密存储，OAuth token 会以字符串保存在 uni 同步存储中；生产环境应替换为安全存储并验证多用户共享设备场景；

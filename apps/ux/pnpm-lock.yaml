@@ -132,6 +132,9 @@ catalogs:
     vue:
       specifier: 3.4.21
       version: 3.4.21
+    vue-i18n:
+      specifier: 9.1.9
+      version: 9.1.9
     vue-tsc:
       specifier: 3.4.4
       version: 3.4.4
@@ -331,6 +334,12 @@ importers:
       '@abp/core':
         specifier: workspace:*
         version: link:../core
+      vue:
+        specifier: 'catalog:'
+        version: 3.4.21(typescript@6.0.3)
+      vue-i18n:
+        specifier: 'catalog:'
+        version: 9.1.9(vue@3.4.21(typescript@6.0.3))
 
   packages/oauth:
     dependencies:
@@ -4323,6 +4332,12 @@ packages:
     resolution: {integrity: sha512-JdgRRUVrN0Y2GosA0M68DEbKlXMqJ7FQgsK8CjQD2vxvNSqAU6PZEpi4cfcTVtfM2GVOMjHo7GKKLbXxOBqDqA==}
     peerDependencies:
       vue: ^3.4.37
+
+  vue-i18n@9.1.9:
+    resolution: {integrity: sha512-JeRdNVxS2OGp1E+pye5XB6+M6BBkHwAv9C80Q7+kzoMdUDGRna06tjC0vCB/jDX9aWrl5swxOMFcyAr7or8XTA==}
+    engines: {node: '>= 10'}
+    peerDependencies:
+      vue: ^3.0.0
 
   vue-router@4.4.4:
     resolution: {integrity: sha512-3MlnDqwRwZwCQVbtVfpsU+nrNymNjnXSsQtXName5925NVC1+326VVfYH9vSrA0N13teGEo8z5x7gbRnGjCDiQ==}
@@ -9183,6 +9198,14 @@ snapshots:
   vue-flow-layout@0.1.1(vue@3.4.21(typescript@5.8.3)):
     dependencies:
       vue: 3.4.21(typescript@5.8.3)
+
+  vue-i18n@9.1.9(vue@3.4.21(typescript@6.0.3)):
+    dependencies:
+      '@intlify/core-base': 9.1.9
+      '@intlify/shared': 9.1.9
+      '@intlify/vue-devtools': 9.1.9
+      '@vue/devtools-api': 6.6.4
+      vue: 3.4.21(typescript@6.0.3)
 
   vue-router@4.4.4(vue@3.4.21(typescript@5.8.3)):
     dependencies:

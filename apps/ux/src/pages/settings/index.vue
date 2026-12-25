@@ -4,12 +4,6 @@ import { useDialog } from '@wot-ui/ui'
 import { useI18n } from '@abp/i18n'
 import { useThemePreference, type ThemePreference } from '@abp/theme'
 
-definePage({
-  style: {
-    navigationBarTitleText: '%settings.title%',
-  },
-})
-
 const dialog = useDialog()
 const { t } = useI18n()
 const { theme, themePreference, setThemePreference } = useThemePreference()
