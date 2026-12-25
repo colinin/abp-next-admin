@@ -1,0 +1,95 @@
+# 工作区子包统一放在 packs/*，按独立包的方式组织与构建；
+# 根目录本身是 uni-app 宿主，packs/core 以 @abp/core 被依赖。
+packages:
+  - packs/*
+
+# 第三方依赖版本集中在本 catalog；严格模式拒绝在 package.json 中散落版本号。
+catalogMode: strict
+
+catalog:
+  # DCloud 编译器与运行时
+  '@dcloudio/uni-app': 3.0.0-5020620260917001
+  '@dcloudio/uni-app-plus': 3.0.0-5020620260917001
+  '@dcloudio/uni-components': 3.0.0-5020620260917001
+  '@dcloudio/uni-h5': 3.0.0-5020620260917001
+  '@dcloudio/uni-mp-weixin': 3.0.0-5020620260917001
+  '@dcloudio/uni-cli-shared': 3.0.0-5020620260917001
+  '@dcloudio/vite-plugin-uni': 3.0.0-5020620260917001
+  '@dcloudio/types': 3.4.31
+  '@uni-helper/plugin-uni': 0.1.0
+  '@uni-helper/uni-env': 0.3.3
+  '@uni-helper/uni-types': 1.4.1
+  '@uni-helper/vite-plugin-uni-components': 0.4.0
+  '@uni-helper/vite-plugin-uni-manifest': 0.2.12
+  '@uni-helper/vite-plugin-uni-pages': 0.6.2
+  '@uni-ku/bundle-optimizer': 1.3.15-beta.2
+  '@uni-ku/root': 1.4.1
+  miniprogram-api-typings: 4.1.0
+  unplugin-auto-import: 20.1.0
+
+  # 视图、组件与样式
+  vue: 3.4.21
+  '@wot-ui/ui': 2.5.1
+  sass: 1.98.0
+  unocss: 66.0.0
+  unocss-applet: 0.11.0
+  unconfig: 7.3.2
+  '@unocss/preset-legacy-compat': 66.0.0
+  '@uni-helper/unocss-preset-uni': 0.2.11
+  '@iconify/utils': 3.0.2
+
+  # IoC
+  tsyringe: 4.10.0
+  reflect-metadata: 0.2.2
+
+  # OAuth / OIDC
+  oidc-client-ts: 3.5.0
+
+  # Alova
+  alova: 3.5.5
+  '@alova/adapter-uniapp': 2.0.18
+
+  # 日期与时间
+  luxon: 3.7.2
+  '@types/luxon': 3.7.6
+
+  # 构建、检查与测试
+  '@types/node': 22.20.8
+  concurrently: 9.2.1
+  cross-env: 10.1.0
+  typescript: 5.8.3
+  vite: 5.2.8
+  vitest: 3.2.4
+  vue-tsc: 3.4.4
+  oxlint: 1.90.0
+  oxlint-tsgolint: 7.0.2005
+  oxfmt: 0.75.0
+
+allowBuilds:
+  '@parcel/watcher': true
+  '@uni-helper/unocss-preset-uni': true
+  core-js: true
+  core-js-pure: true
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@volar/language-core@2.4.35'
+  - '@volar/language-service@2.4.35'
+  - '@volar/source-map@2.4.35'
+  - '@volar/typescript@2.4.35'
+  - '@vue/language-core@3.4.4'
+  - vue-tsc@3.4.4
+
+# @unocss/inspector 的传递依赖声明的 Vue peer 范围较窄，这里放行 DCloud 使用的 3.4.21。
+peerDependencyRules:
+  allowedVersions:
+    'vue-flow-layout>vue': '^3.4.21'
+
+# unconfig 7.5 在 Windows + Node 24 下加载配置时会传入裸盘符路径，固定为 7.3.2。
+overrides:
+  unconfig: 'catalog:'
+
+# DCloud 与 Wot 的编译插件从项目根解析运行时；workspace 需要提升依赖到根 node_modules。
+shamefullyHoist: true
+
+# 只放行确实需要执行安装脚本的依赖。
