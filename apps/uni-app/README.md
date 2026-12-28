@@ -147,7 +147,15 @@ username 依次读取 `preferred_username` / `unique_name` / `username`。租户
 
 “关于”入口通过 `uni.navigateTo` 进入 `/pages/public/about/index`，该页面展示 104px 品牌图标、`ABP` / `LINGYUN ABP · uni-app` 标识，以及检查更新、版本、框架、核心和平台信息；关于页已加入路由白名单，游客也可访问。点击“检查更新”时，App 端通过 `plus.runtime.getProperty` 读取当前 `appid` / `version`，H5 端通过 `uni.getAppBaseInfo()` 读取 `appId` / `appVersion`，再调用 `@abp/platform` 的 `AbpPackageService.getLatest({ name, version })`；返回 `null` 时提示已是最新版本，存在新版本时把包信息传入 `AbpUpdatePrompt`，由关于页的 `wd-popup` 居中包裹展示。
 
-`AbpUpdatePrompt` 是纯展示组件：接收 `rocketImage`、`version`、`title`、`notes`、`downloading`、`progress`、`forceUpdate`、`upgradeText`、`cancelText`、`downloadingText` 等 props，插图路径由调用方传入（关于页使用 `/static/images/update/rocket.png`）；“立即升级”按钮触发 `upgrade` 事件，“下次再说”按钮触发 `cancel` 事件，实际下载与安装流程由调用方在事件中接入。`version` 与 `title` 显示在橙黄色火箭头部，`notes` 直接传递后端返回的富文本 HTML，由 `rich-text` 渲染；`downloading` 为 true 时两个按钮都替换为下载进度状态。`forceUpdate` 为 true 时隐藏“下次再说”按钮；关于页同时把 `wd-popup` 的 `close-on-click-modal` 设为 false，实现强制更新。组件不包含关闭按钮，普通更新可点击遮罩或“下次再说”关闭，弹窗外层由关于页的 `wd-popup` 负责；火箭发射头图使用 warning 主题色渐变与云朵不规则收口，火箭插画重新设计为静态图（无动画），按钮和进度使用 Wot warning 主题组件。
+关于页逻辑已按页面目录拆分为组合式函数：`useAbout()` 管理版本、检查更新、弹窗状态与取消 / 升级事件，并组合 `usePackageUpdate()`；`usePackageUpdate()` 负责 `get(id)`、Blob 选择、URL 解析、进度与平台分发，App / H5 适配分别由 `useAppPackage()` 与 `useWebPackage()` 提供。`index.vue` 只保留模板、`useI18n()`、`useNavbarBack()` 与 `useAbout()` 调用。
+
+点击“立即升级”后，关于页调用 `AbpPackageService.get(id)` 获取带 `blobs` 的完整包信息。后端 `PackageBlobDto` 不含 `level`，包类型位于 `AbpPackageDto.level`：`AbpPackageLevel.Full` 对应 `apk`，`AbpPackageLevel.Resource` 对应 `wgt`；代码使用该级别选择目标 Blob，并要求其 `url` 路径后缀与级别交叉匹配（忽略 query、hash 与大小写），不匹配或无可用 URL 时提示错误，不会继续安装。匹配到的 `AbpPackageBlobDto.url` 是后端返回的相对路径（如 `api/platform/packages/{id}/blob/{name}`），先通过 `withBaseUrl` 与 Platform API 的基地址拼接后再下载。
+
+App 端使用 `plus.downloader.createDownload` 将包下载到 `_doc/`，监听 `statechanged` 以 `downloadedSize / totalSize` 更新进度，HTTP 2xx 完成后把本地路径交给 `plus.runtime.install`：`apk` 交由系统安装器，`wgt` 在强制更新时传入 `force` 并在安装成功后调用 `plus.runtime.restart()`。下载或安装失败时显示对应错误提示。H5 端通过 `uni.downloadFile` 下载，监听返回任务的 `onProgressUpdate` 同步进度，下载完成后使用临时下载链接保存更新包并提示下载完成；小程序等其他平台提示当前平台不支持自动更新。下载与安装期间，关于页把 `wd-popup` 的 `close-on-click-modal` 设为 false，组件隐藏两个操作按钮并显示“正在下载 / 正在安装”进度状态。
+
+APK 自更新依赖 Android 的 `INSTALL_PACKAGES` / `REQUEST_INSTALL_PACKAGES` 权限；DCloud 云打包除 Google Play 渠道外默认包含这两个权限，Google Play 等禁止应用内自更新的渠道需要改用应用商店更新。
+
+`AbpUpdatePrompt` 是纯展示组件：接收 `rocketImage`、`version`、`title`、`notes`、`downloading`、`progress`、`forceUpdate`、`upgradeText`、`cancelText`、`downloadingText` 等 props，插图路径由调用方传入（关于页使用 `/static/images/update/rocket.png`）；“立即升级”按钮触发 `upgrade` 事件，“下次再说”按钮触发 `cancel` 事件，关于页监听 `upgrade` 执行下载与安装，监听 `cancel` 关闭普通更新弹窗。`version` 与 `title` 显示在橙黄色火箭头部，`notes` 直接传递后端返回的富文本 HTML，由 `rich-text` 渲染；`downloading` 为 true 时两个按钮都替换为下载进度状态。`forceUpdate` 为 true 时隐藏“下次再说”按钮；关于页同时把 `wd-popup` 的 `close-on-click-modal` 设为 false，实现强制更新。组件不包含关闭按钮，普通更新可点击遮罩或“下次再说”关闭，弹窗外层由关于页的 `wd-popup` 负责；火箭发射头图使用 warning 主题色渐变与云朵不规则收口，火箭插画重新设计为静态图（无动画），按钮和进度使用 Wot warning 主题组件。
 
 `src/hooks/useAuth.ts` 导出 `useAuth()` 组合式函数，集中封装 OAuth 服务解析、会话恢复（`restoreSession()`）、`login()`、回调换取登录态（`completeLogin()`）、`goToHome()`、`goToLogin()`、OAuth 回调地址暂存与 `clearOAuthQueryFromUrl()`，并返回响应式的 `user` / `isAuthenticated`。`App.vue` 在 setup 中调用 `useAuth()`，`onLaunch` 先处理回调地址，否则调用 `void restoreSession()` 预热 `AbpStorage` 会话；拦截器在 `invoke` 内调用 `useAuth().restoreSession()`。首页不包含登录守卫；已登录时访问登录页仍会直接进入工作台。刷新页面后会从 `AbpStorage` 恢复 OAuth 会话。
 
@@ -300,7 +308,15 @@ apps/uni-app/
 │  │  │  ├─ useSettingsLanguage.ts    # 语言选项、切换与本地化刷新逻辑
 │  │  │  └─ useSettingsTimezone.ts    # 时区选项、加载与更新逻辑
 │  │  └─ public/
-│  │     ├─ about/index.vue           # 关于：品牌图标、版本、技术栈与检查更新弹窗
+│  │     ├─ about/
+│  │     │  ├─ index.vue              # 关于：品牌图标、版本、技术栈与 useAbout 接入
+│  │     │  ├─ useAbout.ts            # 版本、检查更新、弹窗状态与取消 / 升级事件
+│  │     │  ├─ usePackageUpdate.ts    # get(id)、level / URL 校验、地址 / 文件名与升级编排
+│  │     │  ├─ usePackageUpdate.spec.ts # 更新包选择、URL 拼接与文件名单元测试
+│  │     │  ├─ useAppPackage.ts       # App 端 plus.downloader 下载进度与 plus.runtime.install 封装
+│  │     │  ├─ useAppPackage.spec.ts  # App 下载进度、APK / WGT 安装与重启单元测试
+│  │     │  ├─ useWebPackage.ts       # H5 端 uni.downloadFile 进度与临时下载链接保存
+│  │     │  └─ useWebPackage.spec.ts  # H5 下载进度、失败处理与保存单元测试
 │  │     └─ login/index.vue           # SSO 登录页（普通页面，由“去登录”进入）
 │  ├─ static/abp-icons/mark.svg        # UnoCSS 本地 abp-icons 图标集
 │  ├─ static/brand/abp-icon.svg       # ABP 品牌图标矢量源
@@ -696,7 +712,7 @@ pnpm check
 - Oxfmt 格式检查通过；
 - Oxlint 0 warning / 0 error（276 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：58 个测试文件、147 个用例全部通过；主应用 5 个用例覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；`@abp/platform` 的 13 个测试文件、15 个用例按服务覆盖 73 个 HTTP action 的路径 / 参数 / 上传下载，并验证 Provider 的模块、Token 与服务单例；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
+- Vitest：61 个测试文件、168 个用例全部通过；主应用 26 个用例中 5 个覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序，9 个覆盖更新包 level / URL 交叉校验、相对 URL 拼接与文件名生成，7 个覆盖 App 下载进度、下载失败、APK / WGT 安装与重启行为，5 个覆盖 H5 `uni.downloadFile` 下载进度、失败处理与浏览器保存；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；`@abp/platform` 的 13 个测试文件、15 个用例按服务覆盖 73 个 HTTP action 的路径 / 参数 / 上传下载，并验证 Provider 的模块、Token 与服务单例；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
@@ -715,7 +731,7 @@ pnpm check
 - 邮件地址独立设置验证（H5 无头浏览器，模拟资料状态与 `AbpProfileService`）：`Abp.Identity.User.IsEmailUpdateEnabled` 为 `true` 时个人资料页电子邮件 Cell 带 right 箭头并点击进入 `/pages/home/mine/profile/email/index`，为 `false` 时箭头消失（当前本地后端配置为 `false`，验证时在浏览器注入该设置）；更换邮件地址页标题为“更换邮件地址”，渲染 2 个 `wd-input`（新邮件地址 text、验证码 number），验证码 suffix 为“获取验证码”；空邮件地址与格式错误分别提示“电子邮件不能为空”“邮件地址格式不正确”，均不调用接口；输入 `new-test1@abp.io` 发送验证码调用 `sendChangeEmailCode({ newEmail: 'new-test1@abp.io' })`，按钮显示 `60s` 并在约 1.3 秒后变为 `59s` 且禁用；空验证码被拦截；输入 `123456` 点击“确认更换”调用 `changeEmail({ newEmail: 'new-test1@abp.io', code: '123456' })`，成功后 `AbpManageProfileState.email` 更新、提示“邮件地址更换成功”并返回个人资料页显示新邮件地址；重新编辑资料保存时 payload 仍携带新 `email` 与当前 `phoneNumber`；浏览器控制台无报错；
 - HTTP 异常传播真实验证：使用 `test1` 交互式 SSO 登录后，在同一分钟内向同一新邮箱连续调用两次 `AbpProfileService.sendChangeEmailCode`；第一次成功，第二次后端返回 `_AbpWrapResult: true`、限流 code `01101`、message“请勿重复发送邮件,在 60 秒 后再试!”与 `Retry-After: 60` 等响应头，调用方捕获到原实例 `AbpBusinessError`（`response.statusCode=200`、`errorData.PolicyName=SendEmailCode`、`errorData.RetryAfterSeconds=59`），`AbpHttpErrorReporterService.lastError` 与捕获对象为同一实例；回归测试覆盖普通拦截器异常、`AbpBusinessError`（含限流载荷）与 `AbpRemoteError`（429）的原样传播；
 - `@abp/account` 共 6 个代理、57 个 action（17 + 20 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
-- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 58 个单元测试文件。
+- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 61 个单元测试文件。
 
 ## 已知边界
 
