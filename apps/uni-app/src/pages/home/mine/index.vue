@@ -18,7 +18,7 @@ definePage({
 const toast = useToast()
 const { t } = useI18n()
 const session = container.resolve(ABP_SESSION_STATE)
-const { user: authUser, isAuthenticated: authenticated, goToLogin } = useAuth()
+const { user: authUser, isAuthenticated: authenticated, goToLogin, restoreSession } = useAuth()
 const { avatarUrl, handleAvatarError, loadProfile } = useProfile(defaultAvatar)
 const tenant = session.getTenant$()
 
@@ -55,23 +55,30 @@ const secondaryText = computed(() => {
 })
 const cardAction = computed(() => (authenticated.value ? t('mine.profile') : t('mine.login')))
 
-async function refreshProfile(forceUpdate?: boolean) {
-  if (forceUpdate !== true || !authenticated.value) {
-    return
-  }
+async function refreshProfile(forceUpdate = false): Promise<void> {
   try {
+    if (!authenticated.value) {
+      await restoreSession()
+    }
+    if (!authenticated.value) {
+      return
+    }
     await loadProfile(forceUpdate)
+  } catch {
+    toast.error({ msg: t('profile.loadFailed') })
   } finally {
-    uni.stopPullDownRefresh()
+    if (forceUpdate) {
+      uni.stopPullDownRefresh()
+    }
   }
 }
 
 onShow(() => {
-  refreshProfile()
+  void refreshProfile()
 })
 
 onPullDownRefresh(() => {
-  refreshProfile(true)
+  void refreshProfile(true)
 })
 
 function handleProfileAction(): void {
