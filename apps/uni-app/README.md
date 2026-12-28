@@ -65,7 +65,7 @@ pnpm install
 pnpm dev:h5
 ```
 
-安装依赖后，`postinstall` 会执行 `pnpm build:packages`，生成各 pack 的 `dist/public-api.js` 与类型声明。H5 开发服务器默认监听 `http://localhost:5173/`。
+安装依赖后，`postinstall` 会执行 `pnpm build:packages`，为生产构建生成各 pack 的 `dist/public-api.js` 与类型声明。开发服务器不依赖这些产物：Vite 在开发模式下通过 alias 直接解析 `packages/*/src/public-api.ts`，编辑子包源码即可触发更新，无需先构建。H5 开发服务器默认监听 `http://localhost:5173/`。
 
 如果当前 worktree 没有 `src/manifest.json` / `src/pages.json`（它们在正常开发中是插件生成物），`scripts/ensure-uni-config.mjs` 会从 `scripts/seeds` 复制最小种子；随后 `UniManifest` 与 `UniPages` 按根目录配置覆盖成完整内容。
 
@@ -158,27 +158,27 @@ VITE_OAUTH_RESPONSE_TYPE=code
 
 ## 命令
 
-| 命令                                     | 作用                                                                   |
-| ---------------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`                               | 等同于 `pnpm dev:h5`                                                   |
-| `pnpm dev:h5`                            | 同时启动 `tsc -b packages --watch` 与 uni H5 开发服务器（带 Vite HMR） |
-| `pnpm build:h5`                          | H5 生产构建，输出 `dist/h5`                                            |
-| `pnpm dev:app`                           | App 开发模式监听编译，输出 `dist/app`                                  |
-| `pnpm build:app`                         | App 发行资源构建，输出 `dist/app`                                      |
-| `pnpm dev:mp` / `pnpm dev:mp-weixin`     | 微信小程序开发模式监听编译，输出 `dist/mp-weixin`                      |
-| `pnpm build:mp` / `pnpm build:mp-weixin` | 微信小程序生产构建，输出 `dist/mp-weixin`                              |
-| `pnpm build`                             | 顺序执行 H5、App、微信小程序生产构建                                   |
-| `pnpm build:packages`                    | 编译全部 pack                                                          |
-| `pnpm dev:packages`                      | 只监听 pack 的 TypeScript 编译                                         |
-| `pnpm typecheck`                         | 构建 packages + `vue-tsc` 检查根应用 + `tsc` 检查测试                  |
-| `pnpm test`                              | 构建 packages 后执行 `vitest run`                                      |
-| `pnpm test:oauth:integration`            | 对着已启动的 oidc-mock-server 执行真实 OAuth 授权码 + PKCE 集成测试    |
-| `pnpm test:watch`                        | 监听模式运行 Vitest                                                    |
-| `pnpm lint` / `pnpm lint:fix`            | Oxlint 检查 / 自动修复（warning 也视为失败）                           |
-| `pnpm format` / `pnpm format:check`      | Oxfmt 写入 / 只检查格式                                                |
-| `pnpm check`                             | `format:check` → `lint` → `typecheck` → `test` → 三端构建              |
+| 命令                                     | 作用                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                               | 等同于 `pnpm dev:h5`                                                |
+| `pnpm dev:h5`                            | 启动 uni H5 开发服务器（直接加载 packages 源码，带 Vite HMR）       |
+| `pnpm build:h5`                          | H5 生产构建，输出 `dist/h5`                                         |
+| `pnpm dev:app`                           | App 开发模式监听编译，输出 `dist/app`                               |
+| `pnpm build:app`                         | App 发行资源构建，输出 `dist/app`                                   |
+| `pnpm dev:mp` / `pnpm dev:mp-weixin`     | 微信小程序开发模式监听编译，输出 `dist/mp-weixin`                   |
+| `pnpm build:mp` / `pnpm build:mp-weixin` | 微信小程序生产构建，输出 `dist/mp-weixin`                           |
+| `pnpm build`                             | 顺序执行 H5、App、微信小程序生产构建                                |
+| `pnpm build:packages`                    | 编译全部 pack                                                       |
+| `pnpm dev:packages`                      | 可选：监听 pack 的 tsc 编译（H5 开发 HMR 不依赖）                   |
+| `pnpm typecheck`                         | 构建 packages + `vue-tsc` 检查根应用 + `tsc` 检查测试               |
+| `pnpm test`                              | 构建 packages 后执行 `vitest run`                                   |
+| `pnpm test:oauth:integration`            | 对着已启动的 oidc-mock-server 执行真实 OAuth 授权码 + PKCE 集成测试 |
+| `pnpm test:watch`                        | 监听模式运行 Vitest                                                 |
+| `pnpm lint` / `pnpm lint:fix`            | Oxlint 检查 / 自动修复（warning 也视为失败）                        |
+| `pnpm format` / `pnpm format:check`      | Oxfmt 写入 / 只检查格式                                             |
+| `pnpm check`                             | `format:check` → `lint` → `typecheck` → `test` → 三端构建           |
 
-`dev:*` 写入的 App 和小程序产物是未压缩、带 sourcemap 的开发版本；H5 dev 在内存中编译，不生成静态目录。
+`dev:*` 写入的 App 和小程序产物是未压缩、带 sourcemap 的开发版本；H5 dev 在内存中编译，不生成静态目录。子包源码在开发模式下被直接监听和加载，不再需要先执行 `build:packages`。
 
 ## 三端运行
 
@@ -205,7 +205,7 @@ pnpm dev:mp
 # 或 pnpm build:mp-weixin
 ```
 
-在微信开发者工具中导入 `dist/mp-weixin`。`manifest.config.ts` 的 `mp-weixin.appid` 留空时开发工具使用 `touristappid`；联调与发布前填写自己的小程序 AppID，并在公众平台配置 request 合法域名。App 与小程序没有浏览器式 HMR，但 `dev:*` 的 tsc watch 与 uni watch 会持续重建，开发者工具 / HBuilderX 随即可用新产物运行。
+在微信开发者工具中导入 `dist/mp-weixin`。`manifest.config.ts` 的 `mp-weixin.appid` 留空时开发工具使用 `touristappid`；联调与发布前填写自己的小程序 AppID，并在公众平台配置 request 合法域名。App 与小程序没有浏览器式 HMR，但 uni watch 会直接监听 `packages/*/src` 并持续重建应用产物，开发者工具 / HBuilderX 随即可用新产物运行，无需额外的子包 tsc watch。
 
 ## 底部导航（TabBar）
 
@@ -587,22 +587,19 @@ await oauth.login()
 
 `resolve.alias` 还通过正则把 `@wot-ui/ui/*` 前缀映射到宿主根 `node_modules`：这样 `@abp/components` 中的 render 函数引用 Wot SFC 时与宿主页面共享同一份文件，避免微信小程序分包优化根据子包局部 `node_modules` 路径生成非法的相对 `chunkFileNames`。
 
-### HMR 与子包监听
+### HMR 与子包源码
 
 ```text
-packages/core/src/lib/*.ts ──tsc -b packages --watch──> packages/core/dist/lib/*.js
-                                                        │
-src/**/*.vue ──Vite Vue HMR───────────────────────┐    │
-                                                  ▼    ▼
-                                     H5 Vite dev server
+packages/core/src/lib/*.ts ──Vite dev 源码 alias──┐
+src/**/*.vue ──Vite Vue HMR──────────────────────┴──> H5 Vite dev server
 ```
 
-- `vite.config.ts` 扫描 `packages/*/package.json`，把所有 `@abp/*` 包映射到 `packages/<name>/dist/public-api.js`，并把它们放入 `optimizeDeps.exclude`，避免旧预构建缓存遮蔽新导出；
-- `dev:h5` / `dev:app` / `dev:mp-weixin` 通过 `concurrently -k` 并行执行 `pnpm dev:packages` 与 uni 监听编译；任一进程失败会结束另一进程；
-- `server.watch.ignored` 仅忽略 `.tmp` 与 coverage，**不能忽略 `packages/*/dist`**，否则 H5 看不到子包更新；
+- `vite.config.ts` 扫描 `packages/*/package.json`：开发服务器（Vite `command === 'serve'`）把所有 `@abp/*` 包映射到 `packages/<name>/src/public-api.ts`，生产 build 仍映射到 `packages/<name>/dist/public-api.js`；两种入口都放入 `optimizeDeps.exclude`，避免预构建缓存遮蔽新导出；
+- `dev:h5` / `dev:app` / `dev:mp-weixin` 只启动 uni 开发监听，不再执行 `pnpm build:packages` 或 `concurrently` / tsc watch；编辑 `packages/*/src` 会直接进入 Vite / uni watch。H5 下非 Vue 的包模块更新通常由 Vite 自动整页刷新，Vue 页面仍走组件级 HMR；
+- `server.watch.ignored` 忽略 `.tmp`、coverage 与 `packages/*/dist`；开发模式不使用 dist，手动构建不会触发重复更新；
 - tsyringe 同时提供 CJS 与 ESM，Vite 和 Vitest 都把它别名到 `dist/esm2015/index.js` 并加入 dedupe，保证 `@injectable()` 元数据与容器读取的是同一份记录；`@alova/adapter-uniapp` 同样指向其 ESM 构建；
-- 已用真实无头浏览器验证：修改 `src/pages/home/index/index.vue` 后 Vite 输出对应的 `hmr update`，页面文本更新且窗口探针保留（不是整页刷新）；修改 `SystemClock.now()` 后 tsc 重新输出 `packages/core/dist/lib/services/system-clock.service.js`，Vite 自动整页刷新使新实现生效，随后恢复源码；
-- 依赖装饰器元数据的服务（`@injectable()` / `@inject()`）应放在 `packages/*` 中由 tsc 编译，不建议直接放进宿主 `src` 交给 esbuild 转译。
+- Vite 5.2 使用的 esbuild 0.20.2 不生成 `design:paramtypes`；当前宿主与所有 pack 的 `@injectable()` 构造函数都显式使用 `@inject(...)` / `@injectAll(...)`，所以开发源码模式能正确解析依赖。新增注入类时必须继续使用显式令牌，不应依赖构造函数类型的隐式元数据；生产构建与 typecheck 仍由 tsc 生成完整元数据；
+- 真实无头浏览器验证：在未执行子包构建或 tsc watch 的情况下启动 `pnpm dev:h5`，临时修改 `packages/theme/src/lib/styles/light.ts` 的浅色背景色，页面颜色直接更新为测试值；恢复源码后颜色自动恢复，Vite 日志记录 `page reload packages/theme/src/lib/styles/light.ts`，控制台无运行时异常。
 
 ### Wot 主题、UnoCSS 与 `App.ku.vue`
 

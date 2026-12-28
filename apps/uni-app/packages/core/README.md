@@ -16,7 +16,7 @@
 - ABP 协议的 `_AbpWrapResult`、`_AbpErrorFormat` 响应拦截器；
 - 常用 tsyringe API 与类型重导出。
 
-包入口是 `dist/public-api.js`（类型 `dist/public-api.d.ts`），当前版本 `0.1.0`，在仓库内以 `private: true` 使用。
+包入口是 `dist/public-api.js`（类型 `dist/public-api.d.ts`），当前版本 `0.1.0`，在仓库内以 `private: true` 使用。宿主开发服务器通过 Vite alias 直接加载 `src/public-api.ts`，因此编辑源码不需要先构建 dist。
 
 ## 📦 结构
 
@@ -523,8 +523,8 @@ ABP 的校验规则已移植为与 UI 框架无关的工厂：每个工厂返回
 
 ```powershell
 pnpm build:packages     # tsc -b packages
-pnpm dev:packages       # tsc -b packages --watch --preserveWatchOutput
-pnpm test            # vitest run（全部 pack：28 个测试文件 / 105 个用例）
+pnpm dev:packages       # 可选：tsc -b packages --watch --preserveWatchOutput（开发 HMR 不依赖）
+pnpm test            # vitest run（全部 pack）
 pnpm typecheck
 pnpm lint
 pnpm format:check
