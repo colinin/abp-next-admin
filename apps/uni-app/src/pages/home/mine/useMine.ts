@@ -16,7 +16,7 @@ function goToSettings(): void {
 }
 
 function showAbout(): void {
-  uni.navigateTo({ url: '/pages/home/mine/about/index' })
+  uni.navigateTo({ url: '/pages/public/about/index' })
 }
 
 export function useMine() {

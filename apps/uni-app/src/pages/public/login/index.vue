@@ -5,7 +5,7 @@ import { ABP_ENVIRONMENT, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
 import { useNavbarBack } from '@/hooks/useNavbarBack'
-import AbpBrandIcon from '@/components/AbpBrandIcon.vue'
+import AbpBrandIcon from '@/components/AbpBrandIcon/AbpBrandIcon.vue'
 
 type LoginPhase = 'checking' | 'idle' | 'redirecting' | 'callback' | 'success' | 'error'
 

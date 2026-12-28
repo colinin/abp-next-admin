@@ -1,12 +1,12 @@
 import { LOGIN_PAGE, useAuth } from '@/hooks/useAuth'
 
-/** 无需登录即可访问的页面：四个 tabBar 页面、设置页与登录页本身。 */
+/** 无需登录即可访问的页面：四个 tabBar 页面、设置页、关于页与登录页本身。 */
 export const AUTH_ROUTE_WHITELIST: readonly string[] = [
   '/pages/home/index/index',
   '/pages/home/todo/index',
   '/pages/home/message/index',
   '/pages/home/mine/index',
-  '/pages/home/mine/about/index',
+  '/pages/public/about/index',
   '/pages/settings/index',
   LOGIN_PAGE,
 ]
