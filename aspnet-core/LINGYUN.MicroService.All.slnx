@@ -144,6 +144,8 @@
     <Project Path="framework/common/LINGYUN.Abp.EventBus.CAP/LINGYUN.Abp.EventBus.CAP.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.IdGenerator/LINGYUN.Abp.IdGenerator.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.IP.Location/LINGYUN.Abp.IP.Location.csproj" />
+    <Project Path="framework/common/LINGYUN.Abp.IP2Location/LINGYUN.Abp.IP2Location.csproj" />
+    <Project Path="framework/common/LINGYUN.Abp.IP2LocationIO/LINGYUN.Abp.IP2LocationIO.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.IP2Region/LINGYUN.Abp.IP2Region.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.InternetData/LINGYUN.Abp.InternetData.csproj" />
     <Project Path="framework/common/LINGYUN.Abp.MaxMindGeoIP2/LINGYUN.Abp.MaxMindGeoIP2.csproj" Id="289d6f3a-e27c-4fae-960b-3c206fdf1453" />
@@ -620,6 +622,8 @@
     <Project Path="tests/LINGYUN.Abp.Features.LimitValidation.Redis.Tests/LINGYUN.Abp.Features.LimitValidation.Redis.Tests.csproj" />
     <Project Path="tests/LINGYUN.Abp.Features.LimitValidation.Tests/LINGYUN.Abp.Features.LimitValidation.Tests.csproj" />
     <Project Path="tests/LINGYUN.Abp.IdGenerator.Tests/LINGYUN.Abp.IdGenerator.Tests.csproj" />
+    <Project Path="tests/LINGYUN.Abp.IP2Location.Tests/LINGYUN.Abp.IP2Location.Tests.csproj" />
+    <Project Path="tests/LINGYUN.Abp.IP2LocationIO.Tests/LINGYUN.Abp.IP2LocationIO.Tests.csproj" />
     <Project Path="tests/LINGYUN.Abp.IP2Region.Tests/LINGYUN.Abp.IP2Region.Tests.csproj" />
     <Project Path="tests/LINGYUN.Abp.InternetData.Tests/LINGYUN.Abp.InternetData.Tests.csproj" />
     <Project Path="tests/LINGYUN.Abp.Localization.Xml.Tests/LINGYUN.Abp.Localization.Xml.Tests.csproj" />

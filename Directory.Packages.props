@@ -471,6 +471,7 @@
 		<PackageVersion Include="DistributedLock.Redis" Version="1.1.0" />
 		<PackageVersion Include="Hangfire.MySqlStorage" Version="2.0.3" />
 		<PackageVersion Include="HangFire.SqlServer" Version="1.8.21" />
+		<PackageVersion Include="IP2Location.IPGeolocation" Version="9.1.1" />
 		<PackageVersion Include="IP2Region.Net" Version="3.0.2" />
 		<PackageVersion Include="JetBrains.Annotations" Version="2025.2.2" />
 		<PackageVersion Include="Lazy.Captcha.Core" Version="2.2.5" />
