@@ -6,6 +6,7 @@
     { "path": "./oauth" },
     { "path": "./account" },
     { "path": "./setting-management" },
+    { "path": "./platform" },
     { "path": "./i18n" },
     { "path": "./theme" }
   ]

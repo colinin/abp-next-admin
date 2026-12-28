@@ -50,6 +50,7 @@
     "@abp/core": "workspace:*",
     "@abp/i18n": "workspace:*",
     "@abp/oauth": "workspace:*",
+    "@abp/platform": "workspace:*",
     "@abp/setting-management": "workspace:*",
     "@abp/theme": "workspace:*",
     "@wot-ui/ui": "catalog:",

@@ -1,6 +1,7 @@
 import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 import { provideAbpOAuth } from '@abp/oauth'
 import { provideAbpAccount } from '@abp/account'
+import { provideAbpPlatform } from '@abp/platform'
 import { provideAbpI18n } from '@abp/i18n'
 import type { AbpI18nInstance } from '@abp/i18n'
 import { provideAbpSettingManagement } from '@abp/setting-management'
@@ -26,6 +27,7 @@ export function setupAbpKernel(i18n: AbpI18nInstance): void {
       },
     }),
     provideAbpAccount(),
+    provideAbpPlatform(),
     provideAbpSettingManagement(),
   )
 }

@@ -161,6 +161,9 @@ importers:
       '@abp/oauth':
         specifier: workspace:*
         version: link:packages/oauth
+      '@abp/platform':
+        specifier: workspace:*
+        version: link:packages/platform
       '@abp/setting-management':
         specifier: workspace:*
         version: link:packages/setting-management
@@ -358,6 +361,12 @@ importers:
       vue:
         specifier: 'catalog:'
         version: 3.4.21(typescript@6.0.3)
+
+  packages/platform:
+    dependencies:
+      '@abp/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/setting-management:
     dependencies:
