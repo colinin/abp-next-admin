@@ -10,6 +10,7 @@ src/manifest.json
 .idea/
 .tmp/
 coverage/
+native/
 .vscode/*
 !.vscode/extensions.json
 *.tsbuildinfo

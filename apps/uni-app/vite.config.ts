@@ -136,7 +136,7 @@ export default defineConfig(({ command }) => {
       hmr: true,
       watch: {
         // 开发直接加载 packages/*/src；忽略包产物，避免手动构建触发重复更新。
-        ignored: ['**/.tmp/**', '**/coverage/**', '**/packages/*/dist/**'],
+        ignored: ['**/.tmp/**', '**/coverage/**', '**/packages/*/dist/**', '**/native/**'],
       },
     },
   }
