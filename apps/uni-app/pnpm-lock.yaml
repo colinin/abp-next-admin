@@ -161,6 +161,9 @@ importers:
       '@abp/oauth':
         specifier: workspace:*
         version: link:packages/oauth
+      '@abp/setting-management':
+        specifier: workspace:*
+        version: link:packages/setting-management
       '@abp/theme':
         specifier: workspace:*
         version: link:packages/theme
@@ -352,6 +355,21 @@ importers:
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      vue:
+        specifier: 'catalog:'
+        version: 3.4.21(typescript@6.0.3)
+
+  packages/setting-management:
+    dependencies:
+      '@abp/core':
+        specifier: workspace:*
+        version: link:../core
+      '@dcloudio/uni-app':
+        specifier: 'catalog:'
+        version: 3.0.0-5020620260917001(@dcloudio/types@3.4.31)(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@6.0.3))
+      '@wot-ui/ui':
+        specifier: 'catalog:'
+        version: 2.5.1(vue@3.4.21(typescript@6.0.3))
       vue:
         specifier: 'catalog:'
         version: 3.4.21(typescript@6.0.3)

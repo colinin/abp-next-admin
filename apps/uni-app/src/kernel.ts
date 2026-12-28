@@ -3,6 +3,7 @@ import { provideAbpOAuth } from '@abp/oauth'
 import { provideAbpAccount } from '@abp/account'
 import { provideAbpI18n } from '@abp/i18n'
 import type { AbpI18nInstance } from '@abp/i18n'
+import { provideAbpSettingManagement } from '@abp/setting-management'
 import { provideAbpTheme } from '@abp/theme'
 import { provideAuthHttpInterceptor } from './interceptors'
 
@@ -25,5 +26,6 @@ export function setupAbpKernel(i18n: AbpI18nInstance): void {
       },
     }),
     provideAbpAccount(),
+    provideAbpSettingManagement(),
   )
 }

@@ -4,6 +4,7 @@ import { AbpIconCell } from '@abp/components'
 import { useNavbarBack } from '@/hooks/useNavbarBack'
 import { useSettingsLanguage } from './useSettingsLanguage'
 import { useSettingsTheme } from './useSettingsTheme'
+import { useSettingsTimezone } from './useSettingsTimezone'
 
 const { t } = useI18n()
 const { canGoBack, goBack } = useNavbarBack()
@@ -23,6 +24,14 @@ const {
   openLanguagePicker,
   handleLanguagePicked,
 } = useSettingsLanguage()
+const {
+  timeZoneOptions,
+  currentTimeZoneLabel,
+  timeZonePickerVisible,
+  timeZonePickerValue,
+  openTimeZonePicker,
+  handleTimeZonePicked,
+} = useSettingsTimezone()
 </script>
 
 <template>
@@ -50,6 +59,14 @@ const {
         is-link
         @click="openLanguagePicker"
       />
+      <AbpIconCell
+        icon="time-line"
+        icon-color="var(--wot-primary-4)"
+        :title="t('settings.timeZone')"
+        :value="currentTimeZoneLabel"
+        is-link
+        @click="openTimeZonePicker"
+      />
     </wd-cell-group>
     <wd-picker
       v-model:visible="themePickerVisible"
@@ -68,6 +85,15 @@ const {
       :confirm-button-text="t('common.confirm')"
       :columns="languageOptions"
       @confirm="handleLanguagePicked"
+    />
+    <wd-picker
+      v-model:visible="timeZonePickerVisible"
+      v-model="timeZonePickerValue"
+      :title="t('settings.timeZonePickerTitle')"
+      :cancel-button-text="t('common.cancel')"
+      :confirm-button-text="t('common.confirm')"
+      :columns="timeZoneOptions"
+      @confirm="handleTimeZonePicked"
     />
     <wd-dialog />
     <wd-toast />
