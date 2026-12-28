@@ -11,7 +11,7 @@
   "mine.login": "Sign in",
   "mine.todo": "My Todos",
   "mine.messageCenter": "Message Center",
-  "mine.about": "About ABP",
+  "mine.about": "About",
   "mine.clearSession": "Clear Local Session",
   "mine.clearSessionSuccess": "Local session cleared (abp.session)",
   "profile.title": "Profile",

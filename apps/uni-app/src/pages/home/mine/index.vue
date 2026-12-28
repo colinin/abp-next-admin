@@ -21,6 +21,7 @@ const session = container.resolve(ABP_SESSION_STATE)
 const { user: authUser, isAuthenticated: authenticated, goToLogin, restoreSession } = useAuth()
 const { avatarUrl, handleAvatarError, loadProfile } = useProfile(defaultAvatar)
 const tenant = session.getTenant$()
+const appVersion = ref('')
 
 function readProfileText(keys: readonly string[]): string {
   const profile = authUser.value?.profile as Record<string, unknown> | undefined
@@ -75,6 +76,8 @@ async function refreshProfile(forceUpdate = false): Promise<void> {
 
 onShow(() => {
   void refreshProfile()
+  const app = uni.getAppBaseInfo()
+  appVersion.value = app.appWgtVersion ?? app.appVersion
 })
 
 onPullDownRefresh(() => {
@@ -157,18 +160,19 @@ function clearSession(): void {
 
     <wd-cell-group border>
       <AbpIconCell
-        :title="t('mine.about')"
-        icon="info-circle-fill"
-        icon-color="var(--wot-warning-main)"
-        is-link
-        @click="showAbout"
-      />
-      <AbpIconCell
         :title="t('mine.clearSession')"
         icon="delete"
         icon-color="var(--wot-danger-main)"
         is-link
         @click="clearSession"
+      />
+      <AbpIconCell
+        :title="t('mine.about')"
+        icon="info-circle-fill"
+        icon-color="var(--wot-warning-main)"
+        is-link
+        :value="appVersion"
+        @click="showAbout"
       />
     </wd-cell-group>
 
