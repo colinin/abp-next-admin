@@ -1,7 +1,7 @@
 import { onUnmounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui'
 import { ABP_MANAGE_PROFILE_STATE, ABP_PROFILE } from '@abp/account'
-import { container } from '@abp/core'
+import { AbpBusinessError, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { usePhoneChange } from './usePhoneChange'
 
@@ -26,9 +26,9 @@ export function usePhoneVerification() {
     }
   }
 
-  function startCountdown(): void {
+  function startCountdown(defaultCountdown = 60): void {
     clearCountdownTimer()
-    countdown.value = 60
+    countdown.value = defaultCountdown
     countdownTimer = setInterval(() => {
       countdown.value -= 1
       if (countdown.value <= 0) {
@@ -53,7 +53,15 @@ export function usePhoneVerification() {
       })
       startCountdown()
       toast.success({ msg: t('profile.codeSent'), duration: 1600 })
-    } catch {
+    } catch (error) {
+      if (error instanceof AbpBusinessError && error.errorData?.RetryAfterSeconds) {
+        const retryAfterSeconds = Number(error.errorData.RetryAfterSeconds)
+        if (!Number.isNaN(retryAfterSeconds)) {
+          toast.error({ msg: error.message, duration: 1800 })
+          startCountdown(retryAfterSeconds)
+          return
+        }
+      }
       toast.error({ msg: t('profile.codeSendFailed'), duration: 1800 })
     } finally {
       sendingCode.value = false

@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  AbpBusinessError,
+  AbpEnvironmentService,
+  AbpHttpErrorReporterService,
+  AbpRemoteError,
+  AbpRemoteErrorInterceptor,
+  AbpResultInterceptor,
   AlovaHttpService,
   HttpStatusError,
-  AbpEnvironmentService,
   type AbpEnvironment,
   type AbpHttpInterceptor,
   type AbpRawResponse,
@@ -287,5 +292,114 @@ describe('AlovaHttpService', () => {
 
     expect(result).toEqual({ tempFilePath: '/tmp/avatar.png', statusCode: 200 })
     expect(downloads[0]?.url).toBe('https://api.example.com/api/account/my-profile/picture')
+  })
+
+  it('propagates response interceptor errors unchanged and reports the same instance', async () => {
+    const failure = new Error('interceptor failed')
+    const reporter = new AbpHttpErrorReporterService()
+    const service = new AlovaHttpService(
+      new AbpEnvironmentService({ environment: DEFAULT_ENVIRONMENT }),
+      [
+        {
+          onResponse() {
+            throw failure
+          },
+        },
+      ],
+      reporter,
+    )
+
+    await expect(service.get('/failure')).rejects.toBe(failure)
+    expect(reporter.lastError).toBe(failure)
+  })
+
+  it('propagates AbpBusinessError with its payload and response', async () => {
+    reply = () =>
+      rawResponse(
+        {
+          code: '01101',
+          message: '请勿重复发送邮件,在 60 秒 后再试!',
+          details: null,
+          errorData: {
+            PolicyName: 'SendEmailCode',
+            MaxCount: 1,
+            CurrentCount: 1,
+            RemainingCount: 0,
+            RetryAfterSeconds: 59,
+          },
+          result: null,
+        },
+        200,
+        { _AbpWrapResult: 'true', 'retry-after': '60' },
+      )
+    const service = createService(undefined, [
+      new AbpResultInterceptor(),
+      new AbpRemoteErrorInterceptor(),
+    ])
+
+    let failure: unknown
+    try {
+      await service.get('/api/account/my-profile/send-email-change-code')
+    } catch (error) {
+      failure = error
+    }
+
+    expect(failure).toBeInstanceOf(AbpBusinessError)
+    if (!(failure instanceof AbpBusinessError)) {
+      throw new Error('Expected AbpBusinessError')
+    }
+    expect(failure.name).toBe('AbpBusinessError')
+    expect(failure.code).toBe('01101')
+    expect(failure.message).toBe('请勿重复发送邮件,在 60 秒 后再试!')
+    expect(failure.errorData).toMatchObject({
+      PolicyName: 'SendEmailCode',
+      RetryAfterSeconds: 59,
+    })
+    expect(failure.payload.result).toBeNull()
+    expect(failure.response.statusCode).toBe(200)
+    expect(failure.response.header).toMatchObject({
+      _AbpWrapResult: 'true',
+      'retry-after': '60',
+    })
+  })
+
+  it('propagates AbpRemoteError with its remote error fields', async () => {
+    reply = () =>
+      rawResponse(
+        {
+          error: {
+            code: 'Volo.Abp.Identity:020009',
+            message: 'You cannot modify your email binding information!',
+            details: 'details',
+            data: { RetryAfterSeconds: 60 },
+            validationErrors: [{ message: 'Invalid', members: ['newEmail'] }],
+          },
+        },
+        429,
+        { _AbpErrorFormat: 'true', 'retry-after': '60' },
+      )
+    const service = createService(undefined, [
+      new AbpResultInterceptor(),
+      new AbpRemoteErrorInterceptor(),
+    ])
+
+    let failure: unknown
+    try {
+      await service.get('/remote-error')
+    } catch (error) {
+      failure = error
+    }
+
+    expect(failure).toBeInstanceOf(AbpRemoteError)
+    if (!(failure instanceof AbpRemoteError)) {
+      throw new Error('Expected AbpRemoteError')
+    }
+    expect(failure.name).toBe('AbpRemoteError')
+    expect(failure.code).toBe('Volo.Abp.Identity:020009')
+    expect(failure.message).toBe('You cannot modify your email binding information!')
+    expect(failure.details).toBe('details')
+    expect(failure.data).toEqual({ RetryAfterSeconds: 60 })
+    expect(failure.validationErrors).toEqual([{ message: 'Invalid', members: ['newEmail'] }])
+    expect(failure.response.statusCode).toBe(429)
   })
 })

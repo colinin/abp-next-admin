@@ -94,7 +94,6 @@ export class AlovaHttpService implements AbpHttp {
     @inject(ABP_HTTP_ERROR_REPORTER)
     private readonly errorReporter: AbpHttpErrorReporterService = new AbpHttpErrorReporterService(),
   ) {
-    console.log('已注入的拦截器 ---->', interceptors)
     this.requestHooks = interceptors.flatMap((owner) =>
       asHooks(owner.onRequest).map((hook): RequestHookEntry => ({ owner, hook })),
     )

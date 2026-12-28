@@ -1,7 +1,7 @@
 import { onUnmounted, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui'
 import { ABP_MANAGE_PROFILE_STATE, ABP_PROFILE } from '@abp/account'
-import { container } from '@abp/core'
+import { AbpBusinessError, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 
 function isValidEmailAddress(value: string): boolean {
@@ -29,9 +29,9 @@ export function useEmailChange() {
     }
   }
 
-  function startCountdown(): void {
+  function startCountdown(defaultCountdown = 60): void {
     clearCountdownTimer()
-    countdown.value = 60
+    countdown.value = defaultCountdown
     countdownTimer = setInterval(() => {
       countdown.value -= 1
       if (countdown.value <= 0) {
@@ -67,7 +67,15 @@ export function useEmailChange() {
       await profileService.sendChangeEmailCode({ newEmail })
       startCountdown()
       toast.success({ msg: t('profile.codeSent'), duration: 1600 })
-    } catch {
+    } catch (error) {
+      if (error instanceof AbpBusinessError && error.errorData?.RetryAfterSeconds) {
+        const retryAfterSeconds = Number(error.errorData.RetryAfterSeconds)
+        if (!Number.isNaN(retryAfterSeconds)) {
+          toast.error({ msg: error.message, duration: 1800 })
+          startCountdown(retryAfterSeconds)
+          return
+        }
+      }
       toast.error({ msg: t('profile.codeSendFailed'), duration: 1800 })
     } finally {
       sendingCode.value = false
@@ -107,8 +115,7 @@ export function useEmailChange() {
           },
         })
       }, 700)
-    } catch (error) {
-      console.log(error);
+    } catch {
       toast.error({ msg: t('profile.emailChangeFailed'), duration: 1800 })
     } finally {
       submitting.value = false

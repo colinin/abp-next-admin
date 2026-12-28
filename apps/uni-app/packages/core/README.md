@@ -442,6 +442,7 @@ const app = createAbpApp(
 
 - `AbpHttpInterceptor.onRequest?` / `onResponse?` 各自支持单个函数或函数数组，可同步或异步；按数组与拦截器顺序执行，以拦截器实例作为 `this` 调用。
 - 请求钩子的返回 `undefined` 表示沿用原配置，返回新对象则替换后传给下一个钩子。响应钩子同理，但第二个参数还会收到 alova `Method` 实例。
+- 任一响应钩子抛出的 `AbpBusinessError`、`AbpRemoteError` 或其他异常都会保持原实例向上抛出，后续响应钩子不再执行；`AlovaHttpService.request()` 会先记录到 `AbpHttpErrorReporterService`，再以同一错误实例 reject 给调用方。
 - `buildInterceptorProviders(extra)` 负责把默认与追加拦截器映射为 `ABP_HTTP_INTERCEPTORS` 的 `useExisting` 多绑定；`DEFAULT_HTTP_INTERCEPTORS` 默认包含 `AbpResultInterceptor`、`AbpRemoteErrorInterceptor`。
 - 可通过 `container.resolveAll(ABP_HTTP_INTERCEPTORS)` 查看最终的拦截器实例顺序。
 
