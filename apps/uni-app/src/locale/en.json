@@ -28,6 +28,8 @@
   "profile.save": "Save",
   "profile.saveSuccess": "Saved successfully",
   "profile.saveFailed": "Failed to save. Please try again later.",
+  "profile.avatarUpdateSuccess": "Avatar updated successfully",
+  "profile.avatarUpdateFailed": "Failed to update avatar. Please try again later.",
   "profile.userNameRequired": "Username is required",
   "profile.emailRequired": "Email is required",
   "login.title": "SSO Sign In",

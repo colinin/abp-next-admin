@@ -28,6 +28,8 @@
   "profile.save": "保存",
   "profile.saveSuccess": "保存成功",
   "profile.saveFailed": "保存失败，请稍后重试",
+  "profile.avatarUpdateSuccess": "头像更新成功",
+  "profile.avatarUpdateFailed": "头像更新失败，请稍后重试",
   "profile.userNameRequired": "用户名不能为空",
   "profile.emailRequired": "电子邮件不能为空",
   "login.title": "SSO 登录",

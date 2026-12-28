@@ -112,7 +112,7 @@ pnpm dev:h5
 
 username 依次读取 `preferred_username` / `unique_name` / `username`。租户名依次读取 `tenant_name` / `tenantname` / `tenantName` claim；如果只有 `tenantid` 而没有租户名，会调用 `AbpTenantService.findTenantById` 补全，查询失败时仍展示用户名。游客点击卡片通过 `uni.navigateTo` 进入登录页；已登录卡片通过 `uni.navigateTo` 进入个人资料页 `/pages/home/mine/profile/index`。个人资料页不在路由白名单中，未登录时会按拦截器改写为登录页。
 
-个人资料页通过 `useProfile(defaultAvatar)` 读取资料与头像：优先使用 `AbpManageProfileState` 已缓存的 `profile.avatar`，不存在时才并行调用 `ABP_PROFILE.get()` 与 `ABP_PROFILE.getPicture()` 并写回状态。页面全部使用 Wot 组件：Cell 从上到下依次为头像、用户名、电子邮件、手机号码、姓氏、名称；头像 Cell 使用 `wd-row align="middle"` 包裹 40px 的 `wd-avatar` 与 `wd-icon-right`（沿用 `wd-cell__arrow-right` 样式），使箭头与头像垂直居中。`wd-navbar` 右上角“编辑”进入编辑态：`src/pages/home/mine/profile/useProfileEdit.ts` 管理表单、`Abp.ConfigState` 的两个设置（`Abp.Identity.User.IsUserNameUpdateEnabled`、`Abp.Identity.User.IsEmailUpdateEnabled` 分别控制用户名、电子邮件输入框的 `disabled` 状态）、保存与取消；保存时调用 `AbpProfileService.update()`，把返回的 `AbpProfileDto` 合并现有头像写回 `AbpManageProfileState`，页面随即显示新资料。
+个人资料页通过 `useProfile(defaultAvatar)` 读取资料与头像：优先使用 `AbpManageProfileState` 已缓存的 `profile.avatar`，不存在时才并行调用 `ABP_PROFILE.get()` 与 `ABP_PROFILE.getPicture()` 并写回状态。页面全部使用 Wot 组件：Cell 从上到下依次为头像、用户名、电子邮件、手机号码、姓氏、名称；头像 Cell 使用 `wd-row align="middle"` 包裹 40px 的 `wd-avatar` 与 `wd-icon-right`（沿用 `wd-cell__arrow-right` 样式），使箭头与头像垂直居中。`wd-navbar` 右上角“编辑”进入编辑态：`src/pages/home/mine/profile/useProfileEdit.ts` 管理表单、`Abp.ConfigState` 的两个设置（`Abp.Identity.User.IsUserNameUpdateEnabled`、`Abp.Identity.User.IsEmailUpdateEnabled` 分别控制用户名、电子邮件输入框的 `disabled` 状态）、保存与取消；保存时调用 `AbpProfileService.update()`，把返回的 `AbpProfileDto` 合并现有头像写回 `AbpManageProfileState`，页面随即显示新资料。 头像 Cell 可点击并通过同级 `useProfileAvatar.ts` 更换头像：`uni.chooseImage()` 选择图片后打开 `wd-img-cropper` 进行 1:1 裁剪（确认/取消按钮复用 `common.confirm` / `common.cancel`），裁剪确认后用返回的 `tempFilePath` 调用 `AbpProfileService.changePicture()` 上传；成功后 `loadProfile(true)` 刷新资料与头像缓存并提示“头像更新成功”，失败时提示“头像更新失败，请稍后重试”。
 
 个人中心由 Wot 组件与 `@abp/components` 的 `AbpIconCell` 组成：顶部是未设置 `title` 的 `wd-cell-group` + `wd-cell`，使用 prefix 插槽放 `wd-avatar`，title / label 属性展示姓名与 `租户名 / username`，默认插槽展示“去登录 / 个人中心”并由 `is-link` 提供向右箭头；下面的菜单是三组同样不设置 `title` 的 `wd-cell-group`，菜单项使用 `AbpIconCell`（我的待办、消息中心；关于 ABP、清除本地会话；设置）。`AbpIconCell` 封装 `wd-cell` + 有色 `wd-icon`，颜色使用 Wot 语义变量：待办 / 设置为 `--wot-primary-6` 蓝色，消息为 `--wot-success-main` 绿色，关于为 `--wot-warning-main` 橙色，清除本地会话为 `--wot-danger-main` 红色，随 light / dark 主题自动适配。图标使用 Wot `wd-cell__prefix` 类，主题中的 `cellIconSpacingRight: '12px'` 增大图标与文本间距。其中“设置”通过 `uni.navigateTo('/pages/settings/index')` 跳转设置页，设置页在路由白名单中。组间使用 `wd-gap`，页面没有自定义 CSS 或 UnoCSS。
 
@@ -241,6 +241,7 @@ apps/uni-app/
 │  │  │  ├─ mine/index.vue            # Wot Cell 个人中心（资料 + 菜单 + 设置）
 │  │  │  └─ mine/profile/
 │  │  │     ├─ index.vue              # 个人资料：查看/编辑（用户名、邮箱受设置控制）
+│  │  │     ├─ useProfileAvatar.ts    # 选择图片、wd-img-cropper 裁剪与 changePicture 上传
 │  │  │     └─ useProfileEdit.ts      # 编辑表单、设置校验、AbpProfileService.update 提交
 │  │  ├─ settings/
 │  │  │  ├─ index.vue                 # 设置：单组 AbpIconCell（主题 + 语言）
@@ -596,7 +597,7 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（206 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（207 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
 - Vitest：42 个测试文件、121 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
 - H5、App、微信小程序生产构建均成功；
@@ -612,6 +613,7 @@ pnpm check
 - wd-navbar / vue-i18n 集成验证：`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，所有 7 个页面各渲染 1 个 `wd-navbar` 且无 `.uni-page-head`；首页 / 待办 / 消息 / 我的标题来自 `t('tabbar.*')`，设置 / 个人资料 / 登录页标题分别为“设置”“个人资料”“SSO 登录”；设置与个人资料等子页的返回箭头可返回“我的”，游客登录页返回首页；调用 `setLanguage('en')` 后标题与 tabBar 同步切换为 `Home` / `Todo` / `Messages` / `Mine`，控制台无报错；单测覆盖 `t` / `t$` 与 `configState.localization` 动态 merge `AbpIdentity::UserName`；
 - 已登录个人中心进入 `/pages/home/mine/profile/index`；网络记录验证状态为空时首次加载并行发起 `GET /api/account/my-profile` 与 `GET /api/account/my-profile/picture`，将资料与下载头像的 `tempFilePath` 合并写入 `AbpManageProfileState.profile`；个人中心已缓存头像后点击“个人中心”进入资料页不再发起资料请求；刷新页面使状态清空后会再次并行请求两个接口，资料与头像仍正确加载；个人资料页 6 个 Cell 依次为头像、用户名、电子邮件、手机号码、姓氏、名称，数据为 `test1` / `test1@abp.io` / 其余“未设置”；头像 Cell 右侧有 40×40 的 `wd-avatar` 与唯一 right 箭头，`test1` 无头像文件时回落默认头像，浅色 / 深色主题及 OAuth 会话恢复通过，控制台无报错；
 - 个人资料编辑验证：右上角“编辑”进入编辑态并渲染 5 个 `wd-input`；将 `Abp.Identity.User.IsUserNameUpdateEnabled` / `Abp.Identity.User.IsEmailUpdateEnabled` 动态设为 `False` 时用户名与电子邮件输入框禁用、其余字段仍可编辑；保存时调用 `AbpProfileService.update()`，payload 包含 `userName` / `email` / `phoneNumber` / `surname` / `name` / `concurrencyStamp`，返回后更新 `AbpManageProfileState`、退出编辑并显示“保存成功”与最新资料；
+- 头像变更验证：点击头像 Cell 调起 `uni.chooseImage`，确认后渲染 `wd-img-cropper`；裁剪确认向 `AbpProfileService.changePicture()` 传入 H5 `canvasToTempFilePath` 返回的 `data:image/png;base64,...` 路径（uni.uploadFile 的 urlToFile 支持 data URL），随后 `loadProfile(true)` 将新头像写入 `AbpManageProfileState`，页面头像 src 更新并显示“头像更新成功”；
 - `@abp/account` 共 6 个代理、55 个 action（17 + 18 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
 - `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 42 个单元测试文件。
 

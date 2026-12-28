@@ -5,6 +5,7 @@ import { useProfile } from '@abp/account'
 import { useI18n } from '@abp/i18n'
 import { useNavbarBack } from '@/hooks/useNavbarBack'
 import defaultAvatar from '@img/default-avatar.png'
+import { useProfileAvatar } from './useProfileAvatar'
 import { useProfileEdit } from './useProfileEdit'
 
 const toast = useToast()
@@ -13,6 +14,8 @@ const { canGoBack, goBack } = useNavbarBack()
 const { profile, loading, avatarUrl, loadProfile, handleAvatarError } = useProfile(defaultAvatar)
 const { editing, saving, form, canEditUserName, canEditEmail, startEdit, cancelEdit, saveEdit } =
   useProfileEdit()
+const { cropperVisible, cropperSource, avatarUploading, chooseAvatar, handleAvatarCrop } =
+  useProfileAvatar(() => loadProfile(true))
 
 function beginEdit(): void {
   startEdit(profile.value)
@@ -59,7 +62,12 @@ onShow(() => {
       </template>
     </wd-navbar>
     <wd-cell-group border>
-      <wd-cell :title="t('profile.avatar')" center>
+      <wd-cell
+        :title="t('profile.avatar')"
+        center
+        :clickable="!avatarUploading"
+        @click="chooseAvatar"
+      >
         <wd-row align="middle" justify="end">
           <wd-avatar
             :src="avatarUrl"
@@ -131,6 +139,14 @@ onShow(() => {
       <wd-gap />
     </view>
 
+    <wd-img-cropper
+      v-model="cropperVisible"
+      :img-src="cropperSource"
+      aspect-ratio="1:1"
+      :cancel-button-text="t('common.cancel')"
+      :confirm-button-text="t('common.confirm')"
+      @confirm="handleAvatarCrop"
+    />
     <wd-toast />
   </view>
 </template>
