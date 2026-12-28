@@ -10,6 +10,7 @@ Application service contracts for the ABP account module, providing interface de
 * WeChat Mini Program registration
 * Password reset via phone number
 * Phone verification code functionality (registration, login, password reset)
+* Phone number DTOs are validated with `PhoneNumberAttribute` from `libphonenumber-csharp.extensions` (`Region = CN`, supporting national Chinese numbers and international E.164 numbers)
 * Email verification code login
 * User profile management
 * User session management
