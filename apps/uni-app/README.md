@@ -130,7 +130,9 @@ username 依次读取 `preferred_username` / `unique_name` / `username`。租户
 
 邮件地址独立于个人资料编辑：`useProfileEdit` 的表单不包含电子邮件，编辑态只渲染用户名、姓氏、名称 3 个输入框，电子邮件与手机号 Cell 仅展示当前值；保存 `AbpProfileService.update()` 时仍回传当前 `email` 与 `phoneNumber`。现有 `Abp.Identity.User.IsEmailUpdateEnabled` 设置继续生效：为 `false` 时资料页电子邮件 Cell 不显示跳转箭头，后端的发送与更换接口同样拒绝请求。显示态点击电子邮件 Cell 进入 `/pages/home/mine/profile/email/index`，该流程由 `email/index.vue` 与 `useEmailChange.ts` 实现：第一行为新邮件地址 `wd-input`，第二行为验证码 `wd-input`，其 `#suffix` 为“获取验证码”按钮；发送成功后按钮从 60 秒开始倒计时并禁用，修改邮件地址会清空验证码与倒计时。发送调用 `AbpProfileService.sendChangeEmailCode({ newEmail })`（`POST /api/account/my-profile/send-email-change-code`），确认更换调用 `AbpProfileService.changeEmail({ newEmail, code })`（`PUT /api/account/my-profile/change-email`），成功后更新 `AbpManageProfileState.email`、提示“邮件地址更换成功”并返回个人资料页。后端分别校验 `Abp.Identity.User.IsEmailUpdateEnabled` 与重复邮件地址，发送验证码时使用 `EmailAddressChange` TOTP 生成 6 位验证码并通过 `IAccountEmailSecurityCodeSender` 发送；邮件接口不使用 `SecurityTokenCache`，重复发送限流由发送接口已有机制处理。
 
-个人中心由 Wot 组件与 `@abp/components` 的 `AbpIconCell` 组成：顶部是未设置 `title` 的 `wd-cell-group` + `wd-cell`，使用 prefix 插槽放 `wd-avatar`，title / label 属性展示姓名与 `租户名 / username`，默认插槽展示“去登录 / 个人中心”并由 `is-link` 提供向右箭头；下面的菜单是三组同样不设置 `title` 的 `wd-cell-group`，菜单项使用 `AbpIconCell`（我的待办、消息中心；关于 ABP、清除本地会话；设置）。`AbpIconCell` 封装 `wd-cell` + 有色 `wd-icon`，颜色使用 Wot 语义变量：待办 / 设置为 `--wot-primary-6` 蓝色，消息为 `--wot-success-main` 绿色，关于为 `--wot-warning-main` 橙色，清除本地会话为 `--wot-danger-main` 红色，随 light / dark 主题自动适配。图标使用 Wot `wd-cell__prefix` 类，主题中的 `cellIconSpacingRight: '12px'` 增大图标与文本间距。其中“设置”通过 `uni.navigateTo('/pages/settings/index')` 跳转设置页，设置页在路由白名单中。组间使用 `wd-gap`，页面没有自定义 CSS 或 UnoCSS。
+个人中心由 Wot 组件与 `@abp/components` 的 `AbpIconCell` 组成：顶部是未设置 `title` 的 `wd-cell-group` + `wd-cell`，使用 prefix 插槽放 `wd-avatar`，title / label 属性展示姓名与 `租户名 / username`，默认插槽展示“去登录 / 个人中心”并由 `is-link` 提供向右箭头；下面的菜单是三组同样不设置 `title` 的 `wd-cell-group`，菜单项使用 `AbpIconCell`（我的待办、消息中心；清除缓存、关于；设置）。`AbpIconCell` 封装 `wd-cell` + 有色 `wd-icon`，颜色使用 Wot 语义变量：待办 / 设置为 `--wot-primary-6` 蓝色，消息为 `--wot-success-main` 绿色，关于为 `--wot-warning-main` 橙色，清除缓存为 `--wot-danger-main` 红色，随 light / dark 主题自动适配。图标使用 Wot `wd-cell__prefix` 类，主题中的 `cellIconSpacingRight: '12px'` 增大图标与文本间距。其中“设置”通过 `uni.navigateTo('/pages/settings/index')` 跳转设置页，设置页在路由白名单中。组间使用 `wd-gap`，页面没有自定义 CSS 或 UnoCSS。
+
+个人中心业务逻辑已拆分到 `src/pages/home/mine/useMine.ts`。点击“清除缓存”会先用 Wot `useDialog` 弹出确认框；取消或关闭弹窗不会修改数据，确认后通过 `container.resolveAll(ABP_STORAGE)` 取得全部存储实例并逐个调用 `clear()`，清理 OAuth user/state、`abp.session`、`abpTimezone`、`abp.theme` 等本地数据，成功后提示“本地缓存已清除”；失败时提示 `mine.clearCacheFailed`。
 
 `src/hooks/useAuth.ts` 导出 `useAuth()` 组合式函数，集中封装 OAuth 服务解析、会话恢复（`restoreSession()`）、`login()`、回调换取登录态（`completeLogin()`）、`goToHome()`、`goToLogin()`、OAuth 回调地址暂存与 `clearOAuthQueryFromUrl()`，并返回响应式的 `user` / `isAuthenticated`。`App.vue` 在 setup 中调用 `useAuth()`，`onLaunch` 先处理回调地址，否则调用 `void restoreSession()` 预热 `AbpStorage` 会话；拦截器在 `invoke` 内调用 `useAuth().restoreSession()`。首页不包含登录守卫；已登录时访问登录页仍会直接进入工作台。刷新页面后会从 `AbpStorage` 恢复 OAuth 会话。
 
@@ -226,7 +228,7 @@ pnpm dev:mp
 - 登录页不是 tabBar 页面；四个 tabBar 页面都在路由白名单内，游客可以直接访问；
 - 四个 tabBar 页面统一归类到 `src/pages/home/` 下的 `index`、`todo`、`message`、`mine` 子目录；
 - **首页**、**待办**、**消息** 已删除原有演示内容，只通过一个 `<view>` 显示当前页路径（`/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`）；
-- **我的**按类似微信的个人页设计，使用未设置 `title` 的 `wd-cell-group` 组合：顶部资料 Cell 根据登录状态展示 `游客 / 去登录` 或用户资料 / `个人中心`，下方提供“我的待办 / 消息中心 / 关于 ABP / 清除本地会话 / 设置”入口；五个菜单项使用 `@abp/components` 的 `AbpIconCell`，左侧是随主题适配的 Wot 语义色 `wd-icon`，并与文本保持 12px 间距；顶部资料展示由 `wd-avatar` 的 prefix 插槽承载；
+- **我的**按类似微信的个人页设计，使用未设置 `title` 的 `wd-cell-group` 组合：顶部资料 Cell 根据登录状态展示 `游客 / 去登录` 或用户资料 / `个人中心`，下方提供“我的待办 / 消息中心 / 清除缓存 / 关于 / 设置”入口；五个菜单项使用 `@abp/components` 的 `AbpIconCell`，左侧是随主题适配的 Wot 语义色 `wd-icon`，并与文本保持 12px 间距；顶部资料展示由 `wd-avatar` 的 prefix 插槽承载；
 - 四个页面均无 `<style>` 块、无手写 CSS、无 UnoCSS 工具类；Wot 组件主题由 `App.ku.vue` 的 `wd-config-provider` 统一提供。
 
 ## 目录
@@ -255,7 +257,9 @@ apps/uni-app/
 │  │  │  ├─ index/index.vue           # 首页：仅显示当前页路径
 │  │  │  ├─ todo/index.vue            # 待办：仅显示当前页路径
 │  │  │  ├─ message/index.vue         # 消息：仅显示当前页路径
-│  │  │  ├─ mine/index.vue            # Wot Cell 个人中心（资料 + 菜单 + 设置）
+│  │  │  ├─ mine/
+│  │  │  │  ├─ index.vue              # Wot Cell 个人中心（资料 + 菜单 + 设置）
+│  │  │  │  └─ useMine.ts             # 个人中心展示、刷新、导航与清除缓存逻辑
 │  │  │  └─ mine/profile/
 │  │  │     ├─ index.vue              # 个人资料：查看/编辑（用户名受设置控制，邮箱/手机号独立流程）
 │  │  │     ├─ useProfileAvatar.ts    # 选择图片、wd-img-cropper 裁剪与 changePicture 上传
@@ -484,7 +488,7 @@ export const greetingModule = defineAbpModule({
 
 - `AbpIconCell`：封装 Wot `wd-cell` 的 prefix 图标单元格，接收 `title`、`icon`、`iconColor`、`iconSize`、`isLink` 等属性，其余属性、事件与 slot 转发给 `wd-cell`；图标使用 Wot 的 `wd-cell__prefix` 类以跟随 `cellIconSpacingRight` 主题 token。
 - 组件使用 TypeScript render 函数实现，`packages/components/tsconfig.json` 声明 `*.vue` shim 以便 `tsc -b packages` 编译，同时由 Vite 处理 Wot `.vue` 依赖。
-- 个人页的“我的待办 / 消息中心 / 关于 ABP / 清除本地会话 / 设置”已改为使用 `AbpIconCell`，图标与文本间距由 `styles/light.ts`、`styles/dark.ts` 的 `cellIconSpacingRight: '12px'` 控制。
+- 个人页的“我的待办 / 消息中心 / 清除缓存 / 关于 / 设置”已改为使用 `AbpIconCell`，图标与文本间距由 `styles/light.ts`、`styles/dark.ts` 的 `cellIconSpacingRight: '12px'` 控制。
 
 ## 账户模块（`@abp/account` pack）
 
@@ -643,9 +647,9 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（230 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（231 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：45 个测试文件、132 个用例全部通过；主应用 5 个用例覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
+- Vitest：45 个测试文件、132 个用例全部通过；主应用 5 个用例覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
