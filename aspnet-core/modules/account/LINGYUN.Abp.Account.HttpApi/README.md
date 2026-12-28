@@ -44,6 +44,8 @@ public class YouProjectModule : AbpModule
 * POST /api/account/my-profile/change-password - 修改密码
 * POST /api/account/my-profile/change-phone-number - 修改手机号
 * POST /api/account/my-profile/send-phone-number-change-code - 发送手机号变更验证码
+* POST /api/account/my-profile/send-email-change-code - 发送邮件地址变更验证码
+* PUT /api/account/my-profile/change-email - 修改邮件地址
 * POST /api/account/my-profile/change-avatar - 更新头像
 
 ### MyClaimController

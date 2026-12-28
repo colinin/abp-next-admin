@@ -11,4 +11,8 @@ public static class UserTwoFactorTokenProviderConsts
     public const string EmailAddressRegisterTokenProvider = "EmailAddressRegister";
 
     public const string EmailAddressRegisterPurpose = "EmailAddressRegister";
+
+    public const string EmailAddressChangeTokenProvider = "EmailAddressChange";
+
+    public const string EmailAddressChangePurpose = "EmailAddressChange";
 }

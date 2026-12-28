@@ -65,6 +65,22 @@ public partial class MyProfileClientProxy : ClientProxyBase<IMyProfileAppService
         });
     }
 
+    public virtual async Task SendChangeEmailCodeAsync(SendChangeEmailCodeInput input)
+    {
+        await RequestAsync(nameof(SendChangeEmailCodeAsync), new ClientProxyRequestTypeValue
+        {
+            { typeof(SendChangeEmailCodeInput), input }
+        });
+    }
+
+    public virtual async Task ChangeEmailAsync(ChangeEmailInput input)
+    {
+        await RequestAsync(nameof(ChangeEmailAsync), new ClientProxyRequestTypeValue
+        {
+            { typeof(ChangeEmailInput), input }
+        });
+    }
+
     public virtual async Task SendEmailConfirmLinkAsync(SendEmailConfirmCodeDto input)
     {
         await RequestAsync(nameof(SendEmailConfirmLinkAsync), new ClientProxyRequestTypeValue

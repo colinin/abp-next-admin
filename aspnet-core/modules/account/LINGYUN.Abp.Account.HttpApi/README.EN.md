@@ -44,6 +44,8 @@ Provides the following HTTP API endpoints:
 * POST /api/account/my-profile/change-password - Change password
 * POST /api/account/my-profile/change-phone-number - Change phone number
 * POST /api/account/my-profile/send-phone-number-change-code - Send phone number change verification code
+* POST /api/account/my-profile/send-email-change-code - Send email address change verification code
+* PUT /api/account/my-profile/change-email - Change email address
 * POST /api/account/my-profile/change-avatar - Update avatar
 
 ### MyClaimController

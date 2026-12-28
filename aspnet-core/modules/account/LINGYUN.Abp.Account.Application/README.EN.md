@@ -15,6 +15,7 @@ Implementation of ABP account module application services, providing complete ac
   * Basic information maintenance
   * Password modification
   * Phone number change
+  * Email address change
   * Avatar update
   * Two-factor authentication
 * User Claims Management
@@ -56,6 +57,7 @@ Implements `IMyProfileAppService` interface, providing:
 * Profile management
 * Password modification
 * Phone number change
+* Email address change
 * Avatar update
 * Two-factor authentication management
 
