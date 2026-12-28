@@ -44,9 +44,9 @@ export function useProfileAvatar(refreshProfile: () => Promise<unknown>) {
     try {
       await profileService.changePicture(result.tempFilePath)
       await refreshProfile()
-      toast.success({ msg: t('profile.avatarUpdateSuccess'), duration: 1600 })
+      toast.success({ msg: t('profile.avatarUpdateSuccess') })
     } catch {
-      toast.error({ msg: t('profile.avatarUpdateFailed'), duration: 1800 })
+      toast.error({ msg: t('profile.avatarUpdateFailed') })
     } finally {
       avatarUploading.value = false
       cropperVisible.value = false

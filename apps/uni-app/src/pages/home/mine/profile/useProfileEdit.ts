@@ -64,7 +64,7 @@ export function useProfileEdit() {
     }
     const userName = form.userName.trim()
     if (canEditUserName.value && !userName) {
-      toast.error({ msg: t('profile.userNameRequired'), duration: 1800 })
+      toast.error({ msg: t('profile.userNameRequired') })
       return
     }
 
@@ -83,9 +83,9 @@ export function useProfileEdit() {
         avatar: manageProfileState.getProfile()?.avatar,
       })
       editing.value = false
-      toast.success({ msg: t('profile.saveSuccess'), duration: 1600 })
+      toast.success({ msg: t('profile.saveSuccess') })
     } catch {
-      toast.error({ msg: t('profile.saveFailed'), duration: 1800 })
+      toast.error({ msg: t('profile.saveFailed') })
     } finally {
       saving.value = false
     }

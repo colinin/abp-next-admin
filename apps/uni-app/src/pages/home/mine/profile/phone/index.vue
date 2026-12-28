@@ -20,7 +20,7 @@ function goToCountrySelector(): void {
 
 function goToVerify(): void {
   if (!phoneDigits.value) {
-    toast.error({ msg: t('profile.phoneRequired'), duration: 1800 })
+    toast.error({ msg: t('profile.phoneRequired') })
     return
   }
   setPhoneNumber(phoneDigits.value)

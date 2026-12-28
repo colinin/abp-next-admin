@@ -10,7 +10,7 @@ export function usePhoneVerification() {
   const { t } = useI18n()
   const profileService = container.resolve(ABP_PROFILE)
   const manageProfileState = container.resolve(ABP_MANAGE_PROFILE_STATE)
-  const { fullPhoneNumber, resetPhoneChange } = usePhoneChange()
+  const { fullPhoneNumber, resetPhoneChange, phoneDigits } = usePhoneChange()
 
   const code = ref('')
   const countdown = ref(0)
@@ -43,7 +43,7 @@ export function usePhoneVerification() {
       return
     }
     if (!fullPhoneNumber.value) {
-      toast.error({ msg: t('profile.phoneRequired'), duration: 1800 })
+      toast.error({ msg: t('profile.phoneRequired') })
       return
     }
     sendingCode.value = true
@@ -52,17 +52,17 @@ export function usePhoneVerification() {
         newPhoneNumber: fullPhoneNumber.value,
       })
       startCountdown()
-      toast.success({ msg: t('profile.codeSent'), duration: 1600 })
+      toast.success({ msg: t('profile.codeSent') })
     } catch (error) {
       if (error instanceof AbpBusinessError && error.errorData?.RetryAfterSeconds) {
         const retryAfterSeconds = Number(error.errorData.RetryAfterSeconds)
         if (!Number.isNaN(retryAfterSeconds)) {
-          toast.error({ msg: error.message, duration: 1800 })
+          toast.error({ msg: error.message })
           startCountdown(retryAfterSeconds)
           return
         }
       }
-      toast.error({ msg: t('profile.codeSendFailed'), duration: 1800 })
+      toast.error({ msg: t('profile.codeSendFailed') })
     } finally {
       sendingCode.value = false
     }
@@ -74,16 +74,16 @@ export function usePhoneVerification() {
     }
     const verifyCode = code.value.trim()
     if (!verifyCode) {
-      toast.error({ msg: t('profile.codeRequired'), duration: 1800 })
+      toast.error({ msg: t('profile.codeRequired') })
       return
     }
-    if (!fullPhoneNumber.value) {
-      toast.error({ msg: t('profile.phoneRequired'), duration: 1800 })
+    if (!phoneDigits.value) {
+      toast.error({ msg: t('profile.phoneRequired') })
       return
     }
     submitting.value = true
     try {
-      const newPhoneNumber = fullPhoneNumber.value
+      const newPhoneNumber = phoneDigits.value
       await profileService.changePhoneNumber({
         newPhoneNumber,
         code: verifyCode,
@@ -94,7 +94,7 @@ export function usePhoneVerification() {
       }
       clearCountdownTimer()
       countdown.value = 0
-      toast.success({ msg: t('profile.phoneChangeSuccess'), duration: 1600 })
+      toast.success({ msg: t('profile.phoneChangeSuccess') })
       navigateTimer = setTimeout(() => {
         resetPhoneChange()
         uni.navigateBack({
@@ -105,7 +105,7 @@ export function usePhoneVerification() {
         })
       }, 700)
     } catch {
-      toast.error({ msg: t('profile.phoneChangeFailed'), duration: 1800 })
+      toast.error({ msg: t('profile.phoneChangeFailed') })
     } finally {
       submitting.value = false
     }

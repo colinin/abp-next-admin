@@ -52,7 +52,7 @@ export function useSettingsLanguage() {
       await configState.refreshLocalization(cultureName)
       i18n.setLanguage(cultureName)
     } catch {
-      toast.error({ msg: t('settings.languageLoadFailed'), duration: 1800 })
+      toast.error({ msg: t('settings.languageLoadFailed') })
     } finally {
       languageSwitching.value = false
     }

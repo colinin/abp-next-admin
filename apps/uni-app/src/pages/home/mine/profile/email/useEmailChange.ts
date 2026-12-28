@@ -44,11 +44,11 @@ export function useEmailChange() {
   function validateEmail(): string | null {
     const value = email.value.trim()
     if (!value) {
-      toast.error({ msg: t('profile.emailRequired'), duration: 1800 })
+      toast.error({ msg: t('profile.emailRequired') })
       return null
     }
     if (!isValidEmailAddress(value)) {
-      toast.error({ msg: t('profile.emailInvalid'), duration: 1800 })
+      toast.error({ msg: t('profile.emailInvalid') })
       return null
     }
     return value
@@ -66,17 +66,17 @@ export function useEmailChange() {
     try {
       await profileService.sendChangeEmailCode({ newEmail })
       startCountdown()
-      toast.success({ msg: t('profile.codeSent'), duration: 1600 })
+      toast.success({ msg: t('profile.codeSent') })
     } catch (error) {
       if (error instanceof AbpBusinessError && error.errorData?.RetryAfterSeconds) {
         const retryAfterSeconds = Number(error.errorData.RetryAfterSeconds)
         if (!Number.isNaN(retryAfterSeconds)) {
-          toast.error({ msg: error.message, duration: 1800 })
+          toast.error({ msg: error.message })
           startCountdown(retryAfterSeconds)
           return
         }
       }
-      toast.error({ msg: t('profile.codeSendFailed'), duration: 1800 })
+      toast.error({ msg: t('profile.codeSendFailed') })
     } finally {
       sendingCode.value = false
     }
@@ -92,7 +92,7 @@ export function useEmailChange() {
     }
     const verifyCode = code.value.trim()
     if (!verifyCode) {
-      toast.error({ msg: t('profile.codeRequired'), duration: 1800 })
+      toast.error({ msg: t('profile.codeRequired') })
       return
     }
     submitting.value = true
@@ -104,7 +104,7 @@ export function useEmailChange() {
       }
       clearCountdownTimer()
       countdown.value = 0
-      toast.success({ msg: t('profile.emailChangeSuccess'), duration: 1600 })
+      toast.success({ msg: t('profile.emailChangeSuccess') })
       navigateTimer = setTimeout(() => {
         email.value = ''
         code.value = ''
@@ -116,7 +116,7 @@ export function useEmailChange() {
         })
       }, 700)
     } catch {
-      toast.error({ msg: t('profile.emailChangeFailed'), duration: 1800 })
+      toast.error({ msg: t('profile.emailChangeFailed') })
     } finally {
       submitting.value = false
     }

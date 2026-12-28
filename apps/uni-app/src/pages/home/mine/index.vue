@@ -91,12 +91,12 @@ function goToSettings(): void {
 }
 
 function showAbout(): void {
-  toast.info({ msg: 'ABP · @abp/core 0.1.0 · uni-app', duration: 1800 })
+  toast.info({ msg: 'ABP · @abp/core 0.1.0 · uni-app' })
 }
 
 function clearSession(): void {
   session.clear()
-  toast.success({ msg: t('mine.clearSessionSuccess'), duration: 1600 })
+  toast.success({ msg: t('mine.clearSessionSuccess') })
 }
 </script>
 

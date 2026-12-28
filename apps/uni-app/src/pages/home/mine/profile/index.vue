@@ -43,7 +43,7 @@ async function refreshProfile(): Promise<void> {
   try {
     await loadProfile()
   } catch {
-    toast.error({ msg: t('profile.loadFailed'), duration: 1800 })
+    toast.error({ msg: t('profile.loadFailed') })
   }
 }
 
