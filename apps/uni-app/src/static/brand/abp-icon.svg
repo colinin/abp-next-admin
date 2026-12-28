@@ -1,0 +1,49 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="512"
+  height="512"
+  viewBox="0 0 512 512"
+  role="img"
+  aria-labelledby="abp-icon-title abp-icon-desc"
+>
+  <title id="abp-icon-title">ABP</title>
+  <desc id="abp-icon-desc">A rounded pine-green tile with a warm white L and a sky-blue diamond module.</desc>
+  <defs>
+    <linearGradient id="abp-bg" x1="64" y1="40" x2="448" y2="472" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1C7C67" />
+      <stop offset="0.56" stop-color="#11604F" />
+      <stop offset="1" stop-color="#0A302A" />
+    </linearGradient>
+    <linearGradient id="abp-l" x1="126" y1="104" x2="408" y2="408" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF9EC" />
+      <stop offset="1" stop-color="#EAF3E8" />
+    </linearGradient>
+    <linearGradient id="abp-module" x1="318" y1="106" x2="410" y2="214" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#91D9FF" />
+      <stop offset="1" stop-color="#4B94FF" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#abp-bg)" />
+  <rect
+    x="1.25"
+    y="1.25"
+    width="509.5"
+    height="509.5"
+    rx="114.75"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-opacity="0.16"
+    stroke-width="2.5"
+  />
+  <rect x="104" y="104" width="88" height="304" rx="44" fill="url(#abp-l)" />
+  <rect x="104" y="320" width="304" height="88" rx="44" fill="url(#abp-l)" />
+  <rect
+    x="316"
+    y="120"
+    width="76"
+    height="76"
+    rx="22"
+    transform="rotate(45 354 158)"
+    fill="url(#abp-module)"
+  />
+</svg>

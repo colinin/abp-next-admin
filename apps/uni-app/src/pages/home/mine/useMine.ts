@@ -15,6 +15,10 @@ function goToSettings(): void {
   uni.navigateTo({ url: '/pages/settings/index' })
 }
 
+function showAbout(): void {
+  uni.navigateTo({ url: '/pages/home/mine/about/index' })
+}
+
 export function useMine() {
   const dialog = useDialog()
   const toast = useToast()
@@ -100,10 +104,6 @@ export function useMine() {
       return
     }
     uni.navigateTo({ url: '/pages/home/mine/profile/index' })
-  }
-
-  function showAbout(): void {
-    toast.info({ msg: 'ABP · @abp/core 0.1.0 · uni-app' })
   }
 
   async function clearCache(): Promise<void> {

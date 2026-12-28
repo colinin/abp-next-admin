@@ -6,6 +6,7 @@ export const AUTH_ROUTE_WHITELIST: readonly string[] = [
   '/pages/home/todo/index',
   '/pages/home/message/index',
   '/pages/home/mine/index',
+  '/pages/home/mine/about/index',
   '/pages/settings/index',
   LOGIN_PAGE,
 ]

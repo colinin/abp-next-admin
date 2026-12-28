@@ -6,6 +6,16 @@
 
 登录页深色主题见 [docs/preview-login-dark.png](./docs/preview-login-dark.png)。个人中心采用类似微信的 Cell 列表布局：[游客浅色](./docs/preview-mine-light.png)、[游客深色](./docs/preview-mine-dark.png)、[已登录浅色](./docs/preview-mine-auth-light.png)、[已登录深色](./docs/preview-mine-auth-dark.png)。[首页路径视图](./docs/preview-path-home.png)展示了精简后的 tabBar 页面。设置页包含主题、语言与时区三个 Wot picker；主题使用“浅色 / 深色 / 跟随系统”三项：[浅色设置页](./docs/preview-settings-light.png)、[主题选择器](./docs/preview-settings-picker.png)、[切换确认弹窗](./docs/preview-settings-confirm.png)、[深色设置页](./docs/preview-settings-dark.png)、[跟随系统](./docs/preview-settings-system.png)。
 
+## 品牌图标
+
+<p align="center"><img src="./src/static/brand/abp-icon.png" width="128" alt="ABP 品牌图标" /></p>
+
+ABP 图标以 LINGYUN ABP 的首字母 **L** 为主体：暖白色圆角笔画位于深松绿渐变圆角底上，右上方的蓝色菱形模块呼应 ABP 的模块化架构与 Wot 主色。图标为透明圆角方形，可同时用于浅色与深色页面。
+
+- 矢量源：`src/static/brand/abp-icon.svg`
+- 512px 透明位图：`src/static/brand/abp-icon.png`
+- 宿主复用组件：`src/components/AbpBrandIcon.vue`，通过 `size` 控制尺寸，例如 `<AbpBrandIcon :size="88" />`；当前已用于 SSO 登录页与关于页。
+
 ## 工程约定
 
 ### 包组织风格
@@ -73,7 +83,7 @@ pnpm dev:h5
 
 ## SSO 登录与路由守卫
 
-`src/pages/public/login/index.vue` 是普通页面，只提供一个 **使用 SSO 登录** 入口，不包含用户名密码表单、租户选择或其他登录方式。界面只使用 Wot 组件（`wd-card`、`wd-cell-group`、`wd-cell`、`wd-button`、`wd-loading`、`wd-notice-bar`、`wd-gap`），不写页面 CSS 或 UnoCSS。默认首页是 `pages/home/index/index`，不包含登录守卫；四个 tabBar 页面、设置页与登录页都在白名单内，可以游客访问。
+`src/pages/public/login/index.vue` 是普通页面，只提供一个 **使用 SSO 登录** 入口，不包含用户名密码表单、租户选择或其他登录方式。界面只使用 Wot 组件（`wd-card`、`wd-row`、`wd-text`、`wd-cell-group`、`wd-cell`、`wd-button`、`wd-loading`、`wd-notice-bar`、`wd-gap`），不写页面 CSS 或 UnoCSS。卡片顶部使用 `AbpBrandIcon`、`ABP` 字标与 `LINGYUN ABP · uni-app` 副标题作为品牌区。默认首页是 `pages/home/index/index`，不包含登录守卫；四个 tabBar 页面、设置页与登录页都在白名单内，可以游客访问。
 
 登录链路：
 
@@ -94,6 +104,7 @@ pnpm dev:h5
 - `/pages/home/todo/index`
 - `/pages/home/message/index`
 - `/pages/home/mine/index`
+- `/pages/home/mine/about/index`
 - `/pages/settings/index`
 - `/pages/public/login/index`（登录页自身，避免未登录时重定向循环）
 
@@ -133,6 +144,8 @@ username 依次读取 `preferred_username` / `unique_name` / `username`。租户
 个人中心由 Wot 组件与 `@abp/components` 的 `AbpIconCell` 组成：顶部是未设置 `title` 的 `wd-cell-group` + `wd-cell`，使用 prefix 插槽放 `wd-avatar`，title / label 属性展示姓名与 `租户名 / username`，默认插槽展示“去登录 / 个人中心”并由 `is-link` 提供向右箭头；下面的菜单是三组同样不设置 `title` 的 `wd-cell-group`，菜单项使用 `AbpIconCell`（我的待办、消息中心；清除缓存、关于；设置）。`AbpIconCell` 封装 `wd-cell` + 有色 `wd-icon`，颜色使用 Wot 语义变量：待办 / 设置为 `--wot-primary-6` 蓝色，消息为 `--wot-success-main` 绿色，关于为 `--wot-warning-main` 橙色，清除缓存为 `--wot-danger-main` 红色，随 light / dark 主题自动适配。图标使用 Wot `wd-cell__prefix` 类，主题中的 `cellIconSpacingRight: '12px'` 增大图标与文本间距。其中“设置”通过 `uni.navigateTo('/pages/settings/index')` 跳转设置页，设置页在路由白名单中。组间使用 `wd-gap`，页面没有自定义 CSS 或 UnoCSS。
 
 个人中心业务逻辑已拆分到 `src/pages/home/mine/useMine.ts`。点击“清除缓存”会先用 Wot `useDialog` 弹出确认框；取消或关闭弹窗不会修改数据，确认后通过 `container.resolveAll(ABP_STORAGE)` 取得全部存储实例并逐个调用 `clear()`，清理 OAuth user/state、`abp.session`、`abpTimezone`、`abp.theme` 等本地数据，成功后提示“本地缓存已清除”；失败时提示 `mine.clearCacheFailed`。
+
+“关于”入口通过 `uni.navigateTo` 进入 `/pages/home/mine/about/index`，该页面展示 104px 品牌图标、`ABP` / `LINGYUN ABP · uni-app` 标识，以及版本、框架、核心和平台信息；关于页已加入路由白名单，游客也可访问。
 
 `src/hooks/useAuth.ts` 导出 `useAuth()` 组合式函数，集中封装 OAuth 服务解析、会话恢复（`restoreSession()`）、`login()`、回调换取登录态（`completeLogin()`）、`goToHome()`、`goToLogin()`、OAuth 回调地址暂存与 `clearOAuthQueryFromUrl()`，并返回响应式的 `user` / `isAuthenticated`。`App.vue` 在 setup 中调用 `useAuth()`，`onLaunch` 先处理回调地址，否则调用 `void restoreSession()` 预热 `AbpStorage` 会话；拦截器在 `invoke` 内调用 `useAuth().restoreSession()`。首页不包含登录守卫；已登录时访问登录页仍会直接进入工作台。刷新页面后会从 `AbpStorage` 恢复 OAuth 会话。
 
@@ -242,6 +255,8 @@ apps/uni-app/
 │  │  ├─ index.ts                     # createI18n 实例（main.ts 安装、kernel 注入）
 │  │  ├─ zh-Hans.json                 # 简体中文文案（Ux 资源）
 │  │  └─ en.json                      # 英文文案（Ux 资源）
+│  ├─ components/
+│  │  └─ AbpBrandIcon.vue           # ABP 品牌图标组件（登录页 / 关于页共用）
 │  ├─ hooks/
 │  │  ├─ useAuth.ts                   # OAuth 会话恢复、登录、回调与页面跳转
 │  │  ├─ useNavbarBack.ts             # wd-navbar 子页返回按钮状态与 navigateBack
@@ -258,6 +273,7 @@ apps/uni-app/
 │  │  │  ├─ todo/index.vue            # 待办：仅显示当前页路径
 │  │  │  ├─ message/index.vue         # 消息：仅显示当前页路径
 │  │  │  ├─ mine/
+│  │  │  │  ├─ about/index.vue        # 关于：品牌图标、版本与技术栈
 │  │  │  │  ├─ index.vue              # Wot Cell 个人中心（资料 + 菜单 + 设置）
 │  │  │  │  └─ useMine.ts             # 个人中心展示、刷新、导航与清除缓存逻辑
 │  │  │  └─ mine/profile/
@@ -281,6 +297,8 @@ apps/uni-app/
 │  │  │  └─ useSettingsTimezone.ts    # 时区选项、加载与更新逻辑
 │  │  └─ public/login/index.vue       # SSO 登录页（普通页面，由“去登录”进入）
 │  ├─ static/abp-icons/mark.svg        # UnoCSS 本地 abp-icons 图标集
+│  ├─ static/brand/abp-icon.svg       # ABP 品牌图标矢量源
+│  ├─ static/brand/abp-icon.png       # ABP 品牌图标 512px 透明位图
 │  ├─ static/images/default-avatar.png # 本地设计的默认用户头像（浅灰底 + 中性人物剪影）
 │  ├─ static/tabbar/*.png             # 4 组原生 tabBar 图标（普通 / 选中）
 │  ├─ tabbar/config.ts                # tabBar 文案（vue-i18n t 取值）、颜色、路径与图标配置
@@ -647,7 +665,7 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（231 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（233 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
 - Vitest：45 个测试文件、132 个用例全部通过；主应用 5 个用例覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
 - H5、App、微信小程序生产构建均成功；

@@ -5,6 +5,7 @@ import { ABP_ENVIRONMENT, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
 import { useNavbarBack } from '@/hooks/useNavbarBack'
+import AbpBrandIcon from '@/components/AbpBrandIcon.vue'
 
 type LoginPhase = 'checking' | 'idle' | 'redirecting' | 'callback' | 'success' | 'error'
 
@@ -104,6 +105,17 @@ function formatError(error: unknown): string {
       @click-left="goBack"
     />
     <wd-card>
+      <wd-row align="middle" justify="center">
+        <abp-brand-icon :size="88" />
+      </wd-row>
+      <wd-gap />
+      <wd-row align="middle" justify="center">
+        <wd-text text="ABP" size="28px" bold color="var(--wot-text-main)" line-height="34px" />
+      </wd-row>
+      <wd-row align="middle" justify="center">
+        <wd-text text="LINGYUN ABP · uni-app" size="13px" color="var(--wot-text-secondary)" />
+      </wd-row>
+      <wd-gap />
       <view v-if="loggingIn">
         <wd-loading :text="loadingText" direction="horizontal" />
       </view>
