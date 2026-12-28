@@ -40,14 +40,17 @@ onShow(() => {
       @click-left="goBack"
     />
     <wd-cell-group border>
-      <wd-cell :title="t('profile.avatar')" is-link center>
-        <wd-avatar
-          :src="avatarUrl"
-          mode="aspectFit"
-          :size="40"
-          shape="round"
-          @error="handleAvatarError"
-        />
+      <wd-cell :title="t('profile.avatar')" center>
+        <wd-row align="middle" justify="end">
+          <wd-avatar
+            :src="avatarUrl"
+            mode="aspectFit"
+            :size="40"
+            shape="round"
+            @error="handleAvatarError"
+          />
+          <wd-icon name="right" custom-class="wd-cell__arrow-right" />
+        </wd-row>
       </wd-cell>
       <wd-cell :title="t('profile.userName')" :value="display(profile?.userName)" />
       <wd-cell :title="t('profile.email')" :value="display(profile?.email)" />

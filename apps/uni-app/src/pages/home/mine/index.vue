@@ -4,7 +4,7 @@ import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
 import { useProfile } from '@abp/account'
 import { AbpIconCell } from '@abp/components'
-import { ABP_SESSION_STATE, AbpTenantService, container } from '@abp/core'
+import { ABP_SESSION_STATE, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
 import defaultAvatar from '@img/default-avatar.png'
@@ -18,10 +18,9 @@ definePage({
 const toast = useToast()
 const { t } = useI18n()
 const session = container.resolve(ABP_SESSION_STATE)
-const tenantService = container.resolve(AbpTenantService)
 const { user: authUser, isAuthenticated: authenticated, goToLogin } = useAuth()
 const { avatarUrl, handleAvatarError, loadProfile } = useProfile(defaultAvatar)
-const resolvedTenantName = ref('')
+const tenant = session.getTenant$()
 
 function readProfileText(keys: readonly string[]): string {
   const profile = authUser.value?.profile as Record<string, unknown> | undefined
@@ -39,11 +38,6 @@ function readProfileText(keys: readonly string[]): string {
 
 const name = computed(() => readProfileText(['name', 'given_name']))
 const username = computed(() => readProfileText(['preferred_username', 'unique_name', 'username']))
-const tenantId = computed(() => readProfileText(['tenant_id', 'tenantid', 'tenantId']))
-const claimedTenantName = computed(() =>
-  readProfileText(['tenant_name', 'tenantname', 'tenantName']),
-)
-const tenantName = computed(() => claimedTenantName.value || resolvedTenantName.value)
 const displayName = computed(() => {
   if (!authenticated.value) {
     return t('mine.guest')
@@ -54,10 +48,10 @@ const secondaryText = computed(() => {
   if (!authenticated.value) {
     return ''
   }
-  if (tenantName.value && username.value) {
-    return `${tenantName.value} / ${username.value}`
+  if (tenant.value?.name && username.value) {
+    return `${tenant.value.name} / ${username.value}`
   }
-  return tenantName.value || username.value
+  return username.value
 })
 const cardAction = computed(() => (authenticated.value ? t('mine.profile') : t('mine.login')))
 
@@ -79,25 +73,6 @@ onShow(() => {
 onPullDownRefresh(() => {
   refreshProfile(true)
 })
-
-watch(
-  [authenticated, tenantId, claimedTenantName],
-  async ([isAuthenticated, currentTenantId, claimedName]) => {
-    resolvedTenantName.value = ''
-    if (!isAuthenticated || !currentTenantId || claimedName) {
-      return
-    }
-    try {
-      const result = await tenantService.findTenantById(currentTenantId)
-      if (isAuthenticated && tenantId.value === currentTenantId && result.success && result.name) {
-        resolvedTenantName.value = result.name
-      }
-    } catch {
-      // 租户名只用于资料展示，查询失败时仍展示用户名。
-    }
-  },
-  { immediate: true },
-)
 
 function handleProfileAction(): void {
   if (!authenticated.value) {
