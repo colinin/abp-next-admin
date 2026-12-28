@@ -157,6 +157,15 @@ export interface AbpChangePhoneNumberInput {
   code: string
 }
 
+export interface AbpSendChangeEmailCodeInput {
+  newEmail: string
+}
+
+export interface AbpChangeEmailInput {
+  newEmail: string
+  code: string
+}
+
 export interface AbpAuthenticatorDto {
   isAuthenticated: boolean
   sharedKey?: string

@@ -6,6 +6,7 @@ import type {
   AbpAuthenticatorDto,
   AbpAuthenticatorRecoveryCodeCountDto,
   AbpAuthenticatorRecoveryCodeDto,
+  AbpChangeEmailInput,
   AbpChangePasswordInput,
   AbpChangePhoneNumberInput,
   AbpConfirmEmailInput,
@@ -14,6 +15,7 @@ import type {
   AbpPagedResultDto,
   AbpProfileDto,
   AbpRemoteDownloadedFile,
+  AbpSendChangeEmailCodeInput,
   AbpSendChangePhoneNumberCodeInput,
   AbpSendEmailConfirmCodeDto,
   AbpTwoFactorEnabledDto,
@@ -92,6 +94,18 @@ export class AbpProfileService {
 
   public changePhoneNumber(input: AbpChangePhoneNumberInput): Promise<void> {
     return this.http.put<void>('/api/account/my-profile/change-phone-number', input, {
+      apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,
+    })
+  }
+
+  public sendChangeEmailCode(input: AbpSendChangeEmailCodeInput): Promise<void> {
+    return this.http.post<void>('/api/account/my-profile/send-email-change-code', input, {
+      apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,
+    })
+  }
+
+  public changeEmail(input: AbpChangeEmailInput): Promise<void> {
+    return this.http.put<void>('/api/account/my-profile/change-email', input, {
       apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,
     })
   }

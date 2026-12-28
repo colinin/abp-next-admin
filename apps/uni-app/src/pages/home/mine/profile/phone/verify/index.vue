@@ -45,9 +45,9 @@ onLoad((options) => {
       safe-area-inset-top
       @click-left="goBack"
     />
-    <wd-cell-group border>
+    <wd-cell-group border title-width="150">
       <wd-cell :title="t('profile.phoneNumber')" center>
-        <wd-input :model-value="state.phoneNumber" type="number" readonly compact align-right>
+        <wd-input :model-value="state.phoneNumber" type="number" readonly compact>
           <template #prefix>{{ dialCode }}</template>
         </wd-input>
       </wd-cell>
@@ -58,7 +58,6 @@ onLoad((options) => {
           :maxlength="6"
           :placeholder="t('profile.codePlaceholder')"
           compact
-          align-right
         >
           <template #suffix>
             <wd-button
@@ -76,17 +75,19 @@ onLoad((options) => {
       </wd-cell>
     </wd-cell-group>
     <wd-gap />
-    <wd-button
-      type="primary"
-      size="large"
-      round
-      block
-      :loading="submitting"
-      :disabled="submitting"
-      @click="submit"
-    >
-      {{ t('profile.confirmPhoneChange') }}
-    </wd-button>
+    <view class="m-2">
+      <wd-button
+        type="primary"
+        size="large"
+        round
+        block
+        :loading="submitting"
+        :disabled="submitting"
+        @click="submit"
+      >
+        {{ t('profile.confirmPhoneChange') }}
+      </wd-button>
+    </view>
     <wd-gap />
     <wd-toast />
   </view>

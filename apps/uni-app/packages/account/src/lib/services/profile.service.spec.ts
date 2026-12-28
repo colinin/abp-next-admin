@@ -28,6 +28,8 @@ describe('AbpProfileService', () => {
     await service.changeTwoFactorEnabled(input)
     await service.sendChangePhoneNumberCode(input)
     await service.changePhoneNumber(input)
+    await service.sendChangeEmailCode(input)
+    await service.changeEmail(input)
     await service.sendEmailConfirmLink(input)
     await service.confirmEmail(input)
     await service.getAuthenticator()
@@ -49,6 +51,7 @@ describe('AbpProfileService', () => {
     expect(post.mock.calls.map(([url]) => url)).toEqual([
       '/api/account/my-profile/change-password',
       '/api/account/my-profile/send-phone-number-change-code',
+      '/api/account/my-profile/send-email-change-code',
       '/api/account/my-profile/send-email-confirm-link',
       '/api/account/my-profile/verify-authenticator-code',
       '/api/account/my-profile/reset-authenticator',
@@ -58,6 +61,7 @@ describe('AbpProfileService', () => {
       '/api/account/my-profile',
       '/api/account/my-profile/change-two-factor',
       '/api/account/my-profile/change-phone-number',
+      '/api/account/my-profile/change-email',
       '/api/account/my-profile/confirm-email',
       '/api/account/my-profile/reset-recovery-code',
     ])
@@ -74,7 +78,7 @@ describe('AbpProfileService', () => {
         maxResultCount: 10,
       },
     })
-    expect(post.mock.calls[5]?.slice(1)).toEqual([
+    expect(post.mock.calls[6]?.slice(1)).toEqual([
       { name: 'file', filePath: '/tmp/avatar.png' },
       { apiName: 'AbpAccount', requestType: 'upload' },
     ])

@@ -112,9 +112,11 @@ pnpm dev:h5
 
 username 依次读取 `preferred_username` / `unique_name` / `username`。租户名依次读取 `tenant_name` / `tenantname` / `tenantName` claim；如果只有 `tenantid` 而没有租户名，会调用 `AbpTenantService.findTenantById` 补全，查询失败时仍展示用户名。游客点击卡片通过 `uni.navigateTo` 进入登录页；已登录卡片通过 `uni.navigateTo` 进入个人资料页 `/pages/home/mine/profile/index`。个人资料页不在路由白名单中，未登录时会按拦截器改写为登录页。
 
-个人资料页通过 `useProfile(defaultAvatar)` 读取资料与头像：优先使用 `AbpManageProfileState` 已缓存的 `profile.avatar`，不存在时才并行调用 `ABP_PROFILE.get()` 与 `ABP_PROFILE.getPicture()` 并写回状态。页面全部使用 Wot 组件：Cell 从上到下依次为头像、用户名、电子邮件、手机号码、姓氏、名称；头像 Cell 使用 `wd-row align="middle"` 包裹 40px 的 `wd-avatar` 与 `wd-icon-right`（沿用 `wd-cell__arrow-right` 样式），使箭头与头像垂直居中。`wd-navbar` 右上角“编辑”进入编辑态：`src/pages/home/mine/profile/useProfileEdit.ts` 管理表单、`Abp.ConfigState` 的两个设置（`Abp.Identity.User.IsUserNameUpdateEnabled`、`Abp.Identity.User.IsEmailUpdateEnabled` 分别控制用户名、电子邮件输入框的 `disabled` 状态）、保存与取消；保存时调用 `AbpProfileService.update()`，把返回的 `AbpProfileDto` 合并现有头像写回 `AbpManageProfileState`，页面随即显示新资料。 头像 Cell 可点击并通过同级 `useProfileAvatar.ts` 更换头像：`uni.chooseImage()` 选择图片后打开 `wd-img-cropper` 进行 1:1 裁剪（确认/取消按钮复用 `common.confirm` / `common.cancel`），裁剪确认后用返回的 `tempFilePath` 调用 `AbpProfileService.changePicture()` 上传；成功后 `loadProfile(true)` 刷新资料与头像缓存并提示“头像更新成功”，失败时提示“头像更新失败，请稍后重试”。
+个人资料页通过 `useProfile(defaultAvatar)` 读取资料与头像：优先使用 `AbpManageProfileState` 已缓存的 `profile.avatar`，不存在时才并行调用 `ABP_PROFILE.get()` 与 `ABP_PROFILE.getPicture()` 并写回状态。页面全部使用 Wot 组件：Cell 从上到下依次为头像、用户名、电子邮件、手机号码、姓氏、名称；头像 Cell 使用 `wd-row align="middle"` 包裹 40px 的 `wd-avatar` 与 `wd-icon-right`（沿用 `wd-cell__arrow-right` 样式），使箭头与头像垂直居中。`wd-navbar` 右上角“编辑”进入编辑态：`src/pages/home/mine/profile/useProfileEdit.ts` 管理表单、`Abp.ConfigState` 的 `Abp.Identity.User.IsUserNameUpdateEnabled` 控制用户名输入框的 `disabled` 状态，`Abp.Identity.User.IsEmailUpdateEnabled` 控制电子邮件 Cell 是否可跳转到更换邮件地址页；保存与取消；保存时调用 `AbpProfileService.update()`，`email` / `phoneNumber` 回传当前资料值，把返回的 `AbpProfileDto` 合并现有头像写回 `AbpManageProfileState`，页面随即显示新资料。 头像 Cell 可点击并通过同级 `useProfileAvatar.ts` 更换头像：`uni.chooseImage()` 选择图片后打开 `wd-img-cropper` 进行 1:1 裁剪（确认/取消按钮复用 `common.confirm` / `common.cancel`），裁剪确认后用返回的 `tempFilePath` 调用 `AbpProfileService.changePicture()` 上传；成功后 `loadProfile(true)` 刷新资料与头像缓存并提示“头像更新成功”，失败时提示“头像更新失败，请稍后重试”。
 
 手机号独立于个人资料编辑：`useProfileEdit` 的表单不包含手机号，编辑态只渲染用户名、电子邮件、姓氏、名称 4 个输入框，手机号 Cell 仅展示当前值；保存 `AbpProfileService.update()` 时仍回传当前 `phoneNumber`，避免 ABP `ProfileAppService.UpdateAsync` 清空已有手机号。显示态点击手机号 Cell 通过 `uni.navigateTo('/pages/home/mine/profile/phone/index')` 进入更换手机号页。该流程由 `phone/` 目录实现：`usePhoneChange.ts` 以模块级响应式草稿共享国家/地区与手机号；`phone/index.vue` 第一行为国家/地区 Cell（显示当前名称并打开 `phone/country/index.vue` 的 `wd-index-bar` + `wd-index-anchor` 字母索引页，选择后返回），第二行为手机号 `wd-input`，`#prefix` 显示所选区号（默认中国大陆 `+86`），点击“下一步”校验后把区号查询参数带到 `phone/verify/index.vue`；验证页第一行以只读 `wd-input` 显示手机号与区号，第二行验证码 `wd-input` 的 `#suffix` 为“获取验证码”按钮，`usePhoneVerification.ts` 调用 `AbpProfileService.sendChangePhoneNumberCode({ newPhoneNumber })` 成功后从 60 秒开始倒计时并禁用按钮，点击“确认更换”调用 `AbpProfileService.changePhoneNumber({ newPhoneNumber, code })`，成功后更新 `AbpManageProfileState.phoneNumber`、提示“手机号更换成功”并返回个人资料页；`newPhoneNumber` 为区号 + 去掉非数字字符的本地号码（如 `+8613800138000`）。国家/地区数据、拼音排序键与分组逻辑在 `countries.ts`：当前语言以 `zh` 开头时按 `nameZh` 的拼音排序并以拼音首字母分组，否则按 `nameEn` 排序并以英文首字母分组；索引页的分组随当前语言响应式变化。
+
+邮件地址独立于个人资料编辑：`useProfileEdit` 的表单不包含电子邮件，编辑态只渲染用户名、姓氏、名称 3 个输入框，电子邮件与手机号 Cell 仅展示当前值；保存 `AbpProfileService.update()` 时仍回传当前 `email` 与 `phoneNumber`。现有 `Abp.Identity.User.IsEmailUpdateEnabled` 设置继续生效：为 `false` 时资料页电子邮件 Cell 不显示跳转箭头，后端的发送与更换接口同样拒绝请求。显示态点击电子邮件 Cell 进入 `/pages/home/mine/profile/email/index`，该流程由 `email/index.vue` 与 `useEmailChange.ts` 实现：第一行为新邮件地址 `wd-input`，第二行为验证码 `wd-input`，其 `#suffix` 为“获取验证码”按钮；发送成功后按钮从 60 秒开始倒计时并禁用，修改邮件地址会清空验证码与倒计时。发送调用 `AbpProfileService.sendChangeEmailCode({ newEmail })`（`POST /api/account/my-profile/send-email-change-code`），确认更换调用 `AbpProfileService.changeEmail({ newEmail, code })`（`PUT /api/account/my-profile/change-email`），成功后更新 `AbpManageProfileState.email`、提示“邮件地址更换成功”并返回个人资料页。后端分别校验 `Abp.Identity.User.IsEmailUpdateEnabled` 与重复邮件地址，发送验证码时使用 `EmailAddressChange` TOTP 生成 6 位验证码并通过 `IAccountEmailSecurityCodeSender` 发送；邮件接口不使用 `SecurityTokenCache`，重复发送限流由发送接口已有机制处理。
 
 个人中心由 Wot 组件与 `@abp/components` 的 `AbpIconCell` 组成：顶部是未设置 `title` 的 `wd-cell-group` + `wd-cell`，使用 prefix 插槽放 `wd-avatar`，title / label 属性展示姓名与 `租户名 / username`，默认插槽展示“去登录 / 个人中心”并由 `is-link` 提供向右箭头；下面的菜单是三组同样不设置 `title` 的 `wd-cell-group`，菜单项使用 `AbpIconCell`（我的待办、消息中心；关于 ABP、清除本地会话；设置）。`AbpIconCell` 封装 `wd-cell` + 有色 `wd-icon`，颜色使用 Wot 语义变量：待办 / 设置为 `--wot-primary-6` 蓝色，消息为 `--wot-success-main` 绿色，关于为 `--wot-warning-main` 橙色，清除本地会话为 `--wot-danger-main` 红色，随 light / dark 主题自动适配。图标使用 Wot `wd-cell__prefix` 类，主题中的 `cellIconSpacingRight: '12px'` 增大图标与文本间距。其中“设置”通过 `uni.navigateTo('/pages/settings/index')` 跳转设置页，设置页在路由白名单中。组间使用 `wd-gap`，页面没有自定义 CSS 或 UnoCSS。
 
@@ -242,16 +244,19 @@ apps/uni-app/
 │  │  │  ├─ message/index.vue         # 消息：仅显示当前页路径
 │  │  │  ├─ mine/index.vue            # Wot Cell 个人中心（资料 + 菜单 + 设置）
 │  │  │  └─ mine/profile/
-│  │  │     ├─ index.vue              # 个人资料：查看/编辑（用户名、邮箱受设置控制）
+│  │  │     ├─ index.vue              # 个人资料：查看/编辑（用户名受设置控制，邮箱/手机号独立流程）
 │  │  │     ├─ useProfileAvatar.ts    # 选择图片、wd-img-cropper 裁剪与 changePicture 上传
 │  │  │     ├─ useProfileEdit.ts      # 编辑表单、设置校验、AbpProfileService.update 提交
-│  │  │     └─ phone/
-│  │  │        ├─ index.vue           # 更换手机号：国家/地区选择 + 手机号输入
-│  │  │        ├─ countries.ts        # 国家/地区、区号、拼音排序键与按语言分组
-│  │  │        ├─ usePhoneChange.ts   # 手机号流程响应式草稿状态
-│  │  │        ├─ usePhoneVerification.ts # 发送验证码、60 秒倒计时与更换提交
-│  │  │        ├─ country/index.vue   # 国家/地区字母索引选择页
-│  │  │        └─ verify/index.vue    # 验证手机号：手机号 + 验证码
+│  │  │     ├─ phone/
+│  │  │     │  ├─ index.vue           # 更换手机号：国家/地区选择 + 手机号输入
+│  │  │     │  ├─ countries.ts        # 国家/地区、区号、拼音排序键与按语言分组
+│  │  │     │  ├─ usePhoneChange.ts   # 手机号流程响应式草稿状态
+│  │  │     │  ├─ usePhoneVerification.ts # 发送验证码、60 秒倒计时与更换提交
+│  │  │     │  ├─ country/index.vue   # 国家/地区字母索引选择页
+│  │  │     │  └─ verify/index.vue    # 验证手机号：手机号 + 验证码
+│  │  │     └─ email/
+│  │  │        ├─ index.vue           # 更换邮件地址：新邮件地址 + 验证码
+│  │  │        └─ useEmailChange.ts   # 发送验证码、60 秒倒计时与更换提交
 │  │  ├─ settings/
 │  │  │  ├─ index.vue                 # 设置：单组 AbpIconCell（主题 + 语言）
 │  │  │  ├─ useSettingsTheme.ts       # 主题选项、picker 与确认弹窗逻辑
@@ -458,7 +463,7 @@ export const greetingModule = defineAbpModule({
 
 ## 账户模块（`@abp/account` pack）
 
-`packages/account` 合并 Angular `@abp/ng.account` / `@abp/ng.account.core` 的非 DOM 逻辑，并以 `aspnet-core/modules/account`（ABP 10.7）为准补齐接口，共覆盖 55 个 HTTP action，完整清单与服务方法见 [packages/account/README.md](./packages/account/README.md)。
+`packages/account` 合并 Angular `@abp/ng.account` / `@abp/ng.account.core` 的非 DOM 逻辑，并以 `aspnet-core/modules/account`（ABP 10.7）为准补齐接口，共覆盖 57 个 HTTP action，完整清单与服务方法见 [packages/account/README.md](./packages/account/README.md)。
 
 - 6 个 HTTP 代理：`AbpAccountService`（17）、`AbpProfileService`（18）、`AbpIdentityLinkUserService`（8）、`AbpMyClaimService`（2）、`AbpMySecurityLogService`（3）、`AbpIdentityUserPasskeyService`（7）；
 - 相比 Angular 11 proxy 补上 `verifyPasswordResetToken`、DynamicClaims refresh、全部 LINGYUN Account/Profile/LinkUser/Claim/SecurityLog/passkey action，并补齐 `IdentityUserDto` 的 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`；后端 C# proxy 缺失的 passkey 也按 HttpApi 源码纳入；
@@ -606,9 +611,9 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（213 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（215 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：42 个测试文件、121 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 55 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
+- Vitest：42 个测试文件、121 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
@@ -619,12 +624,13 @@ pnpm check
 - 启动本地化去重验证：刷新页面时默认会话只发出 1 次 `GET /api/abp/application-localization?cultureName=zh-Hans&onlyDynamics=false`；`abp.session.language=en` 时只发出 1 次 `?cultureName=en&onlyDynamics=false` 且页面标题为 `Settings`，控制台无报错；登录后的 `refreshAppState` 也只发出一次 localization 请求；
 - 新 Wot 登录页背景无自定义 CSS，点击“使用 SSO 登录”后进入本地认证中心，测试账号登录、回调、刷新会话恢复均通过；个人中心显示 `test1` 与“个人中心”，浏览器控制台无报错；
 - 配置与本地化刷新网络验证：应用启动发出 `GET /api/abp/application-localization?cultureName=zh-Hans&onlyDynamics=false`；SSO 回调成功后发出 `GET /api/abp/application-configuration?includeLocalizationResources=false`（并按其当前文化重新加载 localization），随后进入首页，控制台无报错；
-- wd-navbar / vue-i18n 集成验证：`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，所有 10 个页面各渲染 1 个 `wd-navbar` 且无 `.uni-page-head`；首页 / 待办 / 消息 / 我的标题来自 `t('tabbar.*')`，设置 / 个人资料 / 登录页标题分别为“设置”“个人资料”“SSO 登录”，更换手机号 / 选择国家/地区 / 验证手机号标题分别为“更换手机号”“选择国家/地区”“验证手机号”；设置与个人资料等子页的返回箭头可返回“我的”，游客登录页返回首页；调用 `setLanguage('en')` 后标题与 tabBar 同步切换为 `Home` / `Todo` / `Messages` / `Mine`，控制台无报错；单测覆盖 `t` / `t$` 与 `configState.localization` 动态 merge `AbpIdentity::UserName`；
+- wd-navbar / vue-i18n 集成验证：`pages.json` 的 `globalStyle.navigationStyle` 为 `custom`，所有 11 个页面各渲染 1 个 `wd-navbar` 且无 `.uni-page-head`；首页 / 待办 / 消息 / 我的标题来自 `t('tabbar.*')`，设置 / 个人资料 / 登录页标题分别为“设置”“个人资料”“SSO 登录”，更换手机号 / 选择国家/地区 / 验证手机号 / 更换邮件地址标题分别为“更换手机号”“选择国家/地区”“验证手机号”“更换邮件地址”；设置与个人资料等子页的返回箭头可返回“我的”，游客登录页返回首页；调用 `setLanguage('en')` 后标题与 tabBar 同步切换为 `Home` / `Todo` / `Messages` / `Mine`，控制台无报错；单测覆盖 `t` / `t$` 与 `configState.localization` 动态 merge `AbpIdentity::UserName`；
 - 已登录个人中心进入 `/pages/home/mine/profile/index`；网络记录验证状态为空时首次加载并行发起 `GET /api/account/my-profile` 与 `GET /api/account/my-profile/picture`，将资料与下载头像的 `tempFilePath` 合并写入 `AbpManageProfileState.profile`；个人中心已缓存头像后点击“个人中心”进入资料页不再发起资料请求；刷新页面使状态清空后会再次并行请求两个接口，资料与头像仍正确加载；个人资料页 6 个 Cell 依次为头像、用户名、电子邮件、手机号码、姓氏、名称，数据为 `test1` / `test1@abp.io` / 其余“未设置”；头像 Cell 右侧有 40×40 的 `wd-avatar` 与唯一 right 箭头，`test1` 无头像文件时回落默认头像，浅色 / 深色主题及 OAuth 会话恢复通过，控制台无报错；
-- 个人资料编辑验证：右上角“编辑”进入编辑态并渲染 4 个 `wd-input`（用户名、电子邮件、姓氏、名称），手机号 Cell 只展示当前号码且不是输入框；将 `Abp.Identity.User.IsUserNameUpdateEnabled` / `Abp.Identity.User.IsEmailUpdateEnabled` 动态设为 `False` 时用户名与电子邮件输入框禁用、其余字段仍可编辑；保存时调用 `AbpProfileService.update()`，payload 包含 `userName` / `email` / `phoneNumber` / `surname` / `name` / `concurrencyStamp`，返回后更新 `AbpManageProfileState`、退出编辑并显示“保存成功”与最新资料；
+- 个人资料编辑验证：右上角“编辑”进入编辑态并渲染 3 个 `wd-input`（用户名、姓氏、名称），电子邮件与手机号 Cell 只展示当前值且不是输入框；将 `Abp.Identity.User.IsUserNameUpdateEnabled` 动态设为 `False` 时用户名输入框禁用、其余字段仍可编辑；保存时调用 `AbpProfileService.update()`，payload 包含 `userName` / `email` / `phoneNumber` / `surname` / `name` / `concurrencyStamp`，其中 `email`、`phoneNumber` 回传当前资料值，返回后更新 `AbpManageProfileState`、退出编辑并显示“保存成功”与最新资料；
 - 头像变更验证：点击头像 Cell 调起 `uni.chooseImage`，确认后渲染 `wd-img-cropper`；裁剪确认向 `AbpProfileService.changePicture()` 传入 H5 `canvasToTempFilePath` 返回的 `data:image/png;base64,...` 路径（uni.uploadFile 的 urlToFile 支持 data URL），随后 `loadProfile(true)` 将新头像写入 `AbpManageProfileState`，页面头像 src 更新并显示“头像更新成功”；
 - 手机号独立设置验证（H5 无头浏览器，模拟资料状态与 `AbpProfileService`）：个人资料页 6 个 Cell 仍为头像、用户名、电子邮件、手机号码、姓氏、名称，手机号 Cell 带 right 箭头且点击进入 `/pages/home/mine/profile/phone/index`；更换手机号页默认国家/地区“中国大陆”与 `+86`，空手机号点击“下一步”提示“请输入手机号”且不跳转；点击国家/地区进入字母索引页（`wd-index-bar` 可见高度 385px、55 条国家/地区数据）；当前语言为 `zh-Hans` 时按 `nameZh` 拼音排序并显示拼音首字母索引（A/B/D/E/F/G/H/J/L/M/N/P/R/S/T/W/X/Y/Z，A 组首项为阿根廷、末项为奥地利），将语言切换为 `en-US` 后列表立即按 `nameEn` 排序并切换为英文首字母索引（A–Z 含 C/I/U/V），再切回 `zh-Hans` 恢复拼音顺序；选择“中国香港”返回后显示 `+852`；输入 `91234567` 进入验证页，第一行只读手机号与 `+852`、第二行验证码输入框 suffix 为“获取验证码”；点击发码调用 `sendChangePhoneNumberCode({ newPhoneNumber: '+85291234567' })`，按钮显示 `60s` 并在约 1.3 秒后变为 `59s` 且处于禁用态；空验证码被拦截；输入 `123456` 点击“确认更换”调用 `changePhoneNumber({ newPhoneNumber: '+85291234567', code: '123456' })`，成功后 `AbpManageProfileState.phoneNumber` 更新为 `+85291234567`、提示“手机号更换成功”并返回个人资料页显示新号码；重新编辑资料保存时 payload 仍携带该手机号；整页刷新验证页时从 `dialCode` / `phoneNumber` 查询参数恢复 `+86` 与 `13800138000`；浏览器控制台无报错；
-- `@abp/account` 共 6 个代理、55 个 action（17 + 18 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
+- 邮件地址独立设置验证（H5 无头浏览器，模拟资料状态与 `AbpProfileService`）：`Abp.Identity.User.IsEmailUpdateEnabled` 为 `true` 时个人资料页电子邮件 Cell 带 right 箭头并点击进入 `/pages/home/mine/profile/email/index`，为 `false` 时箭头消失（当前本地后端配置为 `false`，验证时在浏览器注入该设置）；更换邮件地址页标题为“更换邮件地址”，渲染 2 个 `wd-input`（新邮件地址 text、验证码 number），验证码 suffix 为“获取验证码”；空邮件地址与格式错误分别提示“电子邮件不能为空”“邮件地址格式不正确”，均不调用接口；输入 `new-test1@abp.io` 发送验证码调用 `sendChangeEmailCode({ newEmail: 'new-test1@abp.io' })`，按钮显示 `60s` 并在约 1.3 秒后变为 `59s` 且禁用；空验证码被拦截；输入 `123456` 点击“确认更换”调用 `changeEmail({ newEmail: 'new-test1@abp.io', code: '123456' })`，成功后 `AbpManageProfileState.email` 更新、提示“邮件地址更换成功”并返回个人资料页显示新邮件地址；重新编辑资料保存时 payload 仍携带新 `email` 与当前 `phoneNumber`；浏览器控制台无报错；
+- `@abp/account` 共 6 个代理、57 个 action（17 + 20 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
 - `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 42 个单元测试文件。
 
 ## 已知边界

@@ -25,6 +25,13 @@ function goToChangePhone(): void {
   void uni.navigateTo({ url: '/pages/home/mine/profile/phone/index' })
 }
 
+function goToChangeEmail(): void {
+  if (!canEditEmail.value) {
+    return
+  }
+  void uni.navigateTo({ url: '/pages/home/mine/profile/email/index' })
+}
+
 function display(value?: string): string {
   if (value?.trim()) {
     return value.trim()
@@ -84,14 +91,19 @@ onShow(() => {
         </wd-row>
       </wd-cell>
       <template v-if="!editing">
-        <wd-cell :title="t('profile.userName')" :value="display(profile?.userName)" />
-        <wd-cell :title="t('profile.email')" :value="display(profile?.email)" />
+        <wd-cell
+          :title="t('profile.email')"
+          :value="display(profile?.email)"
+          :is-link="canEditEmail"
+          @click="goToChangeEmail"
+        />
         <wd-cell
           :title="t('profile.phoneNumber')"
           :value="display(profile?.phoneNumber)"
           is-link
           @click="goToChangePhone"
         />
+        <wd-cell :title="t('profile.userName')" :value="display(profile?.userName)" />
         <wd-cell :title="t('profile.surname')" :value="display(profile?.surname)" />
         <wd-cell :title="t('profile.name')" :value="display(profile?.name)" />
       </template>
@@ -105,10 +117,6 @@ onShow(() => {
             clearable
           />
         </wd-cell>
-        <wd-cell :title="t('profile.email')" center>
-          <wd-input v-model="form.email" :disabled="!canEditEmail" compact align-right clearable />
-        </wd-cell>
-        <wd-cell :title="t('profile.phoneNumber')" :value="display(profile?.phoneNumber)" />
         <wd-cell :title="t('profile.surname')" center>
           <wd-input v-model="form.surname" compact align-right clearable />
         </wd-cell>

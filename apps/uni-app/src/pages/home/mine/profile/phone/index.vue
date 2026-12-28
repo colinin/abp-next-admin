@@ -60,9 +60,11 @@ function goToVerify(): void {
       </wd-cell>
     </wd-cell-group>
     <wd-gap />
-    <wd-button type="primary" size="large" round block @click="goToVerify">
-      {{ t('profile.next') }}
-    </wd-button>
+    <view class="m-2">
+      <wd-button type="primary" size="large" round block @click="goToVerify">
+        {{ t('profile.next') }}
+      </wd-button>
+    </view>
     <wd-gap />
     <wd-toast />
   </view>
