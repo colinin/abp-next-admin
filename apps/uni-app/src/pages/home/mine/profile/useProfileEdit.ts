@@ -7,7 +7,6 @@ import { useI18n } from '@abp/i18n'
 interface ProfileEditForm {
   userName: string
   email: string
-  phoneNumber: string
   surname: string
   name: string
   concurrencyStamp?: string
@@ -30,7 +29,6 @@ export function useProfileEdit() {
   const form = reactive<ProfileEditForm>({
     userName: '',
     email: '',
-    phoneNumber: '',
     surname: '',
     name: '',
     concurrencyStamp: undefined,
@@ -51,7 +49,6 @@ export function useProfileEdit() {
     }
     form.userName = profile.userName ?? ''
     form.email = profile.email ?? ''
-    form.phoneNumber = profile.phoneNumber ?? ''
     form.surname = profile.surname ?? ''
     form.name = profile.name ?? ''
     form.concurrencyStamp = profile.concurrencyStamp
@@ -84,7 +81,7 @@ export function useProfileEdit() {
       const updated = await profileService.update({
         userName,
         email: optionalValue(email),
-        phoneNumber: optionalValue(form.phoneNumber),
+        phoneNumber: manageProfileState.getProfile()?.phoneNumber,
         surname: optionalValue(form.surname),
         name: optionalValue(form.name),
         concurrencyStamp: form.concurrencyStamp,
