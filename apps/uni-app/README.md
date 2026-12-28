@@ -29,7 +29,7 @@ ABP 图标以 LINGYUN ABP 的首字母 **L** 为主体：暖白色圆角笔画�
 | 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析                                                                                                                                                                          |
 | 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packages` 输出 `packages/account/dist`、`packages/components/dist`、`packages/core/dist`、`packages/oauth/dist`、`packages/platform/dist`、`packages/setting-management/dist`、`packages/theme/dist` 与 `packages/i18n/dist`；单测放在 `src/lib/**/*.spec.ts`；包文档与根文档分开维护 |
 
-当前有八个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC，`packages/platform` 提供 ABP Platform 的 HTTP 代理，`packages/setting-management` 提供设置管理（时区）HTTP 代理，`packages/theme` 提供 Wot 主题变量、系统主题监听与原生主题同步，`packages/i18n` 提供 `vue-i18n` 实例注入与 ABP 配置本地化适配。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`、`./setting-management`、`./platform`、`./i18n`、`./theme`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
+当前有八个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC，`packages/platform` 提供 ABP Platform 的 HTTP 代理，`packages/setting-management` 提供设置管理（时区）HTTP 代理，`packages/theme` 提供 Wot 主题变量、系统主题监听、原生主题同步与视口缩放组合式函数，`packages/i18n` 提供 `vue-i18n` 实例注入与 ABP 配置本地化适配。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`、`./setting-management`、`./platform`、`./i18n`、`./theme`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
 
 ### 工程配置
 
@@ -155,7 +155,7 @@ App 端使用 `plus.downloader.createDownload` 将包下载到 `_doc/`，监听 
 
 APK 自更新依赖 Android 的 `INSTALL_PACKAGES` / `REQUEST_INSTALL_PACKAGES` 权限；DCloud 云打包除 Google Play 渠道外默认包含这两个权限，Google Play 等禁止应用内自更新的渠道需要改用应用商店更新。
 
-`AbpUpdatePrompt` 是纯展示组件：接收 `rocketImage`、`version`、`title`、`notes`、`downloading`、`progress`、`forceUpdate`、`upgradeText`、`cancelText`、`downloadingText` 等 props，插图路径由调用方传入（关于页使用 `/static/images/update/rocket.png`）；“立即升级”按钮触发 `upgrade` 事件，“下次再说”按钮触发 `cancel` 事件，关于页监听 `upgrade` 执行下载与安装，监听 `cancel` 关闭普通更新弹窗。`version` 与 `title` 显示在橙黄色火箭头部，`notes` 直接传递后端返回的富文本 HTML，由 `rich-text` 渲染；`downloading` 为 true 时两个按钮都替换为下载进度状态。`forceUpdate` 为 true 时隐藏“下次再说”按钮；关于页同时把 `wd-popup` 的 `close-on-click-modal` 设为 false，实现强制更新。组件不包含关闭按钮，普通更新可点击遮罩或“下次再说”关闭，弹窗外层由关于页的 `wd-popup` 负责；火箭发射头图使用 warning 主题色渐变与云朵不规则收口，火箭插画重新设计为静态图（无动画），按钮和进度使用 Wot warning 主题组件。
+`AbpUpdatePrompt` 是纯展示组件：接收 `rocketImage`、`version`、`title`、`notes`、`downloading`、`progress`、`forceUpdate`、`upgradeText`、`cancelText`、`downloadingText` 等 props，插图路径由调用方传入（关于页使用 `/static/images/update/rocket.png`）；“立即升级”按钮触发 `upgrade` 事件，“下次再说”按钮触发 `cancel` 事件，关于页监听 `upgrade` 执行下载与安装，监听 `cancel` 关闭普通更新弹窗。`version` 与 `title` 显示在橙黄色火箭头部，`notes` 直接传递后端返回的富文本 HTML，由 `rich-text` 渲染；`downloading` 为 true 时两个按钮都替换为下载进度状态。`forceUpdate` 为 true 时隐藏“下次再说”按钮；关于页同时把 `wd-popup` 的 `close-on-click-modal` 设为 false，实现强制更新。组件不包含关闭按钮，普通更新可点击遮罩或“下次再说”关闭，弹窗外层由关于页的 `wd-popup` 负责；火箭发射头图使用 warning 主题色渐变与云朵不规则收口，火箭插画重新设计为静态图（无动画），按钮和进度使用 Wot warning 主题组件。组件通过 `@abp/theme` 的 `useViewportScale(options)` 按窗口宽高整体缩放：手机横屏或可用高度不足时按比例缩小，短边不小于 600px 的平板最高放大到 1.5 倍；组合式函数在挂载时监听 `uni.onWindowResize`，卸载时取消监听。
 
 `src/hooks/useAuth.ts` 导出 `useAuth()` 组合式函数，集中封装 OAuth 服务解析、会话恢复（`restoreSession()`）、`login()`、回调换取登录态（`completeLogin()`）、`goToHome()`、`goToLogin()`、OAuth 回调地址暂存与 `clearOAuthQueryFromUrl()`，并返回响应式的 `user` / `isAuthenticated`。`App.vue` 在 setup 中调用 `useAuth()`，`onLaunch` 先处理回调地址，否则调用 `void restoreSession()` 预热 `AbpStorage` 会话；拦截器在 `invoke` 内调用 `useAuth().restoreSession()`。首页不包含登录守卫；已登录时访问登录页仍会直接进入工作台。刷新页面后会从 `AbpStorage` 恢复 OAuth 会话。
 
@@ -269,7 +269,7 @@ apps/uni-app/
 │  │  ├─ AbpBrandIcon/
 │  │  │  └─ AbpBrandIcon.vue           # ABP 品牌图标组件（登录页 / 关于页共用）
 │  │  └─ AbpUpdatePrompt/
-│  │     └─ AbpUpdatePrompt.vue        # 更新提示：斜向火箭、版本说明、升级按钮与下载进度
+│  │     └─ AbpUpdatePrompt.vue        # 更新提示：静态火箭、版本说明、横屏/平板缩放与下载进度
 │  ├─ hooks/
 │  │  ├─ useAuth.ts                   # OAuth 会话恢复、登录、回调与页面跳转
 │  │  ├─ useNavbarBack.ts             # wd-navbar 子页返回按钮状态与 navigateBack
@@ -410,7 +410,7 @@ apps/uni-app/
 │  │        ├─ providers/             # provideAbpI18n(i18n)
 │  │        ├─ tokens/                # ABP_I18N / ABP_I18N_INSTANCE
 │  │        └─ composables/           # useI18n
-│  └─ theme/                          # @abp/theme（Wot 主题变量、偏好状态与原生同步）
+│  └─ theme/                          # @abp/theme（Wot 主题变量、偏好状态、原生同步与视口缩放）
 │     ├─ package.json / tsconfig.json / README.md
 │     ├─ dist/                        # tsc 构建产物（已忽略）
 │     └─ src/
@@ -418,7 +418,7 @@ apps/uni-app/
 │        └─ lib/
 │           ├─ models/                # ThemeMode / ThemePreference
 │           ├─ styles/                # light / dark ConfigProviderThemeVars 与 native 颜色
-│           ├─ composables/           # useTheme（App.ku 根订阅）与 useThemePreference
+│           ├─ composables/           # useTheme、useThemePreference 与 useViewportScale
 │           ├─ tokens/                # ABP_THEME
 │           ├─ providers/             # provideAbpTheme（useFactory 注册唯一 store）
 │           └─ theme-store.ts         # createThemeStore 闭包状态、监听与原生同步
@@ -712,7 +712,7 @@ pnpm check
 - Oxfmt 格式检查通过；
 - Oxlint 0 warning / 0 error（276 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：61 个测试文件、168 个用例全部通过；主应用 26 个用例中 5 个覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序，9 个覆盖更新包 level / URL 交叉校验、相对 URL 拼接与文件名生成，7 个覆盖 App 下载进度、下载失败、APK / WGT 安装与重启行为，5 个覆盖 H5 `uni.downloadFile` 下载进度、失败处理与浏览器保存；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；`@abp/platform` 的 13 个测试文件、15 个用例按服务覆盖 73 个 HTTP action 的路径 / 参数 / 上传下载，并验证 Provider 的模块、Token 与服务单例；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
+- Vitest：62 个测试文件、171 个用例全部通过；主应用 26 个用例中 5 个覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序，9 个覆盖更新包 level / URL 交叉校验、相对 URL 拼接与文件名生成，7 个覆盖 App 下载进度、下载失败、APK / WGT 安装与重启行为，5 个覆盖 H5 `uni.downloadFile` 下载进度、失败处理与浏览器保存；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；`@abp/platform` 的 13 个测试文件、15 个用例按服务覆盖 73 个 HTTP action 的路径 / 参数 / 上传下载，并验证 Provider 的模块、Token 与服务单例；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 6 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离、`provideAbpTheme()` 单例注册，以及 `useViewportScale()` 的手机 / 平板缩放、窗口尺寸监听与卸载清理；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
@@ -731,7 +731,7 @@ pnpm check
 - 邮件地址独立设置验证（H5 无头浏览器，模拟资料状态与 `AbpProfileService`）：`Abp.Identity.User.IsEmailUpdateEnabled` 为 `true` 时个人资料页电子邮件 Cell 带 right 箭头并点击进入 `/pages/home/mine/profile/email/index`，为 `false` 时箭头消失（当前本地后端配置为 `false`，验证时在浏览器注入该设置）；更换邮件地址页标题为“更换邮件地址”，渲染 2 个 `wd-input`（新邮件地址 text、验证码 number），验证码 suffix 为“获取验证码”；空邮件地址与格式错误分别提示“电子邮件不能为空”“邮件地址格式不正确”，均不调用接口；输入 `new-test1@abp.io` 发送验证码调用 `sendChangeEmailCode({ newEmail: 'new-test1@abp.io' })`，按钮显示 `60s` 并在约 1.3 秒后变为 `59s` 且禁用；空验证码被拦截；输入 `123456` 点击“确认更换”调用 `changeEmail({ newEmail: 'new-test1@abp.io', code: '123456' })`，成功后 `AbpManageProfileState.email` 更新、提示“邮件地址更换成功”并返回个人资料页显示新邮件地址；重新编辑资料保存时 payload 仍携带新 `email` 与当前 `phoneNumber`；浏览器控制台无报错；
 - HTTP 异常传播真实验证：使用 `test1` 交互式 SSO 登录后，在同一分钟内向同一新邮箱连续调用两次 `AbpProfileService.sendChangeEmailCode`；第一次成功，第二次后端返回 `_AbpWrapResult: true`、限流 code `01101`、message“请勿重复发送邮件,在 60 秒 后再试!”与 `Retry-After: 60` 等响应头，调用方捕获到原实例 `AbpBusinessError`（`response.statusCode=200`、`errorData.PolicyName=SendEmailCode`、`errorData.RetryAfterSeconds=59`），`AbpHttpErrorReporterService.lastError` 与捕获对象为同一实例；回归测试覆盖普通拦截器异常、`AbpBusinessError`（含限流载荷）与 `AbpRemoteError`（429）的原样传播；
 - `@abp/account` 共 6 个代理、57 个 action（17 + 20 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
-- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 61 个单元测试文件。
+- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 62 个单元测试文件。
 
 ## 已知边界
 

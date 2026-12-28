@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import {
+  DEFAULT_VIEWPORT_SCALE_MAX_SCALE,
+  DEFAULT_VIEWPORT_SCALE_TABLET_MIN_SIDE,
+  DEFAULT_VIEWPORT_SCALE_VERTICAL_GUTTER,
+  useViewportScale,
+} from '@abp/theme'
 
 interface AbpUpdatePromptProps {
   rocketImage: string
@@ -29,6 +35,16 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
+/** 更新提示弹窗的设计基准高度（px），用于横屏与平板缩放计算。 */
+const UPDATE_PROMPT_REFERENCE_HEIGHT = 540
+
+const { scale: promptScale } = useViewportScale({
+  referenceHeight: UPDATE_PROMPT_REFERENCE_HEIGHT,
+  verticalGutter: DEFAULT_VIEWPORT_SCALE_VERTICAL_GUTTER,
+  tabletMinSide: DEFAULT_VIEWPORT_SCALE_TABLET_MIN_SIDE,
+  maxScale: DEFAULT_VIEWPORT_SCALE_MAX_SCALE,
+})
+
 const versionText = computed(() => {
   const value = props.version.trim()
   return value ? `V${value.replace(/^v/i, '')}` : ''
@@ -57,7 +73,7 @@ function handleCancel(): void {
 </script>
 
 <template>
-  <view class="abp-update-prompt">
+  <view class="abp-update-prompt" :style="{ transform: `scale(${promptScale})` }">
     <view class="abp-update-prompt__card">
       <view class="abp-update-prompt__hero">
         <view class="abp-update-prompt__glow" aria-hidden="true"></view>
@@ -129,6 +145,7 @@ function handleCancel(): void {
 .abp-update-prompt {
   --wot-progress-bar-height: 8px;
   position: relative;
+  transform-origin: center center;
   box-sizing: border-box;
   width: 320px;
   max-width: calc(100vw - 56px);
