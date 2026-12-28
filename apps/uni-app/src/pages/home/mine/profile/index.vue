@@ -5,11 +5,18 @@ import { useProfile } from '@abp/account'
 import { useI18n } from '@abp/i18n'
 import { useNavbarBack } from '@/hooks/useNavbarBack'
 import defaultAvatar from '@img/default-avatar.png'
+import { useProfileEdit } from './useProfileEdit'
 
 const toast = useToast()
 const { t } = useI18n()
 const { canGoBack, goBack } = useNavbarBack()
 const { profile, loading, avatarUrl, loadProfile, handleAvatarError } = useProfile(defaultAvatar)
+const { editing, saving, form, canEditUserName, canEditEmail, startEdit, cancelEdit, saveEdit } =
+  useProfileEdit()
+
+function beginEdit(): void {
+  startEdit(profile.value)
+}
 
 function display(value?: string): string {
   if (value?.trim()) {
@@ -38,7 +45,19 @@ onShow(() => {
       :left-arrow="canGoBack"
       safe-area-inset-top
       @click-left="goBack"
-    />
+    >
+      <template #right>
+        <wd-button
+          v-if="!editing"
+          :disabled="!profile"
+          icon="edit"
+          size="small"
+          :text="t('profile.edit')"
+          variant="plain"
+          @click="beginEdit"
+        />
+      </template>
+    </wd-navbar>
     <wd-cell-group border>
       <wd-cell :title="t('profile.avatar')" center>
         <wd-row align="middle" justify="end">
@@ -52,12 +71,64 @@ onShow(() => {
           <wd-icon name="right" custom-class="wd-cell__arrow-right" />
         </wd-row>
       </wd-cell>
-      <wd-cell :title="t('profile.userName')" :value="display(profile?.userName)" />
-      <wd-cell :title="t('profile.email')" :value="display(profile?.email)" />
-      <wd-cell :title="t('profile.phoneNumber')" :value="display(profile?.phoneNumber)" />
-      <wd-cell :title="t('profile.surname')" :value="display(profile?.surname)" />
-      <wd-cell :title="t('profile.name')" :value="display(profile?.name)" />
+      <template v-if="!editing">
+        <wd-cell :title="t('profile.userName')" :value="display(profile?.userName)" />
+        <wd-cell :title="t('profile.email')" :value="display(profile?.email)" />
+        <wd-cell :title="t('profile.phoneNumber')" :value="display(profile?.phoneNumber)" />
+        <wd-cell :title="t('profile.surname')" :value="display(profile?.surname)" />
+        <wd-cell :title="t('profile.name')" :value="display(profile?.name)" />
+      </template>
+      <template v-else>
+        <wd-cell :title="t('profile.userName')" center>
+          <wd-input
+            v-model="form.userName"
+            :disabled="!canEditUserName"
+            compact
+            align-right
+            clearable
+          />
+        </wd-cell>
+        <wd-cell :title="t('profile.email')" center>
+          <wd-input v-model="form.email" :disabled="!canEditEmail" compact align-right clearable />
+        </wd-cell>
+        <wd-cell :title="t('profile.phoneNumber')" center>
+          <wd-input v-model="form.phoneNumber" type="tel" compact align-right clearable />
+        </wd-cell>
+        <wd-cell :title="t('profile.surname')" center>
+          <wd-input v-model="form.surname" compact align-right clearable />
+        </wd-cell>
+        <wd-cell :title="t('profile.name')" center>
+          <wd-input v-model="form.name" compact align-right clearable />
+        </wd-cell>
+      </template>
     </wd-cell-group>
+
+    <view v-if="editing" class="m-2">
+      <wd-gap />
+      <wd-button
+        type="primary"
+        size="large"
+        round
+        block
+        :loading="saving"
+        :disabled="saving"
+        @click="saveEdit"
+      >
+        {{ t('profile.save') }}
+      </wd-button>
+      <wd-gap />
+      <wd-button
+        size="large"
+        round block
+        :disabled="saving"
+        type="warning"
+        variant="plain"
+        @click="cancelEdit"
+      >
+        {{ t('common.cancel') }}
+      </wd-button>
+      <wd-gap />
+    </view>
 
     <wd-toast />
   </view>
