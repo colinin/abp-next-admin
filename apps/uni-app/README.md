@@ -1,6 +1,6 @@
 # ABP
 
-`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packages/*` 是独立编译的包，当前包含 `packages/account`（`@abp/account`）、`packages/components`（`@abp/components`）、`packages/core`（`@abp/core`）、`packages/oauth`（`@abp/oauth`）、`packages/setting-management`（`@abp/setting-management`）、`packages/theme`（`@abp/theme`）与 `packages/i18n`（`@abp/i18n`）。宿主提供基于 OIDC Authorization Code + PKCE 的 SSO 登录页、路由守卫与 Wot UI 主题系统。
+`ABP` 是一个按 **pack 化风格**组织的 uni-app monorepo：根目录是 H5 / App / 微信小程序共用的应用宿主，`packages/*` 是独立编译的包，当前包含 `packages/account`（`@abp/account`）、`packages/components`（`@abp/components`）、`packages/core`（`@abp/core`）、`packages/oauth`（`@abp/oauth`）、`packages/platform`（`@abp/platform`）、`packages/setting-management`（`@abp/setting-management`）、`packages/theme`（`@abp/theme`）与 `packages/i18n`（`@abp/i18n`）。宿主提供基于 OIDC Authorization Code + PKCE 的 SSO 登录页、路由守卫与 Wot UI 主题系统。
 
 ![Wot UI SSO 登录页浅色主题](./docs/preview-login-light.png)
 
@@ -14,22 +14,22 @@ ABP 图标以 LINGYUN ABP 的首字母 **L** 为主体：暖白色圆角笔画�
 
 - 矢量源：`src/static/brand/abp-icon.svg`
 - 512px 透明位图：`src/static/brand/abp-icon.png`
-- 宿主复用组件：`src/components/AbpBrandIcon.vue`，通过 `size` 控制尺寸，例如 `<AbpBrandIcon :size="88" />`；当前已用于 SSO 登录页与关于页。
+- 宿主复用组件：`src/components/AbpBrandIcon/AbpBrandIcon.vue`，通过 `size` 控制尺寸，例如 `<AbpBrandIcon :size="88" />`；当前已用于 SSO 登录页与关于页。宿主组件按组件名分目录存放，例如 `src/components/AbpUpdatePrompt/AbpUpdatePrompt.vue`。
 
 ## 工程约定
 
 ### 包组织风格
 
-| 约定                                                                                                                                   | 在本工程中的落地                                                                                                                                                                                                                                                    |
-| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 根工作区以 `packages/*` 组织独立包                                                                                                     | `pnpm-workspace.yaml` 只登记 `packages/*`，根包是 `abp`                                                                                                                                                                                                             |
-| 包使用 `@abp/<capability>` 或 `@abp/ng.<capability>` 命名                                                                              | `@abp/account`、`@abp/components`、`@abp/core`、独立 OAuth 模块 `@abp/oauth`、设置管理模块 `@abp/setting-management`、主题模块 `@abp/theme` 与国际化模块 `@abp/i18n`                                                                                                |
-| 包的 `package.json` 描述完整的 npm 元信息：`name`、`version`、`license`、`repository.directory`、`keywords`、`main` / `types`、`files` | `packages/account`、`packages/components`、`packages/core`、`packages/oauth`、`packages/setting-management`、`packages/theme` 与 `packages/i18n` 都使用相同结构，并各自维护 `README.md`                                                                             |
-| 源码以 `src/public-api.ts` 作为唯一出口，实现按职责放在 `src/lib/*`                                                                    | 每个 pack 的 `src/public-api.ts` 重导出自身 `lib/*`，OAuth 通过 `@abp/core` 复用容器与存储                                                                                                                                                                          |
-| 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析                                                                                                                                                |
-| 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packages` 输出 `packages/account/dist`、`packages/components/dist`、`packages/core/dist`、`packages/oauth/dist`、`packages/setting-management/dist`、`packages/theme/dist` 与 `packages/i18n/dist`；单测放在 `src/lib/**/*.spec.ts`；包文档与根文档分开维护 |
+| 约定                                                                                                                                   | 在本工程中的落地                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 根工作区以 `packages/*` 组织独立包                                                                                                     | `pnpm-workspace.yaml` 只登记 `packages/*`，根包是 `abp`                                                                                                                                                                                                                                       |
+| 包使用 `@abp/<capability>` 或 `@abp/ng.<capability>` 命名                                                                              | `@abp/account`、`@abp/components`、`@abp/core`、独立 OAuth 模块 `@abp/oauth`、Platform 模块 `@abp/platform`、设置管理模块 `@abp/setting-management`、主题模块 `@abp/theme` 与国际化模块 `@abp/i18n`                                                                                           |
+| 包的 `package.json` 描述完整的 npm 元信息：`name`、`version`、`license`、`repository.directory`、`keywords`、`main` / `types`、`files` | `packages/account`、`packages/components`、`packages/core`、`packages/oauth`、`packages/platform`、`packages/setting-management`、`packages/theme` 与 `packages/i18n` 都使用相同结构，并各自维护 `README.md`                                                                                  |
+| 源码以 `src/public-api.ts` 作为唯一出口，实现按职责放在 `src/lib/*`                                                                    | 每个 pack 的 `src/public-api.ts` 重导出自身 `lib/*`，OAuth 通过 `@abp/core` 复用容器与存储                                                                                                                                                                                                    |
+| 用 provider 工厂函数组合能力，调用方只接触公开 Token 与服务契约                                                                        | `provideAbpCore()`、`provideAbpOAuth()`、`defineAbpModule()`、`createAbpApp()` 组合能力；业务通过 `ABP_*` Token 解析                                                                                                                                                                          |
+| 每个 pack 单独构建、可独立阅读和测试                                                                                                   | `tsc -b packages` 输出 `packages/account/dist`、`packages/components/dist`、`packages/core/dist`、`packages/oauth/dist`、`packages/platform/dist`、`packages/setting-management/dist`、`packages/theme/dist` 与 `packages/i18n/dist`；单测放在 `src/lib/**/*.spec.ts`；包文档与根文档分开维护 |
 
-当前有七个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC，`packages/setting-management` 提供设置管理（时区）HTTP 代理，`packages/theme` 提供 Wot 主题变量、系统主题监听与原生主题同步，`packages/i18n` 提供 `vue-i18n` 实例注入与 ABP 配置本地化适配。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`、`./setting-management`、`./i18n`、`./theme`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
+当前有八个 pack：`packages/account` 提供账户 HTTP 代理与 account-core 无 DOM 服务，`packages/components` 提供可复用的 Wot UI 组件，`packages/core` 提供基础设施，依赖 core 的 `packages/oauth` 提供 OAuth / OIDC，`packages/platform` 提供 ABP Platform 的 HTTP 代理，`packages/setting-management` 提供设置管理（时区）HTTP 代理，`packages/theme` 提供 Wot 主题变量、系统主题监听与原生主题同步，`packages/i18n` 提供 `vue-i18n` 实例注入与 ABP 配置本地化适配。`packages/tsconfig.json` 的 `references` 依次为 `./components`、`./core`、`./oauth`、`./account`、`./setting-management`、`./platform`、`./i18n`、`./theme`。Vite 的别名扫描会自动发现 `packages/*` 中的新包。
 
 ### 工程配置
 
@@ -104,7 +104,7 @@ pnpm dev:h5
 - `/pages/home/todo/index`
 - `/pages/home/message/index`
 - `/pages/home/mine/index`
-- `/pages/home/mine/about/index`
+- `/pages/public/about/index`
 - `/pages/settings/index`
 - `/pages/public/login/index`（登录页自身，避免未登录时重定向循环）
 
@@ -145,7 +145,9 @@ username 依次读取 `preferred_username` / `unique_name` / `username`。租户
 
 个人中心业务逻辑已拆分到 `src/pages/home/mine/useMine.ts`。点击“清除缓存”会先用 Wot `useDialog` 弹出确认框；取消或关闭弹窗不会修改数据，确认后通过 `container.resolveAll(ABP_STORAGE)` 取得全部存储实例并逐个调用 `clear()`，清理 OAuth user/state、`abp.session`、`abpTimezone`、`abp.theme` 等本地数据，成功后提示“本地缓存已清除”；失败时提示 `mine.clearCacheFailed`。
 
-“关于”入口通过 `uni.navigateTo` 进入 `/pages/home/mine/about/index`，该页面展示 104px 品牌图标、`ABP` / `LINGYUN ABP · uni-app` 标识，以及版本、框架、核心和平台信息；关于页已加入路由白名单，游客也可访问。
+“关于”入口通过 `uni.navigateTo` 进入 `/pages/public/about/index`，该页面展示 104px 品牌图标、`ABP` / `LINGYUN ABP · uni-app` 标识，以及检查更新、版本、框架、核心和平台信息；关于页已加入路由白名单，游客也可访问。点击“检查更新”时，App 端通过 `plus.runtime.getProperty` 读取当前 `appid` / `version`，H5 端通过 `uni.getAppBaseInfo()` 读取 `appId` / `appVersion`，再调用 `@abp/platform` 的 `AbpPackageService.getLatest({ name, version })`；返回 `null` 时提示已是最新版本，存在新版本时把包信息传入 `AbpUpdatePrompt`，由关于页的 `wd-popup` 居中包裹展示。
+
+`AbpUpdatePrompt` 是纯展示组件：接收 `rocketImage`、`version`、`title`、`notes`、`downloading`、`progress`、`forceUpdate`、`upgradeText`、`cancelText`、`downloadingText` 等 props，插图路径由调用方传入（关于页使用 `/static/images/update/rocket.png`）；“立即升级”按钮触发 `upgrade` 事件，“下次再说”按钮触发 `cancel` 事件，实际下载与安装流程由调用方在事件中接入。`version` 与 `title` 显示在橙黄色火箭头部，`notes` 直接传递后端返回的富文本 HTML，由 `rich-text` 渲染；`downloading` 为 true 时两个按钮都替换为下载进度状态。`forceUpdate` 为 true 时隐藏“下次再说”按钮；关于页同时把 `wd-popup` 的 `close-on-click-modal` 设为 false，实现强制更新。组件不包含关闭按钮，普通更新可点击遮罩或“下次再说”关闭，弹窗外层由关于页的 `wd-popup` 负责；火箭发射头图使用 warning 主题色渐变与云朵不规则收口，火箭插画重新设计为静态图（无动画），按钮和进度使用 Wot warning 主题组件。
 
 `src/hooks/useAuth.ts` 导出 `useAuth()` 组合式函数，集中封装 OAuth 服务解析、会话恢复（`restoreSession()`）、`login()`、回调换取登录态（`completeLogin()`）、`goToHome()`、`goToLogin()`、OAuth 回调地址暂存与 `clearOAuthQueryFromUrl()`，并返回响应式的 `user` / `isAuthenticated`。`App.vue` 在 setup 中调用 `useAuth()`，`onLaunch` 先处理回调地址，否则调用 `void restoreSession()` 预热 `AbpStorage` 会话；拦截器在 `invoke` 内调用 `useAuth().restoreSession()`。首页不包含登录守卫；已登录时访问登录页仍会直接进入工作台。刷新页面后会从 `AbpStorage` 恢复 OAuth 会话。
 
@@ -256,7 +258,10 @@ apps/uni-app/
 │  │  ├─ zh-Hans.json                 # 简体中文文案（Ux 资源）
 │  │  └─ en.json                      # 英文文案（Ux 资源）
 │  ├─ components/
-│  │  └─ AbpBrandIcon.vue           # ABP 品牌图标组件（登录页 / 关于页共用）
+│  │  ├─ AbpBrandIcon/
+│  │  │  └─ AbpBrandIcon.vue           # ABP 品牌图标组件（登录页 / 关于页共用）
+│  │  └─ AbpUpdatePrompt/
+│  │     └─ AbpUpdatePrompt.vue        # 更新提示：斜向火箭、版本说明、升级按钮与下载进度
 │  ├─ hooks/
 │  │  ├─ useAuth.ts                   # OAuth 会话恢复、登录、回调与页面跳转
 │  │  ├─ useNavbarBack.ts             # wd-navbar 子页返回按钮状态与 navigateBack
@@ -273,7 +278,6 @@ apps/uni-app/
 │  │  │  ├─ todo/index.vue            # 待办：仅显示当前页路径
 │  │  │  ├─ message/index.vue         # 消息：仅显示当前页路径
 │  │  │  ├─ mine/
-│  │  │  │  ├─ about/index.vue        # 关于：品牌图标、版本与技术栈
 │  │  │  │  ├─ index.vue              # Wot Cell 个人中心（资料 + 菜单 + 设置）
 │  │  │  │  └─ useMine.ts             # 个人中心展示、刷新、导航与清除缓存逻辑
 │  │  │  └─ mine/profile/
@@ -295,11 +299,15 @@ apps/uni-app/
 │  │  │  ├─ useSettingsTheme.ts       # 主题选项、picker 与确认弹窗逻辑
 │  │  │  ├─ useSettingsLanguage.ts    # 语言选项、切换与本地化刷新逻辑
 │  │  │  └─ useSettingsTimezone.ts    # 时区选项、加载与更新逻辑
-│  │  └─ public/login/index.vue       # SSO 登录页（普通页面，由“去登录”进入）
+│  │  └─ public/
+│  │     ├─ about/index.vue           # 关于：品牌图标、版本、技术栈与检查更新弹窗
+│  │     └─ login/index.vue           # SSO 登录页（普通页面，由“去登录”进入）
 │  ├─ static/abp-icons/mark.svg        # UnoCSS 本地 abp-icons 图标集
 │  ├─ static/brand/abp-icon.svg       # ABP 品牌图标矢量源
 │  ├─ static/brand/abp-icon.png       # ABP 品牌图标 512px 透明位图
 │  ├─ static/images/default-avatar.png # 本地设计的默认用户头像（浅灰底 + 中性人物剪影）
+│  ├─ static/images/update/rocket.svg  # 更新提示火箭插画矢量源
+│  ├─ static/images/update/rocket.png  # 更新提示火箭 512px 透明位图
 │  ├─ static/tabbar/*.png             # 4 组原生 tabBar 图标（普通 / 选中）
 │  ├─ tabbar/config.ts                # tabBar 文案（vue-i18n t 取值）、颜色、路径与图标配置
 │  ├─ types/                          # 插件生成的组件 / 自动导入 / 页面类型（已忽略）
@@ -307,7 +315,7 @@ apps/uni-app/
 │  ├─ manifest.json                   # UniManifest 生成（已忽略）
 │  └─ pages.json                      # UniPages 生成（已忽略）
 ├─ packages/
-│  ├─ tsconfig.json                   # solution references：components / core / oauth / account / setting-management / i18n / theme
+│  ├─ tsconfig.json                   # solution references：components / core / oauth / account / setting-management / platform / i18n / theme
 │  ├─ account/                        # @abp/account（账户 HTTP 代理 + account-core 无 DOM 服务）
 │  │  ├─ package.json / tsconfig.json / README.md
 │  │  ├─ dist/                        # tsc 构建产物（已忽略）
@@ -331,6 +339,17 @@ apps/uni-app/
 │  │        ├─ tokens/                # ABP_TIMEZONE_SETTING
 │  │        ├─ providers/             # provideAbpSettingManagement
 │  │        └─ constants.ts           # remoteServiceName = AbpSettingManagement
+│  ├─ platform/                       # @abp/platform（Platform HTTP 代理）
+│  │  ├─ package.json / tsconfig.json / README.md
+│  │  ├─ dist/                        # tsc 构建产物（已忽略）
+│  │  └─ src/
+│  │     ├─ public-api.ts             # 包唯一出口
+│  │     └─ lib/
+│  │        ├─ models/                # 数据字典 / 反馈 / 布局 / 菜单 / 消息 / 应用包 / 企业 DTO
+│  │        ├─ services/              # 12 个平台服务 HTTP 代理，共 73 个 action
+│  │        ├─ tokens/                # ABP_DATA / ABP_MENU / ABP_PACKAGE 等平台 Token
+│  │        ├─ providers/             # provideAbpPlatform
+│  │        └─ constants.ts           # remoteServiceName = Platform
 │  ├─ components/                     # @abp/components（可复用 Wot 组件）
 │  │  ├─ package.json / tsconfig.json / README.md
 │  │  ├─ dist/                        # tsc 构建产物（已忽略）
@@ -528,6 +547,16 @@ export const greetingModule = defineAbpModule({
 - 请求复用宿主统一的结果解包、RemoteServiceError 与 OAuth 401 刷新重试链；系统时区读取与更新需要后端 `SettingManagement.TimeZone` 权限，当前用户时区与可选时区接口需要已认证用户；
 - 宿主设置页通过 `useSettingsTimezone.ts` 组合 core 的 `ABP_TIMEZONE` 与本包的 `ABP_TIMEZONE_SETTING`：仅 UTC 时钟模式允许编辑，首次打开时加载时区列表，确认后调用 `setMyTimeZone()` 并同步 `AbpTimezoneService.setTimezone()`，失败使用 `settings.timeZoneLoadFailed` 提示。
 
+## Platform 模块（`@abp/platform` pack）
+
+`packages/platform` 根据 `aspnet-core/modules/platform/LINGYUN.Platform.HttpApi` 创建，覆盖 12 个公开控制器、73 个 HTTP action，包含数据字典与公用数据、反馈与附件、布局、菜单、用户/角色菜单绑定、收藏菜单、邮件/短信消息、应用包与企业门户。完整 API、模型和宿主用法见 [packages/platform/README.md](./packages/platform/README.md)。
+
+- `provideAbpPlatform()` 注册模块 `@abp/platform`、12 个服务类与对应的 12 个 Token；宿主 `src/kernel.ts` 已在 account 之后组合；
+- 所有代理通过 `ABP_HTTP` 调用 `/api/platform/*`，`apiName` 固定为 `Platform`，复用结果解包、RemoteServiceError 与 OAuth 401 刷新重试链；
+- 动态路径段使用 `encodeURIComponent`；列表查询使用 `params`，菜单 `getUserMenus()` 的 `roles` 数组按重复 key 显式序列化；无请求体 POST 的 HTTP 选项作为第三个参数传入；
+- `AbpFeedbackAttachmentService` 与 `AbpPackageService` 使用 uni upload/download 适配，下载返回 `AbpRemoteDownloadedFile` 的 `tempFilePath` 与 `statusCode`，不创建 DOM / Blob URL；
+- 不纳入 `integration-api` 消息集成接口与 VueVbenAdmin 专属主题接口；反馈评论服务没有对应 HttpApi 控制器，只导出响应中的 `AbpFeedbackCommentDto`。后端权限由各控制器的 `[Authorize]` 控制，本包不做权限判断。
+
 ## 国际化（`@abp/i18n` pack）
 
 `src/locale`（主应用）负责 i18n 初始化与本地化资源：`src/locale/index.ts` 使用 `vue-i18n` 官方 `createI18n({ legacy: false, globalInjection: true, messages: ... })`，直接以 `src/locale/zh-Hans.json` / `en.json` 的 `Ux` 资源初始化，并在 `main.ts` 通过 `app.use(i18n)` 安装。`packages/i18n` 只保留 `AbpI18nService` 适配：`src/kernel.ts` 调用 `provideAbpI18n(i18n)` 把主应用的 vue-i18n 实例注入容器；服务监听 `AbpConfigStateService.localization` 的变化，把 ABP `resources` / `values` 以 `ResourceName::Key` 动态 `mergeLocaleMessage()` 到当前 culture，并通过 `t()` / `t$()` 使用该实例；`setLanguage()` 同时更新 `i18n.global.locale`、核心会话语言与 `uni.setLocale()`。全部页面文案均为 i18n key。设置页的语言选项从 `localization.languages` 动态生成；切换语言时先 `refreshLocalization(cultureName)` 加载对应文化资源，再调用 `AbpI18nService.setLanguage(cultureName)` 同步 vue-i18n、会话语言与 `uni.setLocale()`。
@@ -591,7 +620,7 @@ await oauth.login()
 
 - `tsconfig.json`（宿主）：采用 `Bundler` 解析、`@/*` / `@img/*` 别名、uni 类型与 `@uni-helper/uni-types/volar-plugin`，并通过 `types` 引入 Wot 官方的 `@wot-ui/ui/global`（所有 `wd-*` 组件的 props / events / slots 类型均可推导）；同时检查 Vite / UnoCSS / uni 配置文件，排除 `packages`。
 - `tsconfig.base.json`（pack 编译基础）：`strict`、声明文件与 sourcemap、`experimentalDecorators` 与 `emitDecoratorMetadata`，供 tsyringe 读取构造函数元数据。
-- `packages/tsconfig.json`：project references 列表（`./components`、`./core`、`./oauth`、`./account`、`./setting-management`、`./i18n`、`./theme`）；七个 pack 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`；components pack 额外声明 `*.vue` 模块 shim 以支持 TS render 函数组件编译；account pack 仅依赖 core；`useProfile` 优先使用已缓存的 `profile.avatar`，不存在时并行调用 `get()` 与 `getPicture()` 并把 `tempFilePath` 写入 `profile.avatar`。
+- `packages/tsconfig.json`：project references 列表（`./components`、`./core`、`./oauth`、`./account`、`./setting-management`、`./platform`、`./i18n`、`./theme`）；八个 pack 分别输出到各自的 `dist`，入口均为 `src/public-api.ts`；components pack 额外声明 `*.vue` 模块 shim 以支持 TS render 函数组件编译；platform pack 只依赖 core；`useProfile` 优先使用已缓存的 `profile.avatar`，不存在时并行调用 `get()` 与 `getPicture()` 并把 `tempFilePath` 写入 `profile.avatar`。
 - `tsconfig.test.json`：继承根配置并加入 Vitest 类型，检查 `packages/*/src/**/*.spec.ts` 与 `src/**/*.spec.ts`。
 
 ### Vite 与 uni 插件
@@ -665,9 +694,9 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（233 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（276 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：45 个测试文件、132 个用例全部通过；主应用 5 个用例覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
+- Vitest：58 个测试文件、147 个用例全部通过；主应用 5 个用例覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；`@abp/platform` 的 13 个测试文件、15 个用例按服务覆盖 73 个 HTTP action 的路径 / 参数 / 上传下载，并验证 Provider 的模块、Token 与服务单例；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；
@@ -686,13 +715,13 @@ pnpm check
 - 邮件地址独立设置验证（H5 无头浏览器，模拟资料状态与 `AbpProfileService`）：`Abp.Identity.User.IsEmailUpdateEnabled` 为 `true` 时个人资料页电子邮件 Cell 带 right 箭头并点击进入 `/pages/home/mine/profile/email/index`，为 `false` 时箭头消失（当前本地后端配置为 `false`，验证时在浏览器注入该设置）；更换邮件地址页标题为“更换邮件地址”，渲染 2 个 `wd-input`（新邮件地址 text、验证码 number），验证码 suffix 为“获取验证码”；空邮件地址与格式错误分别提示“电子邮件不能为空”“邮件地址格式不正确”，均不调用接口；输入 `new-test1@abp.io` 发送验证码调用 `sendChangeEmailCode({ newEmail: 'new-test1@abp.io' })`，按钮显示 `60s` 并在约 1.3 秒后变为 `59s` 且禁用；空验证码被拦截；输入 `123456` 点击“确认更换”调用 `changeEmail({ newEmail: 'new-test1@abp.io', code: '123456' })`，成功后 `AbpManageProfileState.email` 更新、提示“邮件地址更换成功”并返回个人资料页显示新邮件地址；重新编辑资料保存时 payload 仍携带新 `email` 与当前 `phoneNumber`；浏览器控制台无报错；
 - HTTP 异常传播真实验证：使用 `test1` 交互式 SSO 登录后，在同一分钟内向同一新邮箱连续调用两次 `AbpProfileService.sendChangeEmailCode`；第一次成功，第二次后端返回 `_AbpWrapResult: true`、限流 code `01101`、message“请勿重复发送邮件,在 60 秒 后再试!”与 `Retry-After: 60` 等响应头，调用方捕获到原实例 `AbpBusinessError`（`response.statusCode=200`、`errorData.PolicyName=SendEmailCode`、`errorData.RetryAfterSeconds=59`），`AbpHttpErrorReporterService.lastError` 与捕获对象为同一实例；回归测试覆盖普通拦截器异常、`AbpBusinessError`（含限流载荷）与 `AbpRemoteError`（429）的原样传播；
 - `@abp/account` 共 6 个代理、57 个 action（17 + 20 + 8 + 2 + 3 + 7），测试逐一断言了所有 action 的 HTTP 方法与路由；`AbpIdentityUserDto` 补齐 `accessFailedCount` / `entityVersion` / `lastPasswordChangeTime`，passkey 7 个 action 按 HttpApi 源码补齐，没有 DOM/WebAuthn 浏览器调用；
-- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 45 个单元测试文件。
+- `pnpm test:oauth:integration` 仍需先启动外部 `oidc-mock-server`，默认 `pnpm check` 只执行 58 个单元测试文件。
 
 ## 已知边界
 
-- 当前包含 `@abp/account`、`@abp/components`、`@abp/core`、独立 `@abp/oauth`、`@abp/setting-management`、`@abp/theme` 与 `@abp/i18n` 七个 pack；`@abp/setting-management` 提供时区设置 HTTP 代理；`@abp/theme` 统一封装 Wot 主题变量、系统主题监听、原生导航栏 / tabBar 同步与设置页偏好控制；主应用封装 Ux 资源与 `vue-i18n` 初始化；`@abp/i18n` 提供注入式适配并监听配置本地化动态 merge ABP 资源；`@abp/account` 的 HTTP/状态范围与 DOM 排除清单见包内 README；`@abp/components` 目前提供 `AbpIconCell` 等可复用 Wot 组件；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理。宿主提供 SSO 登录页、个人中心用户卡片与 `navigateTo` / `redirectTo` 路由拦截器；包级 AuthGuard、PipeToLogin、SSO impersonation 及 App 原生 / 微信小程序的自定义 navigator 尚未移植；当前仅实现 SSO 登录，暂未提供退出登录与其他登录方式；
+- 当前包含 `@abp/account`、`@abp/components`、`@abp/core`、独立 `@abp/oauth`、`@abp/platform`、`@abp/setting-management`、`@abp/theme` 与 `@abp/i18n` 八个 pack；`@abp/platform` 提供 Platform 的 12 个控制器的 HTTP 代理；`@abp/setting-management` 提供时区设置 HTTP 代理；`@abp/theme` 统一封装 Wot 主题变量、系统主题监听、原生导航栏 / tabBar 同步与设置页偏好控制；主应用封装 Ux 资源与 `vue-i18n` 初始化；`@abp/i18n` 提供注入式适配并监听配置本地化动态 merge ABP 资源；`@abp/account` 的 HTTP/状态范围与 DOM 排除清单见包内 README；`@abp/components` 目前提供 `AbpIconCell` 等可复用 Wot 组件；OAuth 聚焦 oidc-client-ts 在 H5 / WebView 的授权码（PKCE）与 token 管理。宿主提供 SSO 登录页、个人中心用户卡片与 `navigateTo` / `redirectTo` 路由拦截器；包级 AuthGuard、PipeToLogin、SSO impersonation 及 App 原生 / 微信小程序的自定义 navigator 尚未移植；当前仅实现 SSO 登录，暂未提供退出登录与其他登录方式；
 - Angular / Web 专属能力（组件、指令、管道、路由、DOM、SSR 等）按边界未移植，完整清单见 core README；
-- 当前七个 pack 均为 `private: true`；要发布到 npm 时需确认 scope、补充/调整 `repository` 与 `publishConfig` 后再移除 private；
+- 当前八个 pack 均为 `private: true`；要发布到 npm 时需确认 scope、补充/调整 `repository` 与 `publishConfig` 后再移除 private；
 - 默认 `UniStorageService`（`AbpStorage`）不是加密存储，OAuth token 会以字符串保存在 uni 同步存储中；生产环境应替换为安全存储并验证多用户共享设备场景；
 - App / 小程序没有浏览器式 HMR，依赖 CLI watch 重建；
 - `manifest.config.ts` 内的 AppID、API 域名是占位 / 演示值，正式发布前必须替换。
