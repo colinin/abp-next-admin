@@ -31,7 +31,7 @@ describe('AbpSessionStateService', () => {
     vi.unstubAllGlobals()
   })
 
-  it('starts empty and persists language / tenant changes under abpSession', () => {
+  it('starts empty and persists language / tenant changes under abp.session', () => {
     const session = new AbpSessionStateService(storage)
     expect(session.getLanguage()).toBe('')
     expect(session.getTenant()).toBeNull()
@@ -42,7 +42,7 @@ describe('AbpSessionStateService', () => {
 
     expect(session.getLanguage()).toBe('zh-Hans')
     expect(session.getTenant()).toEqual(tenant)
-    expect(storage.read('abpSession')).toEqual({
+    expect(storage.read('abp.session')).toEqual({
       language: 'zh-Hans',
       tenant,
     })
@@ -83,7 +83,7 @@ describe('AbpSessionStateService', () => {
   })
 
   it('ignores malformed stored sessions and can clear persisted state', () => {
-    storage.write('abpSession', { language: 42, tenant: 'bad' })
+    storage.write('abp.session', { language: 42, tenant: 'bad' })
     const session = new AbpSessionStateService(storage)
     expect(session.getLanguage()).toBe('')
     expect(session.getTenant()).toBeNull()
@@ -92,6 +92,6 @@ describe('AbpSessionStateService', () => {
     session.clear()
     expect(session.getLanguage()).toBe('')
     expect(session.getTenant()).toBeNull()
-    expect(storage.read('abpSession')).toBeUndefined()
+    expect(storage.read('abp.session')).toBeUndefined()
   })
 })

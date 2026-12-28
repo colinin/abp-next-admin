@@ -13,7 +13,7 @@
   "mine.messageCenter": "消息中心",
   "mine.about": "关于 ABP",
   "mine.clearSession": "清除本地会话",
-  "mine.clearSessionSuccess": "已清除本地会话（abpSession）",
+  "mine.clearSessionSuccess": "已清除本地会话（abp.session）",
   "profile.title": "个人资料",
   "profile.loading": "加载中…",
   "profile.notSet": "未设置",

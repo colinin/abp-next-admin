@@ -119,7 +119,8 @@ onShow(() => {
       <wd-gap />
       <wd-button
         size="large"
-        round block
+        round
+        block
         :disabled="saving"
         type="warning"
         variant="plain"

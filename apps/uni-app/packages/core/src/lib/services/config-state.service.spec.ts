@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ABP_CONFIG_STATE,
+  ABP_SESSION_STATE,
   AbpConfigStateService,
   createAbpApp,
   getShortDateShortTimeFormat,
@@ -56,6 +57,16 @@ const CONFIG: AbpApplicationConfiguration = {
 }
 
 describe('AbpConfigStateService', () => {
+  beforeEach(() => {
+    vi.stubGlobal('uni', {
+      getStorageSync: () => '',
+      setStorageSync: () => undefined,
+      removeStorageSync: () => undefined,
+      clearStorageSync: () => undefined,
+      getStorageInfoSync: () => ({ keys: [], currentSize: 0, limitSize: 0 }),
+    })
+  })
+
   afterEach(() => {
     vi.unstubAllGlobals()
   })
@@ -148,6 +159,11 @@ describe('AbpConfigStateService', () => {
   it('refreshes application configuration and localization through ABP HTTP endpoints', async () => {
     const requested: string[] = []
     vi.stubGlobal('uni', {
+      getStorageSync: () => '',
+      setStorageSync: () => undefined,
+      removeStorageSync: () => undefined,
+      clearStorageSync: () => undefined,
+      getStorageInfoSync: () => ({ keys: [], currentSize: 0, limitSize: 0 }),
       request: (options: { url: string; success?: (response: AbpRawResponse) => void }) => {
         requested.push(options.url)
         const url = new URL(options.url)
@@ -190,6 +206,7 @@ describe('AbpConfigStateService', () => {
       await state.refreshAppState()
 
       expect(state.getAll().currentUser?.userName).toBe('admin')
+      expect(app.resolve(ABP_SESSION_STATE).getTenant()).toEqual(CONFIG.currentTenant)
       expect(state.getOne('localization')?.defaultResourceName).toBe('FallbackResource')
       expect(state.getOne('localization')?.resources?.Remote.texts.Greeting).toBe('Hello {0}')
       expect(requested[0]).toContain('/api/abp/application-configuration?')

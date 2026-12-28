@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ABP_CONFIG_STATE,
   ABP_PERMISSION,
@@ -19,8 +19,19 @@ interface DemoItem extends AbpHasPolicy {
 }
 
 describe('AbpPermissionService', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   // oxlint-disable-next-line unicorn/consistent-function-scoping -- test-local factory.
   function setup() {
+    vi.stubGlobal('uni', {
+      getStorageSync: () => '',
+      setStorageSync: () => undefined,
+      removeStorageSync: () => undefined,
+      clearStorageSync: () => undefined,
+      getStorageInfoSync: () => ({ keys: [], currentSize: 0, limitSize: 0 }),
+    })
     const app = createAbpApp(provideAbpCore({ environment: ENVIRONMENT }))
     const config = app.resolve(ABP_CONFIG_STATE)
     config.setState({

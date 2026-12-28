@@ -4,8 +4,10 @@ import { AbpApplicationConfigurationService } from '../clients/abp-application-c
 import { AbpApplicationLocalizationService } from '../clients/abp-application-localization.service'
 import type { AbpApplicationConfiguration } from '../models/configuration.models'
 import { ABP_ENVIRONMENT } from '../tokens/environment.token'
+import { ABP_SESSION_STATE } from '../tokens/session-state.token'
 import { ReactiveStore } from '../utils/reactive-store'
 import type { AbpEnvironmentService } from './environment.service'
+import type { AbpSessionStateService } from './session-state.service'
 
 function splitKeys(keys: string | readonly string[]): string[] {
   if (typeof keys === 'string') {
@@ -46,6 +48,7 @@ export class AbpConfigStateService {
     @inject(AbpApplicationLocalizationService)
     private readonly localizationClient: AbpApplicationLocalizationService,
     @inject(ABP_ENVIRONMENT) private readonly environment: AbpEnvironmentService,
+    @inject(ABP_SESSION_STATE) private readonly sessionState: AbpSessionStateService,
   ) {}
 
   public setState(config: AbpApplicationConfiguration): void {
@@ -195,6 +198,7 @@ export class AbpConfigStateService {
       }
     }
     this.setState(config)
+    this.sessionState.setTenant(config.currentTenant ?? null)
     return config
   }
 

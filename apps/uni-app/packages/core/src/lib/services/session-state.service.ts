@@ -6,7 +6,7 @@ import { ABP_STORAGE } from '../tokens/storage.token'
 import { isPlainObject } from '../utils/common-utils'
 import { ReactiveStore } from '../utils/reactive-store'
 
-const SESSION_STORAGE_KEY = 'abpSession'
+const SESSION_STORAGE_KEY = 'abp.session'
 
 function isStoredSession(value: unknown): value is AbpSessionState {
   if (!isPlainObject(value) || typeof value.language !== 'string') {
