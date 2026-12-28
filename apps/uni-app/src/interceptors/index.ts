@@ -4,3 +4,4 @@ export {
   normalizeRoutePath,
   setupAuthInterceptors,
 } from './auth'
+export { AuthHttpInterceptor, provideAuthHttpInterceptor } from './http'

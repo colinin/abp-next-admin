@@ -23,6 +23,8 @@
     "esModuleInterop": true,
     "sourceMap": true,
     "strict": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
     "noImplicitOverride": true,
     "noImplicitThis": true,
     "forceConsistentCasingInFileNames": true,

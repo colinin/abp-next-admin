@@ -99,6 +99,16 @@ pnpm dev:h5
 
 路径先去掉 query / hash 并补全前导 `/`，再与白名单精确匹配。白名单路由直接放行；非白名单路由会 `await restoreSession()` 校验 OAuth 会话，已登录放行，未登录时把本次导航的 `url` 改写为登录页。uni-app 的异步 `invoke` 返回 `false` 无法可靠取消导航，因此通过改写目标地址自动跳到登录页。`switchTab` / `reLaunch` 不在拦截范围内；四个 tabBar 页面均已加入白名单。
 
+### HTTP 401 刷新拦截器
+
+`src/interceptors/http.ts` 提供 `AuthHttpInterceptor`，由 `provideAuthHttpInterceptor()` 在 `src/kernel.ts` 中注册，并刻意放在 core 默认拦截器之前，确保在 ABP `_AbpErrorFormat` 解包前先处理原始 401 响应。
+
+1. 收到 401 后，使用 `AbpOAuthService.refreshToken()` 通过 refresh token 换取新的 access token；并发 401 共享同一次刷新请求。
+2. 将刷新后的 Bearer token 写回原始 Alova 请求配置，并通过 `Method.send(true)` 重新发起原始请求（保留 URL、方法、查询参数、请求体、超时与其它请求头）。
+3. 如果重试请求仍返回 401，或者刷新失败、没有 refresh token，则清理 OAuth 会话并跳转 `/pages/public/login/index`。
+
+重试请求会在 Alova 请求元数据中标记，避免再次进入刷新流程形成循环。
+
 ### 个人中心用户卡片
 
 `src/pages/home/mine/index.vue` 顶部卡片绑定 `oauth.user$` / `oauth.isAuthenticated$` 与 `AbpStorage` 恢复的会话：
@@ -234,6 +244,7 @@ apps/uni-app/
 │  │  └─ usePagePath.ts               # 当前页面路由
 │  ├─ interceptors/
 │  │  ├─ auth.ts                      # navigateTo / redirectTo 身份校验与路由白名单
+│  │  ├─ http.ts                      # 401 刷新、重试与登录跳转 HTTP 拦截器
 │  │  └─ index.ts                     # 拦截器导出
 │  ├─ App.vue                         # 应用入口：onLaunch 处理 OAuth 回调
 │  ├─ App.ku.vue                      # wd-config-provider 包裹 KuRootView
@@ -611,9 +622,9 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（215 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（217 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
-- Vitest：42 个测试文件、124 个用例全部通过；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
+- Vitest：43 个测试文件、129 个用例全部通过；主应用新增的 5 个用例覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 3 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离与 `provideAbpTheme()` 单例注册；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 新增 uni.downloadFile 响应归一化用例；
 - H5、App、微信小程序生产构建均成功；
 - 三端 `pages.json` 均以 `pages/home/index/index` 为 home；四个 tabBar 页面位于 `pages/home/{index,todo,message,mine}/index`，登录页为 `pages/public/login/index`，设置页为 `pages/settings/index`；
 - H5 无头浏览器验证：根路径仅由 1 个 `[data-theme]` 的 `wd-config-provider` 包裹页面；首页、待办、消息分别仅显示 `/pages/home/index/index`、`/pages/home/todo/index`、`/pages/home/message/index`；

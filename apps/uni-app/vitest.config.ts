@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 const moduleRequire = createRequire(import.meta.url)
@@ -15,6 +16,7 @@ const oauthIntegration = process.env.ABP_OAUTH_INTEGRATION === '1'
 export default defineConfig({
   resolve: {
     alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
       tsyringe: tsyringeEntry,
       '@alova/adapter-uniapp': uniappAdapterEntry,
     },
@@ -27,6 +29,6 @@ export default defineConfig({
           testTimeout: 60_000,
           hookTimeout: 30_000,
         }
-      : { include: ['packages/*/src/**/*.spec.ts'] }),
+      : { include: ['packages/*/src/**/*.spec.ts', 'src/**/*.spec.ts'] }),
   },
 })
