@@ -6,12 +6,14 @@ import {
   ABP_NOTIFICATION,
   ABP_NOTIFICATION_DEFINITION,
   ABP_NOTIFICATION_GROUP_DEFINITION,
+  ABP_NOTIFICATION_REALTIME,
   ABP_NOTIFICATION_SEND_RECORD,
   ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME,
   AbpMyNotificationService,
   AbpMySubscriptionService,
   AbpNotificationDefinitionService,
   AbpNotificationGroupDefinitionService,
+  AbpNotificationRealtimeService,
   AbpNotificationSendRecordService,
   AbpNotificationService,
   provideAbpNotifications,
@@ -56,6 +58,10 @@ describe('provideAbpNotifications', () => {
       )
       expect(app.resolve(ABP_NOTIFICATION_DEFINITION)).toBe(
         app.resolve(AbpNotificationDefinitionService),
+      )
+      expect(app.resolve(ABP_NOTIFICATION_REALTIME)).toBeInstanceOf(AbpNotificationRealtimeService)
+      expect(app.resolve(ABP_NOTIFICATION_REALTIME)).toBe(
+        app.resolve(AbpNotificationRealtimeService),
       )
     } finally {
       app.dispose()

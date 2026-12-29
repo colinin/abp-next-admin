@@ -4,6 +4,7 @@ import { AbpMyNotificationService } from '../services/my-notification.service'
 import { AbpMySubscriptionService } from '../services/my-subscription.service'
 import { AbpNotificationDefinitionService } from '../services/notification-definition.service'
 import { AbpNotificationGroupDefinitionService } from '../services/notification-group-definition.service'
+import { AbpNotificationRealtimeService } from '../services/notification-realtime.service'
 import { AbpNotificationSendRecordService } from '../services/notification-send-record.service'
 import { AbpNotificationService } from '../services/notification.service'
 import {
@@ -12,6 +13,7 @@ import {
   ABP_NOTIFICATION,
   ABP_NOTIFICATION_DEFINITION,
   ABP_NOTIFICATION_GROUP_DEFINITION,
+  ABP_NOTIFICATION_REALTIME,
   ABP_NOTIFICATION_SEND_RECORD,
 } from '../tokens/notifications.token'
 
@@ -47,6 +49,8 @@ export function provideAbpNotifications(): AbpModule {
       provide: ABP_NOTIFICATION_DEFINITION,
       useExisting: AbpNotificationDefinitionService,
     },
+    { provide: AbpNotificationRealtimeService, useClass: AbpNotificationRealtimeService },
+    { provide: ABP_NOTIFICATION_REALTIME, useExisting: AbpNotificationRealtimeService },
   ]
   return defineAbpModule({ name: '@abp/notifications', providers })
 }

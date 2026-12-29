@@ -94,6 +94,19 @@ export interface AbpUserNotificationDto {
   contentType: AbpNotificationContentType
 }
 
+/** SignalR 推送的 NotificationInfo；实时消息没有当前用户的已读状态。 */
+export interface AbpNotificationInfo {
+  tenantId?: string | null
+  name: string
+  id: string
+  data: AbpNotificationData
+  creationTime: string
+  lifetime: AbpNotificationLifetime
+  type: AbpNotificationType
+  contentType: AbpNotificationContentType
+  severity: AbpNotificationSeverity
+}
+
 export interface AbpUserNotificationGetByPagedDto extends PagedAndSortedResultRequestDto {
   filter?: string
   readState?: AbpNotificationReadState
