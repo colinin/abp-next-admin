@@ -54,6 +54,10 @@ catalog:
   luxon: 3.7.2
   '@types/luxon': 3.7.6
 
+  # 富文本
+  markdown-it: 14.3.3
+  '@types/markdown-it': 14.2.0
+
   # 构建、检查与测试
   '@types/node': 22.20.8
   concurrently: 9.2.1

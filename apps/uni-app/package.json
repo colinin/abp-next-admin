@@ -49,6 +49,7 @@
     "@abp/components": "workspace:*",
     "@abp/core": "workspace:*",
     "@abp/i18n": "workspace:*",
+    "@abp/notifications": "workspace:*",
     "@abp/oauth": "workspace:*",
     "@abp/platform": "workspace:*",
     "@abp/setting-management": "workspace:*",

@@ -12,8 +12,15 @@ export function WotResolver(): ComponentResolver {
   return {
     type: 'component',
     resolve(name) {
-      if (/^Wd[A-Z]/.test(name)) {
-        const tag = kebabCase(name)
+      const isPascalCase = /^Wd[A-Z]/.test(name)
+      const tag = isPascalCase ? kebabCase(name) : name
+      if (tag === 'wd-rich-text-node') {
+        return {
+          name: 'default',
+          from: '@wot-ui/ui/components/wd-rich-text/render/wd-rich-text-node.vue',
+        }
+      }
+      if (isPascalCase) {
         return {
           name: 'default',
           from: `@wot-ui/ui/components/${tag}/${tag}.vue`,

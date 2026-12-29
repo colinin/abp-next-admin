@@ -12,6 +12,7 @@ export default defineUniPages({
   easycom: {
     autoscan: true,
     custom: {
+      '^wd-rich-text-node$': '@wot-ui/ui/components/wd-rich-text/render/wd-rich-text-node.vue',
       '^wd-(.*)': '@wot-ui/ui/components/wd-$1/wd-$1.vue',
     },
   },
