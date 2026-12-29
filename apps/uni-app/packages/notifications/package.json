@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "ABP notifications HTTP proxies.",
+  "description": "ABP notifications HTTP proxies and realtime notifications.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@abp/core": "workspace:*",
+    "@abp/realtime": "workspace:*",
     "markdown-it": "catalog:",
     "vue": "catalog:"
   },

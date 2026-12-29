@@ -173,6 +173,9 @@ importers:
       '@abp/platform':
         specifier: workspace:*
         version: link:packages/platform
+      '@abp/realtime':
+        specifier: workspace:*
+        version: link:packages/realtime
       '@abp/setting-management':
         specifier: workspace:*
         version: link:packages/setting-management
@@ -361,6 +364,9 @@ importers:
       '@abp/core':
         specifier: workspace:*
         version: link:../core
+      '@abp/realtime':
+        specifier: workspace:*
+        version: link:../realtime
       markdown-it:
         specifier: 'catalog:'
         version: 14.3.3
@@ -392,6 +398,8 @@ importers:
       '@abp/core':
         specifier: workspace:*
         version: link:../core
+
+  packages/realtime: {}
 
   packages/setting-management:
     dependencies:
