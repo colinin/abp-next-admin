@@ -6,6 +6,13 @@ import { useSettingsLanguage } from './useSettingsLanguage'
 import { useSettingsTheme } from './useSettingsTheme'
 import { useSettingsTimezone } from './useSettingsTimezone'
 
+const SETTINGS_ICON_COLORS = {
+  theme: '#D97706',
+  language: '#16A34A',
+  timeZone: '#2563EB',
+  notifications: '#DC2626',
+} as const
+
 const { t } = useI18n()
 const { canGoBack, goBack } = useNavbarBack()
 const {
@@ -32,6 +39,10 @@ const {
   openTimeZonePicker,
   handleTimeZonePicked,
 } = useSettingsTimezone()
+
+function goToPage(url: string): void {
+  uni.navigateTo({ url })
+}
 </script>
 
 <template>
@@ -45,7 +56,7 @@ const {
     <wd-cell-group border>
       <AbpIconCell
         icon="skin"
-        icon-color="var(--wot-warning-main)"
+        :icon-color="SETTINGS_ICON_COLORS.theme"
         :title="t('theme.cellTitle')"
         :value="themeLabel"
         is-link
@@ -53,7 +64,7 @@ const {
       />
       <AbpIconCell
         icon="language"
-        icon-color="var(--wot-success-main)"
+        :icon-color="SETTINGS_ICON_COLORS.language"
         :title="t('settings.language')"
         :value="currentLanguageLabel"
         is-link
@@ -61,11 +72,18 @@ const {
       />
       <AbpIconCell
         icon="time-line"
-        icon-color="var(--wot-primary-4)"
+        :icon-color="SETTINGS_ICON_COLORS.timeZone"
         :title="t('settings.timeZone')"
         :value="currentTimeZoneLabel"
         is-link
         @click="openTimeZonePicker"
+      />
+      <AbpIconCell
+        icon="notification"
+        :icon-color="SETTINGS_ICON_COLORS.notifications"
+        :title="t('settings.notifications')"
+        is-link
+        @click="goToPage('/pages/settings/notifications/index')"
       />
     </wd-cell-group>
     <wd-picker

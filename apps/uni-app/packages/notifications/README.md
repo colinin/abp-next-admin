@@ -5,7 +5,7 @@
 `apiName: 'Notifications'`，通过 `@abp/core` 的 `ABP_HTTP` 复用现有结果解包、
 `RemoteServiceError` 处理与 OAuth 401 刷新重试链。
 
-本包提供 HTTP 访问、IoC 注册，以及当前用户通知列表与通知序列化组合式函数；不包含页面、
+本包提供 HTTP 访问、IoC 注册，以及当前用户通知列表、订阅管理与通知序列化组合式函数；不包含页面、
 通知 UI、轮询或 SignalR 实时连接。
 
 ## 能力
@@ -100,6 +100,31 @@ if (notifications.value[0]) {
   （雪花长整型，避免 JavaScript 精度丢失），标记为 `Read` 后刷新当前列表；已读通知和同一通知的并发标记请求会被忽略；
 - 组合式函数不注册 `onShow` 等页面生命周期，宿主页面在 `onShow` 时调用 `refresh()`。
 
+### `useMySubscriptions()`
+
+当前用户通知订阅管理：
+
+```ts
+import { useMySubscriptions } from '@abp/notifications'
+
+const { providers, visibleGroups, activeProvider, refresh, toggle, isSubscribed, isPending } =
+  useMySubscriptions()
+
+await refresh()
+await toggle(notification, activeProvider.value, true)
+```
+
+- `refresh()` 并发调用 `getAllList()`、`getAssignableNotifiers()` 与 `getAssignableProviders()`，
+  加载订阅记录、可订阅通知定义和提供者；`visibleGroups` 按当前 `activeProvider` 过滤通知，
+  通知的 `providers` 为空表示所有提供者都可以发布；
+- 订阅记录中 `provider` 为空时用 `*` 表示订阅全部提供者；`isSubscribed(name, provider)` 对
+  全提供者订阅和指定提供者订阅都返回 true；
+- `toggle(notification, providerName, checked)` 对齐 vben5 的规则：没有可用提供者时订阅或退订
+  整个通知（不传 `provider`）；勾选时若该通知所有可用提供者都已选中，则改为订阅全部提供者，
+  否则只订阅当前提供者；取消时按当前提供者退订；写入成功后重新调用 `getAllList()` 刷新订阅快照；
+- `isPending(name, provider)` 标识单条订阅请求的加载状态，并忽略同一通知、同一提供者的并发重复请求；
+- 组合式函数不注册页面生命周期，宿主订阅页在 `onShow` 时调用 `refresh()`。
+
 ### `useNotificationSerializer()`
 
 `deserialize(notification)` 对齐 vben5 的通知序列化规则：
@@ -124,6 +149,10 @@ if (notifications.value[0]) {
 视口高度，导航栏与筛选栏固定，列表在内部 `scroll-view` 滚动；分页、筛选或排序后回到列表顶部。
 点击通知时通过 `useDialog()` + `wd-dialog` 显示标题、时间、说明与正文，对未读通知调用
 `markAsRead()`；HTML / Markdown 正文使用 `wd-rich-text`，并支持关闭对话框。
+
+宿主 `src/pages/settings/notifications/index.vue` 使用 `useMySubscriptions()` 实现消息订阅管理：
+顶部 `wd-cell` + `wd-picker` 选择通知渠道，`wd-collapse` 按通知分组折叠，`wd-cell` + `wd-switch` 展示并切换每个通知的
+订阅状态；设置页已增加通知入口。
 
 ## 路由与参数约定
 
