@@ -1,11 +1,10 @@
 import { ABP_HTTP } from '@abp/core'
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto } from '@abp/core'
 import { inject, injectable } from 'tsyringe'
 import { ABP_ACCOUNT_REMOTE_SERVICE_NAME } from '../constants'
 import type {
   AbpCreateIdentityUserPasskeyDto,
   AbpIdentityUserPasskeyDto,
-  AbpListResultDto,
   AbpPasskeyCreationOptionsDto,
   AbpPasskeyRegistrationInput,
   AbpUpdateIdentityUserPasskeyDto,
@@ -21,8 +20,8 @@ const PASSKEY_BASE_URL = '/api/account/my-passkeys'
 export class AbpIdentityUserPasskeyService {
   public constructor(@inject(ABP_HTTP) private readonly http: AbpHttp) {}
 
-  public getList(): Promise<AbpListResultDto<AbpIdentityUserPasskeyDto>> {
-    return this.http.get<AbpListResultDto<AbpIdentityUserPasskeyDto>>(PASSKEY_BASE_URL, {
+  public getList(): Promise<ListResultDto<AbpIdentityUserPasskeyDto>> {
+    return this.http.get<ListResultDto<AbpIdentityUserPasskeyDto>>(PASSKEY_BASE_URL, {
       apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,
     })
   }

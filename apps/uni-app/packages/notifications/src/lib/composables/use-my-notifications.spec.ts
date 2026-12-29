@@ -1,5 +1,6 @@
 /* oxlint-disable typescript/no-unsafe-type-assertion -- Narrow injection-token test doubles are intentional in this spec. */
 import { container } from '@abp/core'
+import type { PagedResultDto } from '@abp/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ABP_MY_NOTIFICATION,
@@ -10,7 +11,6 @@ import {
   AbpNotificationType,
   useMyNotifications,
   type AbpMyNotificationService,
-  type AbpPagedResultDto,
   type AbpUserNotificationDto,
   type AbpUserNotificationGetByPagedDto,
 } from '../../public-api'
@@ -49,9 +49,7 @@ function createDeferred<T>() {
 function setup() {
   const getList =
     vi.fn<
-      (
-        input?: AbpUserNotificationGetByPagedDto,
-      ) => Promise<AbpPagedResultDto<AbpUserNotificationDto>>
+      (input?: AbpUserNotificationGetByPagedDto) => Promise<PagedResultDto<AbpUserNotificationDto>>
     >()
   const markReadState = vi.fn<AbpMyNotificationService['markReadState']>()
   container.registerInstance(ABP_MY_NOTIFICATION, {
@@ -72,7 +70,7 @@ describe('useMyNotifications', () => {
 
   it('loads unread notifications without sorting by default', async () => {
     const { getList } = setup()
-    const pending = createDeferred<AbpPagedResultDto<AbpUserNotificationDto>>()
+    const pending = createDeferred<PagedResultDto<AbpUserNotificationDto>>()
     getList.mockReturnValueOnce(pending.promise)
     const notifications = useMyNotifications()
 
@@ -147,8 +145,8 @@ describe('useMyNotifications', () => {
 
   it('ignores stale responses after a filter change', async () => {
     const { getList } = setup()
-    const unreadPending = createDeferred<AbpPagedResultDto<AbpUserNotificationDto>>()
-    const readPending = createDeferred<AbpPagedResultDto<AbpUserNotificationDto>>()
+    const unreadPending = createDeferred<PagedResultDto<AbpUserNotificationDto>>()
+    const readPending = createDeferred<PagedResultDto<AbpUserNotificationDto>>()
     getList.mockReturnValueOnce(unreadPending.promise).mockReturnValueOnce(readPending.promise)
     const notifications = useMyNotifications()
 

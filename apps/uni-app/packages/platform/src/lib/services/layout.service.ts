@@ -1,4 +1,4 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
 import type {
@@ -6,8 +6,6 @@ import type {
   AbpLayoutCreateDto,
   AbpLayoutDto,
   AbpLayoutUpdateDto,
-  AbpListResultDto,
-  AbpPagedResultDto,
 } from '../models'
 
 /** 布局 HTTP 代理，对应 LINGYUN.Platform.Layouts.LayoutController。 */
@@ -33,14 +31,14 @@ export class AbpLayoutService {
     })
   }
 
-  public getAll(): Promise<AbpListResultDto<AbpLayoutDto>> {
-    return this.http.get<AbpListResultDto<AbpLayoutDto>>('/api/platform/layouts/all', {
+  public getAll(): Promise<ListResultDto<AbpLayoutDto>> {
+    return this.http.get<ListResultDto<AbpLayoutDto>>('/api/platform/layouts/all', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
     })
   }
 
-  public getList(input: AbpGetLayoutListInput = {}): Promise<AbpPagedResultDto<AbpLayoutDto>> {
-    return this.http.get<AbpPagedResultDto<AbpLayoutDto>>('/api/platform/layouts', {
+  public getList(input: AbpGetLayoutListInput = {}): Promise<PagedResultDto<AbpLayoutDto>> {
+    return this.http.get<PagedResultDto<AbpLayoutDto>>('/api/platform/layouts', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })

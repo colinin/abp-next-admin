@@ -1,9 +1,9 @@
 import type {
-  AbpDictionary,
-  AbpEntityDto,
-  AbpExtensibleObject,
-  AbpPagedAndSortedResultRequestDto,
-} from './common.models'
+  Dictionary,
+  EntityDto,
+  ExtensibleObject,
+  PagedAndSortedResultRequestDto,
+} from '@abp/core'
 
 export enum AbpNotificationContentType {
   Text = 0,
@@ -44,7 +44,7 @@ export enum AbpNotificationType {
   ServiceCallback = 30,
 }
 
-export interface AbpNotificationData extends AbpExtensibleObject {
+export interface AbpNotificationData extends ExtensibleObject {
   readonly type?: string
 }
 
@@ -94,7 +94,7 @@ export interface AbpUserNotificationDto {
   contentType: AbpNotificationContentType
 }
 
-export interface AbpUserNotificationGetByPagedDto extends AbpPagedAndSortedResultRequestDto {
+export interface AbpUserNotificationGetByPagedDto extends PagedAndSortedResultRequestDto {
   filter?: string
   readState?: AbpNotificationReadState
   beginCreationTime?: string
@@ -103,7 +103,7 @@ export interface AbpUserNotificationGetByPagedDto extends AbpPagedAndSortedResul
 
 export interface AbpNotificationSendDto {
   name: string
-  data?: AbpDictionary
+  data?: Dictionary
   culture?: string
   toUsers?: AbpUserIdentifier[]
   severity?: AbpNotificationSeverity
@@ -111,7 +111,7 @@ export interface AbpNotificationSendDto {
 
 export type AbpNotificationTemplateSendDto = AbpNotificationSendDto
 
-export interface AbpNotificationSendRecordDto extends AbpEntityDto {
+export interface AbpNotificationSendRecordDto extends EntityDto<string> {
   provider: string
   sendTime: string
   userId: string
@@ -121,7 +121,7 @@ export interface AbpNotificationSendRecordDto extends AbpEntityDto {
   notification: AbpUserNotificationDto
 }
 
-export interface AbpNotificationSendRecordGetPagedListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpNotificationSendRecordGetPagedListInput extends PagedAndSortedResultRequestDto {
   provider?: string
   beginSendTime?: string
   endSendTime?: string

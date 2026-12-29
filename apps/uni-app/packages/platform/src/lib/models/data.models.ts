@@ -1,4 +1,4 @@
-import type { AbpEntityDto, AbpPagedAndSortedResultRequestDto } from './common.models'
+import type { EntityDto, PagedAndSortedResultRequestDto } from '@abp/core'
 
 export enum AbpValueType {
   String = 0,
@@ -11,7 +11,7 @@ export enum AbpValueType {
   Object = 6,
 }
 
-export interface AbpDataItemDto extends AbpEntityDto {
+export interface AbpDataItemDto extends EntityDto<string> {
   name: string
   displayName: string
   defaultValue?: string
@@ -20,7 +20,7 @@ export interface AbpDataItemDto extends AbpEntityDto {
   valueType: AbpValueType
 }
 
-export interface AbpDataDto extends AbpEntityDto {
+export interface AbpDataDto extends EntityDto<string> {
   name: string
   code: string
   displayName: string
@@ -59,6 +59,6 @@ export interface AbpDataMoveDto {
   parentId?: string
 }
 
-export interface AbpGetDataListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpGetDataListInput extends PagedAndSortedResultRequestDto {
   filter?: string
 }

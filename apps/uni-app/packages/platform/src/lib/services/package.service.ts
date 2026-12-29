@@ -1,4 +1,4 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, AbpRemoteDownloadedFile, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
 import type {
@@ -9,8 +9,6 @@ import type {
   AbpPackageGetLatestInput,
   AbpPackageGetPagedListInput,
   AbpPackageUpdateDto,
-  AbpPagedResultDto,
-  AbpRemoteDownloadedFile,
 } from '../models'
 
 /**
@@ -96,10 +94,8 @@ export class AbpPackageService {
     })
   }
 
-  public getList(
-    input: AbpPackageGetPagedListInput = {},
-  ): Promise<AbpPagedResultDto<AbpPackageDto>> {
-    return this.http.get<AbpPagedResultDto<AbpPackageDto>>('/api/platform/packages', {
+  public getList(input: AbpPackageGetPagedListInput = {}): Promise<PagedResultDto<AbpPackageDto>> {
+    return this.http.get<PagedResultDto<AbpPackageDto>>('/api/platform/packages', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })

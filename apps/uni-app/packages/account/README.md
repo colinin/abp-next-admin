@@ -69,9 +69,10 @@ const profile = await app.resolve(ABP_PROFILE).get()
 ## DTO
 
 `src/lib/models` 按 account/profile、linked user、claim、security log、passkey 分组导出 TypeScript 接口；
-通用 `AbpExtensibleObject`、`AbpListResultDto<T>`、`AbpPagedResultDto<T>`、
-`AbpPagedAndSortedResultRequestDto` 与 `AbpIdentityUserDto` 也在该目录。所有接口只描述 JSON 数据，
-不包含 Angular 类型或 DOM 类型。
+通用 `ExtensibleObject`、`ListResultDto<T>`、`PagedResultDto<T>`、
+`PagedAndSortedResultRequestDto` 等基础类型来自 `@abp/core` 的 `models/abp.models.ts`；
+`AbpIdentityUserDto` 保留在本包目录并显式继承
+`ExtensibleFullAuditedEntityDto<string>`。所有接口只描述 JSON 数据，不包含 Angular 类型或 DOM 类型。
 
 ## 构建
 

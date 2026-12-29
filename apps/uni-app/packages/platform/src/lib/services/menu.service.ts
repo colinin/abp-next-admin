@@ -1,9 +1,8 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
 import type {
   AbpGetMenuInput,
-  AbpListResultDto,
   AbpMenuCreateDto,
   AbpMenuDto,
   AbpMenuGetAllInput,
@@ -11,7 +10,6 @@ import type {
   AbpMenuGetByUserInput,
   AbpMenuGetListInput,
   AbpMenuUpdateDto,
-  AbpPagedResultDto,
   AbpRoleMenuInput,
   AbpRoleMenuStartupInput,
   AbpUserMenuInput,
@@ -38,8 +36,8 @@ function serializeUserMenuQuery(input: AbpMenuGetByUserInput): string {
 export class AbpMenuService {
   public constructor(@inject(ABP_HTTP) private readonly http: AbpHttp) {}
 
-  public getCurrentUserMenus(input: AbpGetMenuInput = {}): Promise<AbpListResultDto<AbpMenuDto>> {
-    return this.http.get<AbpListResultDto<AbpMenuDto>>('/api/platform/menus/by-current-user', {
+  public getCurrentUserMenus(input: AbpGetMenuInput = {}): Promise<ListResultDto<AbpMenuDto>> {
+    return this.http.get<ListResultDto<AbpMenuDto>>('/api/platform/menus/by-current-user', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })
@@ -51,15 +49,15 @@ export class AbpMenuService {
     })
   }
 
-  public getAll(input: AbpMenuGetAllInput = {}): Promise<AbpListResultDto<AbpMenuDto>> {
-    return this.http.get<AbpListResultDto<AbpMenuDto>>('/api/platform/menus/all', {
+  public getAll(input: AbpMenuGetAllInput = {}): Promise<ListResultDto<AbpMenuDto>> {
+    return this.http.get<ListResultDto<AbpMenuDto>>('/api/platform/menus/all', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })
   }
 
-  public getList(input: AbpMenuGetListInput = {}): Promise<AbpPagedResultDto<AbpMenuDto>> {
-    return this.http.get<AbpPagedResultDto<AbpMenuDto>>('/api/platform/menus', {
+  public getList(input: AbpMenuGetListInput = {}): Promise<PagedResultDto<AbpMenuDto>> {
+    return this.http.get<PagedResultDto<AbpMenuDto>>('/api/platform/menus', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })
@@ -97,9 +95,9 @@ export class AbpMenuService {
     )
   }
 
-  public getUserMenus(input: AbpMenuGetByUserInput): Promise<AbpListResultDto<AbpMenuDto>> {
+  public getUserMenus(input: AbpMenuGetByUserInput): Promise<ListResultDto<AbpMenuDto>> {
     const query = serializeUserMenuQuery(input)
-    return this.http.get<AbpListResultDto<AbpMenuDto>>(`/api/platform/menus/by-user?${query}`, {
+    return this.http.get<ListResultDto<AbpMenuDto>>(`/api/platform/menus/by-user?${query}`, {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
     })
   }
@@ -107,8 +105,8 @@ export class AbpMenuService {
   public getUserMenusByUserId(
     userId: string,
     framework: string,
-  ): Promise<AbpListResultDto<AbpMenuDto>> {
-    return this.http.get<AbpListResultDto<AbpMenuDto>>(
+  ): Promise<ListResultDto<AbpMenuDto>> {
+    return this.http.get<ListResultDto<AbpMenuDto>>(
       `/api/platform/menus/by-user/${encodeURIComponent(userId)}/${encodeURIComponent(framework)}`,
       { apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME },
     )
@@ -128,18 +126,15 @@ export class AbpMenuService {
     )
   }
 
-  public getRoleMenus(input: AbpMenuGetByRoleInput): Promise<AbpListResultDto<AbpMenuDto>> {
-    return this.http.get<AbpListResultDto<AbpMenuDto>>('/api/platform/menus/by-role', {
+  public getRoleMenus(input: AbpMenuGetByRoleInput): Promise<ListResultDto<AbpMenuDto>> {
+    return this.http.get<ListResultDto<AbpMenuDto>>('/api/platform/menus/by-role', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })
   }
 
-  public getRoleMenusByRole(
-    role: string,
-    framework: string,
-  ): Promise<AbpListResultDto<AbpMenuDto>> {
-    return this.http.get<AbpListResultDto<AbpMenuDto>>(
+  public getRoleMenusByRole(role: string, framework: string): Promise<ListResultDto<AbpMenuDto>> {
+    return this.http.get<ListResultDto<AbpMenuDto>>(
       `/api/platform/menus/by-role/${encodeURIComponent(role)}/${encodeURIComponent(framework)}`,
       { apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME },
     )

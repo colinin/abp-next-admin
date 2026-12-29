@@ -1,7 +1,7 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
-import type { AbpEmailMessageDto, AbpEmailMessageGetListInput, AbpPagedResultDto } from '../models'
+import type { AbpEmailMessageDto, AbpEmailMessageGetListInput } from '../models'
 
 /** 邮件消息 HTTP 代理，对应 LINGYUN.Platform.Messages.EmailMessageController。 */
 @injectable()
@@ -23,8 +23,8 @@ export class AbpEmailMessageService {
 
   public getList(
     input: AbpEmailMessageGetListInput = {},
-  ): Promise<AbpPagedResultDto<AbpEmailMessageDto>> {
-    return this.http.get<AbpPagedResultDto<AbpEmailMessageDto>>('/api/platform/messages/email', {
+  ): Promise<PagedResultDto<AbpEmailMessageDto>> {
+    return this.http.get<PagedResultDto<AbpEmailMessageDto>>('/api/platform/messages/email', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })

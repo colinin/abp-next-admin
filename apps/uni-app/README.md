@@ -733,7 +733,7 @@ pnpm check
 当前 `pnpm check` 的实际验证结果：
 
 - Oxfmt 格式检查通过；
-- Oxlint 0 warning / 0 error（317 个受检文件，223 条规则）；
+- Oxlint 0 warning / 0 error（315 个受检文件，223 条规则）；
 - `vue-tsc` 与测试 `tsc` 类型检查通过；
 - Vitest：72 个测试文件、190 个用例全部通过；主应用 26 个用例中 5 个覆盖 401 刷新重试、重试再次 401 跳登录、刷新失败、并发 401 单次刷新与拦截器注册顺序，9 个覆盖更新包 level / URL 交叉校验、相对 URL 拼接与文件名生成，7 个覆盖 App 下载进度、下载失败、APK / WGT 安装与重启行为，5 个覆盖 H5 `uni.downloadFile` 下载进度、失败处理与浏览器保存；`@abp/setting-management` 的 2 个测试文件、3 个用例覆盖 `AbpTimezoneSettingService` 五个接口、编码查询参数、无请求体与 `provideAbpSettingManagement()` 注册；`@abp/platform` 的 13 个测试文件、15 个用例按服务覆盖 73 个 HTTP action 的路径 / 参数 / 上传下载，并验证 Provider 的模块、Token 与服务单例；`@abp/notifications` 的 10 个测试文件、19 个用例覆盖 27 个 HTTP action 的路径 / 方法 / 参数、Provider 的模块 / Token / 服务单例，以及通知本地化序列化、默认未读筛选、分页排序、并发竞态、错误状态、HTML / Markdown 内容解析与已读标记；其中 `@abp/oauth` 的 21 个用例覆盖 AbpStorage `StateStore` 注入 / 前缀隔离、配置映射、UserManager 委托与响应式状态、Bearer 拦截器、模块注册与依赖关系；`@abp/account` 的 11 个用例按目录放在各自服务、模型和 provider 旁（Account/Profile/LinkUser/Claim/SecurityLog/Passkey/AuthWrapper/TenantBox/ManageProfileState/AccountOptions/provideAbpAccount），覆盖 57 个 HTTP action 的路径 / 方法映射、token / provider 注册、账户选项与 account-core 状态服务；`@abp/theme` 的 6 个用例覆盖 `createThemeStore()` 的偏好持久化、系统主题回调、工厂实例隔离、`provideAbpTheme()` 单例注册，以及 `useViewportScale()` 的手机 / 平板缩放、窗口尺寸监听与卸载清理；`@abp/i18n` 的 1 个用例覆盖 `Ux` 资源经 vue-i18n 的 `t` / `t$` 中英文切换、`configState.localization` 动态 merge ABP 资源、`currentLanguage` 与 `uni.setLocale()` 同步；`@abp/core` 覆盖 uni.downloadFile 响应归一化；
 - H5、App、微信小程序生产构建均成功；

@@ -1,10 +1,11 @@
 import type {
-  AbpExtensibleEntityDto,
-  AbpExtensibleObject,
-  AbpPagedAndSortedResultRequestDto,
-} from './common.models'
+  ExtensibleEntityDto,
+  ExtensibleFullAuditedEntityDto,
+  ExtensibleObject,
+  PagedAndSortedResultRequestDto,
+} from '@abp/core'
 
-export interface AbpRegisterDto extends AbpExtensibleObject {
+export interface AbpRegisterDto extends ExtensibleObject {
   userName: string
   emailAddress: string
   password: string
@@ -29,7 +30,7 @@ export interface AbpVerifyPasswordResetTokenInput {
   resetToken: string
 }
 
-export interface AbpProfileDto extends AbpExtensibleObject {
+export interface AbpProfileDto extends ExtensibleObject {
   userName?: string
   email?: string
   name?: string
@@ -40,7 +41,7 @@ export interface AbpProfileDto extends AbpExtensibleObject {
   concurrencyStamp?: string
 }
 
-export interface AbpUpdateProfileDto extends AbpExtensibleObject {
+export interface AbpUpdateProfileDto extends ExtensibleObject {
   userName?: string
   email?: string
   name?: string
@@ -128,12 +129,12 @@ export interface AbpGetTwoFactorProvidersInput {
   userId: string
 }
 
-export interface AbpGetMySessionsInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpGetMySessionsInput extends PagedAndSortedResultRequestDto {
   device?: string
   clientId?: string
 }
 
-export interface AbpIdentitySessionDto extends AbpExtensibleEntityDto {
+export interface AbpIdentitySessionDto extends ExtensibleEntityDto<string> {
   sessionId: string
   device?: string
   deviceInfo?: string
@@ -185,8 +186,24 @@ export interface AbpAuthenticatorRecoveryCodeCountDto {
   availableNumber: number
 }
 
-/** uni.downloadFile 适配后的结果（由 @abp/core 的 HTTP 下载支持返回）。 */
-export interface AbpRemoteDownloadedFile {
-  tempFilePath: string
-  statusCode: number
+/**
+ * POST /api/account/register 的返回值。
+ * 字段与 ABP 10.7 IdentityUserDto 对齐，包含 Angular v11 旧 proxy 缺少的三个字段。
+ */
+export interface AbpIdentityUserDto extends ExtensibleFullAuditedEntityDto<string> {
+  tenantId?: string
+  userName?: string
+  name?: string
+  surname?: string
+  email?: string
+  emailConfirmed?: boolean
+  phoneNumber?: string
+  phoneNumberConfirmed?: boolean
+  isActive?: boolean
+  lockoutEnabled?: boolean
+  accessFailedCount?: number
+  lockoutEnd?: string
+  concurrencyStamp?: string
+  entityVersion?: number
+  lastPasswordChangeTime?: string
 }

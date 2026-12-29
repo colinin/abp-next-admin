@@ -1,9 +1,7 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME } from '../constants'
 import type {
-  AbpListResultDto,
-  AbpPagedResultDto,
   AbpSubscriptionsGetByNameDto,
   AbpSubscriptionsGetByPagedDto,
   AbpUserSubscreNotificationDto,
@@ -15,8 +13,8 @@ import type {
 export class AbpMySubscriptionService {
   public constructor(@inject(ABP_HTTP) private readonly http: AbpHttp) {}
 
-  public getAllList(): Promise<AbpListResultDto<AbpUserSubscreNotificationDto>> {
-    return this.http.get<AbpListResultDto<AbpUserSubscreNotificationDto>>(
+  public getAllList(): Promise<ListResultDto<AbpUserSubscreNotificationDto>> {
+    return this.http.get<ListResultDto<AbpUserSubscreNotificationDto>>(
       '/api/notifications/my-subscribes/all',
       { apiName: ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME },
     )
@@ -24,8 +22,8 @@ export class AbpMySubscriptionService {
 
   public getList(
     input: AbpSubscriptionsGetByPagedDto = {},
-  ): Promise<AbpPagedResultDto<AbpUserSubscreNotificationDto>> {
-    return this.http.get<AbpPagedResultDto<AbpUserSubscreNotificationDto>>(
+  ): Promise<PagedResultDto<AbpUserSubscreNotificationDto>> {
+    return this.http.get<PagedResultDto<AbpUserSubscreNotificationDto>>(
       '/api/notifications/my-subscribes',
       {
         apiName: ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME,

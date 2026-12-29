@@ -1,5 +1,5 @@
 import { ABP_HTTP } from '@abp/core'
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, AbpRemoteDownloadedFile, PagedResultDto } from '@abp/core'
 import { inject, injectable } from 'tsyringe'
 import { ABP_ACCOUNT_REMOTE_SERVICE_NAME } from '../constants'
 import type {
@@ -12,9 +12,7 @@ import type {
   AbpConfirmEmailInput,
   AbpGetMySessionsInput,
   AbpIdentitySessionDto,
-  AbpPagedResultDto,
   AbpProfileDto,
-  AbpRemoteDownloadedFile,
   AbpSendChangeEmailCodeInput,
   AbpSendChangePhoneNumberCodeInput,
   AbpSendEmailConfirmCodeDto,
@@ -51,8 +49,8 @@ export class AbpProfileService {
 
   public getSessions(
     input: AbpGetMySessionsInput = {},
-  ): Promise<AbpPagedResultDto<AbpIdentitySessionDto>> {
-    return this.http.get<AbpPagedResultDto<AbpIdentitySessionDto>>(
+  ): Promise<PagedResultDto<AbpIdentitySessionDto>> {
+    return this.http.get<PagedResultDto<AbpIdentitySessionDto>>(
       '/api/account/my-profile/sessions',
       {
         apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,

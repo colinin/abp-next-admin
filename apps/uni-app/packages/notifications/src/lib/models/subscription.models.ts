@@ -1,11 +1,11 @@
-import type { AbpPagedAndSortedResultRequestDto } from './common.models'
+import type { PagedAndSortedResultRequestDto } from '@abp/core'
 
 export interface AbpSubscriptionsGetByNameDto {
   name: string
   provider?: string
 }
 
-export interface AbpSubscriptionsGetByPagedDto extends AbpPagedAndSortedResultRequestDto {
+export interface AbpSubscriptionsGetByPagedDto extends PagedAndSortedResultRequestDto {
   provider?: string
 }
 

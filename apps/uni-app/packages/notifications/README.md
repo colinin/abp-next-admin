@@ -159,10 +159,11 @@ if (notifications.value[0]) {
 
 ## DTO 与枚举
 
-`src/lib/models` 按领域拆分：
+`src/lib/models` 按领域拆分。通用 DTO 基础类型统一由 `@abp/core` 的
+`models/abp.models.ts` 提供，包括 `ExtensibleObject`、`EntityDto`、`ListResultDto`、
+`PagedResultDto`、`PagedAndSortedResultRequestDto` 与 `Dictionary`；
 
-- `common.models.ts`：`AbpExtensibleObject`、`AbpEntityDto`、`AbpListResultDto`、
-  `AbpPagedResultDto`、`AbpPagedAndSortedResultRequestDto`、`AbpDictionary`；
+- 本包不再维护 `common.models.ts`；
 - `notification.models.ts`：通知、模板、发送、发送记录、当前用户通知及枚举；
 - `subscription.models.ts`：订阅查询与订阅结果；
 - `notification-definition.models.ts`：通知分组定义与通知定义的创建、更新、查询 DTO。

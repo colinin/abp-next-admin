@@ -1,6 +1,6 @@
-import type { AbpExtensibleEntityDto, AbpPagedAndSortedResultRequestDto } from './common.models'
+import type { ExtensibleEntityDto, PagedAndSortedResultRequestDto } from '@abp/core'
 
-export interface AbpSecurityLogGetListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpSecurityLogGetListInput extends PagedAndSortedResultRequestDto {
   startTime?: string
   endTime?: string
   applicationName?: string
@@ -10,7 +10,7 @@ export interface AbpSecurityLogGetListInput extends AbpPagedAndSortedResultReque
   correlationId?: string
 }
 
-export interface AbpSecurityLogDto extends AbpExtensibleEntityDto {
+export interface AbpSecurityLogDto extends ExtensibleEntityDto<string> {
   applicationName?: string
   identity?: string
   action?: string

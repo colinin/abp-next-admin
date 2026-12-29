@@ -1,9 +1,8 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME } from '../constants'
 import type {
   AbpNotificationMarkReadStateInput,
-  AbpPagedResultDto,
   AbpUserNotificationDto,
   AbpUserNotificationGetByPagedDto,
 } from '../models'
@@ -32,8 +31,8 @@ export class AbpMyNotificationService {
 
   public getList(
     input: AbpUserNotificationGetByPagedDto = {},
-  ): Promise<AbpPagedResultDto<AbpUserNotificationDto>> {
-    return this.http.get<AbpPagedResultDto<AbpUserNotificationDto>>(
+  ): Promise<PagedResultDto<AbpUserNotificationDto>> {
+    return this.http.get<PagedResultDto<AbpUserNotificationDto>>(
       '/api/notifications/my-notifilers',
       {
         apiName: ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME,

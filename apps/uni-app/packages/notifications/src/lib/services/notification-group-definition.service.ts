@@ -1,8 +1,7 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME } from '../constants'
 import type {
-  AbpListResultDto,
   AbpNotificationGroupDefinitionCreateDto,
   AbpNotificationGroupDefinitionDto,
   AbpNotificationGroupDefinitionGetListInput,
@@ -40,8 +39,8 @@ export class AbpNotificationGroupDefinitionService {
 
   public getList(
     input: AbpNotificationGroupDefinitionGetListInput = {},
-  ): Promise<AbpListResultDto<AbpNotificationGroupDefinitionDto>> {
-    return this.http.get<AbpListResultDto<AbpNotificationGroupDefinitionDto>>(
+  ): Promise<ListResultDto<AbpNotificationGroupDefinitionDto>> {
+    return this.http.get<ListResultDto<AbpNotificationGroupDefinitionDto>>(
       '/api/notifications/definitions/groups',
       {
         apiName: ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME,

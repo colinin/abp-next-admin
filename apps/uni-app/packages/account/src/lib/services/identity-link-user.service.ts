@@ -1,11 +1,10 @@
 import { ABP_HTTP } from '@abp/core'
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto } from '@abp/core'
 import { inject, injectable } from 'tsyringe'
 import { ABP_ACCOUNT_REMOTE_SERVICE_NAME } from '../constants'
 import type {
   AbpLinkUserDto,
   AbpLinkUserInput,
-  AbpListResultDto,
   AbpUnLinkUserInput,
   AbpVerifyLinkTokenInput,
   AbpVerifyLinkUserDto,
@@ -29,8 +28,8 @@ export class AbpIdentityLinkUserService {
     })
   }
 
-  public getList(): Promise<AbpListResultDto<AbpLinkUserDto>> {
-    return this.http.get<AbpListResultDto<AbpLinkUserDto>>('/api/account/link-users', {
+  public getList(): Promise<ListResultDto<AbpLinkUserDto>> {
+    return this.http.get<ListResultDto<AbpLinkUserDto>>('/api/account/link-users', {
       apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,
     })
   }

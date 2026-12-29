@@ -1,8 +1,8 @@
 import { ABP_HTTP } from '@abp/core'
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, PagedResultDto } from '@abp/core'
 import { inject, injectable } from 'tsyringe'
 import { ABP_ACCOUNT_REMOTE_SERVICE_NAME } from '../constants'
-import type { AbpPagedResultDto, AbpSecurityLogDto, AbpSecurityLogGetListInput } from '../models'
+import type { AbpSecurityLogDto, AbpSecurityLogGetListInput } from '../models'
 
 /** 当前用户安全日志的 HTTP 代理。 */
 @injectable()
@@ -11,8 +11,8 @@ export class AbpMySecurityLogService {
 
   public getList(
     input: AbpSecurityLogGetListInput = {},
-  ): Promise<AbpPagedResultDto<AbpSecurityLogDto>> {
-    return this.http.get<AbpPagedResultDto<AbpSecurityLogDto>>('/api/account/security-logs', {
+  ): Promise<PagedResultDto<AbpSecurityLogDto>> {
+    return this.http.get<PagedResultDto<AbpSecurityLogDto>>('/api/account/security-logs', {
       apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,
       params: {
         startTime: input.startTime,

@@ -1,9 +1,6 @@
-import type {
-  AbpExtensibleAuditedEntityDto,
-  AbpPagedAndSortedResultRequestDto,
-} from './common.models'
+import type { ExtensibleAuditedEntityDto, PagedAndSortedResultRequestDto } from '@abp/core'
 
-export interface AbpEnterpriseDto extends AbpExtensibleAuditedEntityDto {
+export interface AbpEnterpriseDto extends ExtensibleAuditedEntityDto<string> {
   tenantId?: string
   name: string
   englishName?: string
@@ -39,7 +36,7 @@ export interface AbpEnterpriseUpdateDto extends AbpEnterpriseCreateOrUpdateDto {
   concurrencyStamp: string
 }
 
-export interface AbpEnterpriseGetListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpEnterpriseGetListInput extends PagedAndSortedResultRequestDto {
   filter?: string
   beginRegistrationDate?: string
   endRegistrationDate?: string

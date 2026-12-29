@@ -1,9 +1,8 @@
 import type {
-  AbpCreationAuditedEntityDto,
-  AbpExtensibleAuditedEntityDto,
-  AbpExtensibleObject,
-  AbpPagedAndSortedResultRequestDto,
-} from './common.models'
+  ExtensibleAuditedEntityDto,
+  ExtensibleCreationAuditedEntityDto,
+  PagedAndSortedResultRequestDto,
+} from '@abp/core'
 
 export enum AbpPackageLevel {
   None = -1,
@@ -11,8 +10,7 @@ export enum AbpPackageLevel {
   Full = 1,
 }
 
-export interface AbpPackageBlobDto
-  extends AbpCreationAuditedEntityDto<number>, AbpExtensibleObject {
+export interface AbpPackageBlobDto extends ExtensibleCreationAuditedEntityDto<number> {
   name: string
   url?: string
   size?: number
@@ -26,7 +24,7 @@ export interface AbpPackageBlobDto
   downloadCount: number
 }
 
-export interface AbpPackageDto extends AbpExtensibleAuditedEntityDto {
+export interface AbpPackageDto extends ExtensibleAuditedEntityDto<string> {
   concurrencyStamp: string
   name: string
   note: string
@@ -55,7 +53,7 @@ export interface AbpPackageUpdateDto extends AbpPackageCreateOrUpdateDto {
   concurrencyStamp: string
 }
 
-export interface AbpPackageGetPagedListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpPackageGetPagedListInput extends PagedAndSortedResultRequestDto {
   filter?: string
   name?: string
   note?: string

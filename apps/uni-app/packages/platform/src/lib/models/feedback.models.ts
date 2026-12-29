@@ -1,9 +1,9 @@
 import type {
-  AbpAuditedEntityDto,
-  AbpCreationAuditedEntityDto,
-  AbpExtensibleAuditedEntityDto,
-  AbpPagedAndSortedResultRequestDto,
-} from './common.models'
+  AuditedEntityDto,
+  CreationAuditedEntityDto,
+  ExtensibleAuditedEntityDto,
+  PagedAndSortedResultRequestDto,
+} from '@abp/core'
 
 export enum AbpFeedbackStatus {
   Created = 1,
@@ -12,7 +12,7 @@ export enum AbpFeedbackStatus {
   Resolved = 4,
 }
 
-export interface AbpFeedbackAttachmentDto extends AbpCreationAuditedEntityDto {
+export interface AbpFeedbackAttachmentDto extends CreationAuditedEntityDto<string> {
   name: string
   url: string
   size: number
@@ -29,11 +29,11 @@ export interface AbpFeedbackAttachmentTempFileCreateDto {
   id: string
 }
 
-export interface AbpFeedbackCommentDto extends AbpAuditedEntityDto {
+export interface AbpFeedbackCommentDto extends AuditedEntityDto<string> {
   content: string
 }
 
-export interface AbpFeedbackDto extends AbpExtensibleAuditedEntityDto {
+export interface AbpFeedbackDto extends ExtensibleAuditedEntityDto<string> {
   content: string
   category: string
   status: AbpFeedbackStatus
@@ -47,7 +47,7 @@ export interface AbpFeedbackCreateDto {
   attachments?: AbpFeedbackAttachmentTempFileCreateDto[]
 }
 
-export interface AbpFeedbackGetListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpFeedbackGetListInput extends PagedAndSortedResultRequestDto {
   filter?: string
   category?: string
   status?: AbpFeedbackStatus

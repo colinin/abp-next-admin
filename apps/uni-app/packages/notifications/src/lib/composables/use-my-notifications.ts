@@ -1,9 +1,9 @@
 import { container } from '@abp/core'
+import type { PagedResultDto } from '@abp/core'
 import { ref } from 'vue'
 import type { Ref } from 'vue'
 import {
   AbpNotificationReadState,
-  type AbpPagedResultDto,
   type AbpUserNotificationDto,
   type AbpUserNotificationGetByPagedDto,
 } from '../models'
@@ -79,7 +79,7 @@ export function useMyNotifications(): UseMyNotificationsReturn {
     loading.value = true
     error.value = undefined
     try {
-      const result: AbpPagedResultDto<AbpUserNotificationDto> = await service.getList(buildInput())
+      const result: PagedResultDto<AbpUserNotificationDto> = await service.getList(buildInput())
       if (requestId !== requestSequence) {
         return
       }

@@ -1,5 +1,5 @@
 import { ABP_HTTP } from '@abp/core'
-import type { AbpHttp, AbpNameValue } from '@abp/core'
+import type { AbpHttp, AbpNameValue, ListResultDto } from '@abp/core'
 import { inject, injectable } from 'tsyringe'
 import { ABP_ACCOUNT_REMOTE_SERVICE_NAME } from '../constants'
 import type {
@@ -20,7 +20,7 @@ import type {
   AbpVerifyPasswordResetTokenInput,
   AbpWeChatRegisterDto,
 } from '../models'
-import type { AbpIdentityUserDto, AbpListResultDto } from '../models'
+import type { AbpIdentityUserDto } from '../models'
 
 /**
  * 账户生命周期 HTTP 代理：Volo.Abp.Account + LINGYUN.Abp.Account 的公共 actions。
@@ -122,8 +122,8 @@ export class AbpAccountService {
 
   public getTwoFactorProviders(
     input: AbpGetTwoFactorProvidersInput,
-  ): Promise<AbpListResultDto<AbpNameValue>> {
-    return this.http.get<AbpListResultDto<AbpNameValue>>('/api/account/two-factor-providers', {
+  ): Promise<ListResultDto<AbpNameValue>> {
+    return this.http.get<ListResultDto<AbpNameValue>>('/api/account/two-factor-providers', {
       apiName: ABP_ACCOUNT_REMOTE_SERVICE_NAME,
       params: { userId: input.userId },
     })

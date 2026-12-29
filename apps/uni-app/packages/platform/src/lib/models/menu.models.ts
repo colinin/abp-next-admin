@@ -1,8 +1,4 @@
-import type {
-  AbpAuditedEntityDto,
-  AbpDictionary,
-  AbpPagedAndSortedResultRequestDto,
-} from './common.models'
+import type { AuditedEntityDto, Dictionary, PagedAndSortedResultRequestDto } from '@abp/core'
 import type { AbpRouteDto } from './route.models'
 
 export interface AbpMenuDto extends AbpRouteDto {
@@ -30,7 +26,7 @@ export interface AbpMenuCreateOrUpdateDto {
   redirect?: string
   component: string
   isPublic: boolean
-  meta: AbpDictionary
+  meta: Dictionary
 }
 
 export interface AbpMenuCreateDto extends AbpMenuCreateOrUpdateDto {
@@ -39,7 +35,7 @@ export interface AbpMenuCreateDto extends AbpMenuCreateOrUpdateDto {
 
 export type AbpMenuUpdateDto = AbpMenuCreateOrUpdateDto
 
-export interface AbpMenuGetListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpMenuGetListInput extends PagedAndSortedResultRequestDto {
   framework?: string
   filter?: string
   parentId?: string
@@ -94,7 +90,7 @@ export interface AbpRoleMenuStartupInput {
   framework?: string
 }
 
-export interface AbpUserFavoriteMenuDto extends AbpAuditedEntityDto {
+export interface AbpUserFavoriteMenuDto extends AuditedEntityDto<string> {
   menuId: string
   userId: string
   aliasName?: string

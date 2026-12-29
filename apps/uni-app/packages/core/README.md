@@ -14,6 +14,7 @@
 - 基于 Alova + uni-app 适配器的 `ABP_HTTP` 服务与请求 / 响应钩子；
 - HTTP 错误汇总 `AbpHttpErrorReporterService`；
 - ABP 协议的 `_AbpWrapResult`、`_AbpErrorFormat` 响应拦截器；
+- `models/abp.models.ts` 中的 ABP Application.Dtos 基础类型：`EntityDto`、审计 DTO、`PagedResultDto`、`PagedAndSortedResultRequestDto`、`ListResultDto` 等；带主键的泛型 DTO 不提供默认键类型，由继承 DTO 显式声明，例如 `ExtensibleFullAuditedEntityDto<string>`；
 - 常用 tsyringe API 与类型重导出。
 
 包入口是 `dist/public-api.js`（类型 `dist/public-api.d.ts`），当前版本 `0.1.0`，在仓库内以 `private: true` 使用。宿主开发服务器通过 Vite alias 直接加载 `src/public-api.ts`，因此编辑源码不需要先构建 dist。
@@ -33,7 +34,7 @@ src/
    │  ├─ register-provider.ts     # 声明式 provider → tsyringe
    │  └─ provide-abp-core.ts      # 默认 core 模块
    ├─ clients/                   # application-configuration / localization / tenant API 客户端
-   ├─ models/                    # 配置、会话、权限、HTTP、环境、provider 等公共类型
+   ├─ models/                    # 配置、会话、权限、HTTP、环境、provider 与 abp.models DTO 基础类型
    ├─ tokens/                    # 每个 Token 一个文件 + index barrel
    ├─ services/                  # 17 个服务：环境/配置/权限/会话/本地化/网络/时间/HTTP 等
    ├─ interceptors/              # result、remote error 与响应读取工具

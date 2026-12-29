@@ -1,7 +1,7 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, AbpRemoteDownloadedFile } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
-import type { AbpFeedbackAttachmentTempFileDto, AbpRemoteDownloadedFile } from '../models'
+import type { AbpFeedbackAttachmentTempFileDto } from '../models'
 
 /** 反馈附件 HTTP 代理，对应 LINGYUN.Platform.Feedbacks.FeedbackAttachmentController。 */
 @injectable()

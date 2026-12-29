@@ -1,4 +1,4 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
 import type {
@@ -9,8 +9,6 @@ import type {
   AbpDataMoveDto,
   AbpDataUpdateDto,
   AbpGetDataListInput,
-  AbpListResultDto,
-  AbpPagedResultDto,
 } from '../models'
 
 /** 数据字典 HTTP 代理，对应 LINGYUN.Platform.Datas.DataController。 */
@@ -55,14 +53,14 @@ export class AbpDataService {
     })
   }
 
-  public getAll(): Promise<AbpListResultDto<AbpDataDto>> {
-    return this.http.get<AbpListResultDto<AbpDataDto>>('/api/platform/datas/all', {
+  public getAll(): Promise<ListResultDto<AbpDataDto>> {
+    return this.http.get<ListResultDto<AbpDataDto>>('/api/platform/datas/all', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
     })
   }
 
-  public getList(input: AbpGetDataListInput = {}): Promise<AbpPagedResultDto<AbpDataDto>> {
-    return this.http.get<AbpPagedResultDto<AbpDataDto>>('/api/platform/datas', {
+  public getList(input: AbpGetDataListInput = {}): Promise<PagedResultDto<AbpDataDto>> {
+    return this.http.get<PagedResultDto<AbpDataDto>>('/api/platform/datas', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })

@@ -1,4 +1,5 @@
 export type * from './app.models'
+export type * from './abp.models'
 export type * from './clock.models'
 export type * from './configuration.models'
 export type * from './core.models'

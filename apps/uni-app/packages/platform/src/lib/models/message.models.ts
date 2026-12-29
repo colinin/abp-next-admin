@@ -1,4 +1,4 @@
-import type { AbpAuditedEntityDto, AbpPagedAndSortedResultRequestDto } from './common.models'
+import type { AuditedEntityDto, PagedAndSortedResultRequestDto } from '@abp/core'
 
 export enum AbpMessageStatus {
   Pending = -1,
@@ -12,7 +12,7 @@ export enum AbpMailPriority {
   High = 2,
 }
 
-export interface AbpMessageDto extends AbpAuditedEntityDto {
+export interface AbpMessageDto extends AuditedEntityDto<string> {
   userId?: string
   sender?: string
   provider?: string
@@ -50,7 +50,7 @@ export interface AbpEmailMessageDto extends AbpMessageDto {
   headers?: AbpEmailMessageHeaderDto[]
 }
 
-export interface AbpEmailMessageGetListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpEmailMessageGetListInput extends PagedAndSortedResultRequestDto {
   filter?: string
   emailAddress?: string
   content?: string
@@ -64,7 +64,7 @@ export interface AbpEmailMessageGetListInput extends AbpPagedAndSortedResultRequ
 
 export type AbpSmsMessageDto = AbpMessageDto
 
-export interface AbpSmsMessageGetListInput extends AbpPagedAndSortedResultRequestDto {
+export interface AbpSmsMessageGetListInput extends PagedAndSortedResultRequestDto {
   phoneNumber?: string
   content?: string
   status?: AbpMessageStatus

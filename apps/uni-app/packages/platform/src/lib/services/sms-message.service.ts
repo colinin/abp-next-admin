@@ -1,7 +1,7 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
-import type { AbpPagedResultDto, AbpSmsMessageDto, AbpSmsMessageGetListInput } from '../models'
+import type { AbpSmsMessageDto, AbpSmsMessageGetListInput } from '../models'
 
 /** 短信消息 HTTP 代理，对应 LINGYUN.Platform.Messages.SmsMessageController。 */
 @injectable()
@@ -20,10 +20,8 @@ export class AbpSmsMessageService {
     })
   }
 
-  public getList(
-    input: AbpSmsMessageGetListInput = {},
-  ): Promise<AbpPagedResultDto<AbpSmsMessageDto>> {
-    return this.http.get<AbpPagedResultDto<AbpSmsMessageDto>>('/api/platform/messages/sms', {
+  public getList(input: AbpSmsMessageGetListInput = {}): Promise<PagedResultDto<AbpSmsMessageDto>> {
+    return this.http.get<PagedResultDto<AbpSmsMessageDto>>('/api/platform/messages/sms', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })

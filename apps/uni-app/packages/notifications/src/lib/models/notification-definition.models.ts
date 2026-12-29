@@ -1,11 +1,11 @@
-import type { AbpExtensibleObject } from './common.models'
+import type { ExtensibleObject } from '@abp/core'
 import {
   AbpNotificationContentType,
   AbpNotificationLifetime,
   AbpNotificationType,
 } from './notification.models'
 
-export interface AbpNotificationGroupDefinitionDto extends AbpExtensibleObject {
+export interface AbpNotificationGroupDefinitionDto extends ExtensibleObject {
   name: string
   displayName?: string
   description?: string
@@ -13,7 +13,7 @@ export interface AbpNotificationGroupDefinitionDto extends AbpExtensibleObject {
   allowSubscriptionToClients: boolean
 }
 
-export interface AbpNotificationGroupDefinitionCreateOrUpdateDto extends AbpExtensibleObject {
+export interface AbpNotificationGroupDefinitionCreateOrUpdateDto extends ExtensibleObject {
   displayName: string
   description?: string
   allowSubscriptionToClients?: boolean
@@ -30,7 +30,7 @@ export interface AbpNotificationGroupDefinitionGetListInput {
   filter?: string
 }
 
-export interface AbpNotificationDefinitionDto extends AbpExtensibleObject {
+export interface AbpNotificationDefinitionDto extends ExtensibleObject {
   name: string
   isStatic: boolean
   groupName: string
@@ -44,7 +44,7 @@ export interface AbpNotificationDefinitionDto extends AbpExtensibleObject {
   template?: string
 }
 
-export interface AbpNotificationDefinitionCreateOrUpdateDto extends AbpExtensibleObject {
+export interface AbpNotificationDefinitionCreateOrUpdateDto extends ExtensibleObject {
   template?: string
   displayName: string
   description?: string

@@ -1,10 +1,9 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME } from '../constants'
 import type {
   AbpNotificationSendRecordDto,
   AbpNotificationSendRecordGetPagedListInput,
-  AbpPagedResultDto,
 } from '../models'
 
 /** 通知发送记录 HTTP 代理，对应 NotificationSendRecordController。 */
@@ -21,8 +20,8 @@ export class AbpNotificationSendRecordService {
 
   public getList(
     input: AbpNotificationSendRecordGetPagedListInput = {},
-  ): Promise<AbpPagedResultDto<AbpNotificationSendRecordDto>> {
-    return this.http.get<AbpPagedResultDto<AbpNotificationSendRecordDto>>(
+  ): Promise<PagedResultDto<AbpNotificationSendRecordDto>> {
+    return this.http.get<PagedResultDto<AbpNotificationSendRecordDto>>(
       '/api/notifications/send-records',
       {
         apiName: ABP_NOTIFICATIONS_REMOTE_SERVICE_NAME,

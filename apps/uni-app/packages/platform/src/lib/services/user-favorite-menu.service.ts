@@ -1,8 +1,7 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, ListResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
 import type {
-  AbpListResultDto,
   AbpUserFavoriteMenuCreateDto,
   AbpUserFavoriteMenuDto,
   AbpUserFavoriteMenuGetListInput,
@@ -52,8 +51,8 @@ export class AbpUserFavoriteMenuService {
   public getList(
     userId: string,
     input: AbpUserFavoriteMenuGetListInput = {},
-  ): Promise<AbpListResultDto<AbpUserFavoriteMenuDto>> {
-    return this.http.get<AbpListResultDto<AbpUserFavoriteMenuDto>>(
+  ): Promise<ListResultDto<AbpUserFavoriteMenuDto>> {
+    return this.http.get<ListResultDto<AbpUserFavoriteMenuDto>>(
       `/api/platform/menus/favorites/${encodeURIComponent(userId)}`,
       {
         apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
@@ -64,8 +63,8 @@ export class AbpUserFavoriteMenuService {
 
   public getMyFavoriteMenuList(
     input: AbpUserFavoriteMenuGetListInput = {},
-  ): Promise<AbpListResultDto<AbpUserFavoriteMenuDto>> {
-    return this.http.get<AbpListResultDto<AbpUserFavoriteMenuDto>>(
+  ): Promise<ListResultDto<AbpUserFavoriteMenuDto>> {
+    return this.http.get<ListResultDto<AbpUserFavoriteMenuDto>>(
       '/api/platform/menus/favorites/my-favorite-menus',
       {
         apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,

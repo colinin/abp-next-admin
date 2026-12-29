@@ -112,12 +112,12 @@ const blob = await packages.uploadBlob('package-id', {
 
 ## DTO 与枚举
 
-`src/lib/models` 按后端领域拆分：
+`src/lib/models` 按后端领域拆分。通用 DTO 基础类型统一由 `@abp/core` 的
+`models/abp.models.ts` 提供，包括 `EntityDto`、`CreationAuditedEntityDto`、
+`AuditedEntityDto`、`ExtensibleAuditedEntityDto`、`ListResultDto`、`PagedResultDto`、
+`PagedAndSortedResultRequestDto` 与 `AbpRemoteDownloadedFile`；
 
-- `common.models.ts`：`AbpEntityDto`、`AbpCreationAuditedEntityDto`、
-  `AbpAuditedEntityDto`、`AbpExtensibleAuditedEntityDto`、`AbpListResultDto`、
-  `AbpPagedResultDto`、`AbpPagedAndSortedResultRequestDto` 与
-  `AbpRemoteDownloadedFile`；
+- 各领域模型直接继承 core 的标准名称，本包不再维护 `common.models.ts`；
 - `route.models.ts`：布局、菜单共用的 `AbpRouteDto`，`meta` 为
   `Record<string, unknown>`；
 - `data.models.ts`、`feedback.models.ts`、`layout.models.ts`、`menu.models.ts`、

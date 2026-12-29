@@ -1,4 +1,4 @@
-import type { AbpHttp } from '@abp/core'
+import type { AbpHttp, PagedResultDto } from '@abp/core'
 import { ABP_HTTP, inject, injectable } from '@abp/core'
 import { ABP_PLATFORM_REMOTE_SERVICE_NAME } from '../constants'
 import type {
@@ -6,7 +6,6 @@ import type {
   AbpEnterpriseDto,
   AbpEnterpriseGetListInput,
   AbpEnterpriseUpdateDto,
-  AbpPagedResultDto,
 } from '../models'
 
 /** 企业门户 HTTP 代理，对应 LINGYUN.Platform.Portal.EnterpriseController。 */
@@ -32,10 +31,8 @@ export class AbpEnterpriseService {
     })
   }
 
-  public getList(
-    input: AbpEnterpriseGetListInput = {},
-  ): Promise<AbpPagedResultDto<AbpEnterpriseDto>> {
-    return this.http.get<AbpPagedResultDto<AbpEnterpriseDto>>('/api/platform/enterprise', {
+  public getList(input: AbpEnterpriseGetListInput = {}): Promise<PagedResultDto<AbpEnterpriseDto>> {
+    return this.http.get<PagedResultDto<AbpEnterpriseDto>>('/api/platform/enterprise', {
       apiName: ABP_PLATFORM_REMOTE_SERVICE_NAME,
       params: { ...input },
     })
