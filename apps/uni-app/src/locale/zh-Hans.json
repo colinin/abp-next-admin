@@ -139,5 +139,14 @@
   "theme.switchTitle": "切换主题",
   "theme.confirmSystem": "确认切换为跟随系统主题吗？",
   "theme.confirmNamed": "确认切换为{0}模式吗？",
-  "theme.confirmSwitch": "确认切换"
+  "theme.confirmSwitch": "确认切换",
+  "theme.color.cellTitle": "色彩",
+  "theme.color.pickerTitle": "选择主题色",
+  "theme.color.default": "默认配色",
+  "theme.color.blue": "拂晓蓝",
+  "theme.color.cyan": "晴空青",
+  "theme.color.green": "翡翠绿",
+  "theme.color.orange": "琥珀橙",
+  "theme.color.red": "玫瑰红",
+  "theme.color.purple": "紫罗兰"
 }

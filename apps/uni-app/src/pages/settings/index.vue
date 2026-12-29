@@ -4,7 +4,9 @@ import { AbpIconCell } from '@abp/components'
 import { useNavbarBack } from '@/hooks/useNavbarBack'
 import { useSettingsLanguage } from './useSettingsLanguage'
 import { useSettingsTheme } from './useSettingsTheme'
+import { useSettingsThemeColor } from './useSettingsThemeColor'
 import { useSettingsTimezone } from './useSettingsTimezone'
+import ThemeColorPicker from './components/ThemeColorPicker.vue'
 
 const SETTINGS_ICON_COLORS = {
   theme: '#D97706',
@@ -23,6 +25,15 @@ const {
   openThemePicker,
   handleThemePicked,
 } = useSettingsTheme()
+const {
+  themeColor,
+  themeColorOptions,
+  themeColorLabel,
+  themeColorOptionId,
+  themeColorPickerVisible,
+  openThemeColorPicker,
+  selectThemeColor,
+} = useSettingsThemeColor()
 const {
   languageOptions,
   currentLanguageLabel,
@@ -61,6 +72,14 @@ function goToPage(url: string): void {
         :value="themeLabel"
         is-link
         @click="openThemePicker"
+      />
+      <AbpIconCell
+        icon="brush"
+        :icon-color="themeColor"
+        :title="t('theme.color.cellTitle')"
+        :value="themeColorLabel"
+        is-link
+        @click="openThemeColorPicker"
       />
       <AbpIconCell
         icon="language"
@@ -112,6 +131,13 @@ function goToPage(url: string): void {
       :confirm-button-text="t('common.confirm')"
       :columns="timeZoneOptions"
       @confirm="handleTimeZonePicked"
+    />
+    <ThemeColorPicker
+      v-model="themeColorPickerVisible"
+      :title="t('theme.color.pickerTitle')"
+      :options="themeColorOptions"
+      :selected-id="themeColorOptionId"
+      @select="selectThemeColor"
     />
     <wd-dialog />
     <wd-toast />

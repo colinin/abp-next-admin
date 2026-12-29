@@ -139,5 +139,14 @@
   "theme.switchTitle": "Switch Theme",
   "theme.confirmSystem": "Switch to the system theme?",
   "theme.confirmNamed": "Switch to {0} mode?",
-  "theme.confirmSwitch": "Switch"
+  "theme.confirmSwitch": "Switch",
+  "theme.color.cellTitle": "Color",
+  "theme.color.pickerTitle": "Choose Theme Color",
+  "theme.color.default": "Default",
+  "theme.color.blue": "Dawn Blue",
+  "theme.color.cyan": "Sky Cyan",
+  "theme.color.green": "Emerald Green",
+  "theme.color.orange": "Amber Orange",
+  "theme.color.red": "Rose Red",
+  "theme.color.purple": "Violet"
 }
