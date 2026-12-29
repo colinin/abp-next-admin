@@ -1,12 +1,17 @@
 # @abp/components
 
-Reusable Wot UI components for the ABP uni-app host.
+## 模块作用
 
-## AbpIconCell
+`@abp/components` 提供 ABP uni-app 宿主可复用的 Wot UI 组件。
 
-`AbpIconCell` renders a `wd-cell` whose prefix slot contains a colored `wd-icon`.
-Other Wot cell props (such as `title`, `label`, `value`, `is-link`) and event listeners
-are forwarded to `wd-cell`.
+## 能力
+
+- `AbpIconCell`：基于 `wd-cell` 的带图标单元格，prefix 插槽使用 `wd-icon`；
+- 将 `title`、`label`、`value`、`is-link` 等 Wot cell 属性及事件透传给 `wd-cell`；
+- 图标使用 Wot 的 `wd-cell__prefix` 类，间距遵循主题的 `cellIconSpacingRight`；
+- `icon-color` 支持 Wot 主题变量或自定义颜色。
+
+## 使用说明
 
 ```vue
 <script setup lang="ts">
@@ -17,14 +22,26 @@ import { AbpIconCell } from '@abp/components'
   <AbpIconCell
     title="我的待办"
     icon="check-circle-fill"
-    icon-color="var(--wot-primary-6)"
+    icon-color="#2563EB"
     is-link
     @click="openTodo"
   />
 </template>
 ```
 
-The component uses Wot's `wd-cell__prefix` class, so prefix spacing follows the
-`cellIconSpacingRight` theme token. The icon color can be any Wot semantic color,
-for example `var(--wot-success-main)`, `var(--wot-warning-main)` or
-`var(--wot-danger-main)`.
+宿主页面按组件名分目录使用，例如 `src/pages/settings/index.vue`。
+
+## 测试方法
+
+```powershell
+pnpm test
+pnpm check
+```
+
+## 构建方法
+
+```powershell
+pnpm build:packages
+```
+
+构建入口为 `src/public-api.ts`，输出为 `dist/public-api.js` 与类型声明。
