@@ -1,20 +1,20 @@
 import type { ConfigProviderThemeVars } from '@wot-ui/ui/components/wd-config-provider/theme-vars'
 
-/** 浅色主题：主题色使用 Wot UI 默认主色，仅配置中性表面与文字色。 */
+/** 浅色主题：采用 Wot UI 默认浅色主题的中性色，保留图标间距配置。 */
 export const lightThemeVars: ConfigProviderThemeVars = {
   cellIconSpacingRight: '12px',
-  filledBottom: '#f4f1ea',
-  filledContent: '#e7efeb',
-  filledOppo: '#fffdf9',
-  filledStrong: '#cfddd6',
-  textMain: '#172e28',
-  textSecondary: '#4c5f58',
-  textAuxiliary: '#7b857c',
-  textDisabled: '#a5b0a9',
-  textPlaceholder: '#8b978f',
-  borderMain: '#e1e5dc',
-  borderLight: '#eef1ec',
-  borderStrong: '#c9d4ce',
-  dividerMain: '#e4e7df',
-  dividerLight: '#eef1ec',
+  filledBottom: '#F7F8FA',
+  filledContent: '#F2F3F5',
+  filledOppo: '#FFFFFF',
+  filledStrong: '#E5E6EB',
+  textMain: '#1D1F29',
+  textSecondary: '#4E5369',
+  textAuxiliary: '#868A9C',
+  textDisabled: '#C9CBD4',
+  textPlaceholder: '#A9ACB8',
+  borderMain: '#E5E6EB',
+  borderLight: '#F2F3F5',
+  borderStrong: '#C9CBD4',
+  dividerMain: '#00000014',
+  dividerLight: '#0000000A',
 }

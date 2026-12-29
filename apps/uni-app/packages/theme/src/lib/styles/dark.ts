@@ -1,20 +1,20 @@
 import type { ConfigProviderThemeVars } from '@wot-ui/ui/components/wd-config-provider/theme-vars'
 
-/** 深色主题：主题色使用 Wot UI 默认主色，仅配置中性表面与文字色。 */
+/** 深色主题：采用 Wot UI 默认深色主题的中性色，保留图标间距配置。 */
 export const darkThemeVars: ConfigProviderThemeVars = {
   cellIconSpacingRight: '12px',
-  filledBottom: '#0c1714',
-  filledContent: '#1b2d27',
-  filledOppo: '#14211c',
-  filledStrong: '#2b4038',
-  textMain: '#edf6f2',
-  textSecondary: '#b7cac1',
-  textAuxiliary: '#8da49b',
-  textDisabled: '#5e766d',
-  textPlaceholder: '#718b81',
-  borderMain: '#294039',
-  borderLight: '#20322b',
-  borderStrong: '#3b554b',
-  dividerMain: '#294039',
-  dividerLight: '#20322b',
+  filledBottom: '#1D1F29',
+  filledContent: '#272B3B',
+  filledOppo: '#000000',
+  filledStrong: '#4E5369',
+  textMain: '#F7F8FA',
+  textSecondary: '#E5E6EB',
+  textAuxiliary: '#A9ACB8',
+  textDisabled: '#6B7085',
+  textPlaceholder: '#868A9C',
+  borderMain: '#6B7085',
+  borderLight: '#272B3B',
+  borderStrong: '#A9ACB8',
+  dividerMain: '#FFFFFF14',
+  dividerLight: '#FFFFFF0A',
 }

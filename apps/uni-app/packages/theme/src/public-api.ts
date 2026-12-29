@@ -1,4 +1,4 @@
-export type { ThemeMode, ThemePreference } from './lib/models/theme.models'
+export type { AbpThemeOptions, ThemeMode, ThemePreference } from './lib/models/theme.models'
 export {
   darkThemeVars,
   lightThemeVars,

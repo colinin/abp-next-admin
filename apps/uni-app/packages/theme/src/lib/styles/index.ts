@@ -22,27 +22,49 @@ export interface NativeThemeColors {
  * tabBar 是原生组件，无法读取 Wot CSS 变量，切换主题时用这组颜色调用 uni.setTabBarStyle。
  */
 const wotDefaultPrimary6: Record<ThemeMode, string> = {
-  light: '#146c5b',
-  dark: '#aed1ca',
+  light: '#1C64FD',
+  dark: '#4480FF',
 }
 
-export const nativeThemeColorsByMode: Record<ThemeMode, NativeThemeColors> = {
+const defaultNativeThemeColors: Record<ThemeMode, NativeThemeColors> = {
   light: {
-    pageBackground: lightThemeVars.filledBottom ?? '#f4f1ea',
-    navigationBarBackgroundColor: lightThemeVars.filledBottom ?? '#f4f1ea',
+    pageBackground: lightThemeVars.filledBottom ?? '#F7F8FA',
+    navigationBarBackgroundColor: lightThemeVars.filledBottom ?? '#F7F8FA',
     navigationBarFrontColor: '#000000',
-    tabBarColor: lightThemeVars.textAuxiliary ?? '#7b857c',
+    tabBarColor: lightThemeVars.textAuxiliary ?? '#868A9C',
     tabBarSelectedColor: wotDefaultPrimary6.light,
-    tabBarBackgroundColor: lightThemeVars.filledOppo ?? '#fffdf9',
+    tabBarBackgroundColor: lightThemeVars.filledOppo ?? '#FFFFFF',
   },
   dark: {
-    pageBackground: darkThemeVars.filledBottom ?? '#0c1714',
-    navigationBarBackgroundColor: darkThemeVars.filledBottom ?? '#0c1714',
+    pageBackground: darkThemeVars.filledBottom ?? '#1D1F29',
+    navigationBarBackgroundColor: darkThemeVars.filledBottom ?? '#1D1F29',
     navigationBarFrontColor: '#ffffff',
-    tabBarColor: darkThemeVars.textAuxiliary ?? '#8da49b',
+    tabBarColor: darkThemeVars.textAuxiliary ?? '#A9ACB8',
     tabBarSelectedColor: wotDefaultPrimary6.dark,
-    tabBarBackgroundColor: darkThemeVars.filledOppo ?? '#14211c',
+    tabBarBackgroundColor: darkThemeVars.filledOppo ?? '#000000',
   },
 }
+
+/**
+ * 按当前生效的主题变量计算原生导航栏与 tabBar 颜色。
+ * 传入自定义变量后，原生颜色也会使用其中的填充色、辅助文字色与主色。
+ */
+export function getNativeThemeColors(
+  mode: ThemeMode,
+  themeVars: ConfigProviderThemeVars,
+): NativeThemeColors {
+  const defaults = defaultNativeThemeColors[mode]
+  return {
+    pageBackground: themeVars.filledBottom ?? defaults.pageBackground,
+    navigationBarBackgroundColor: themeVars.filledBottom ?? defaults.navigationBarBackgroundColor,
+    navigationBarFrontColor: defaults.navigationBarFrontColor,
+    tabBarColor: themeVars.textAuxiliary ?? defaults.tabBarColor,
+    tabBarSelectedColor: themeVars.primary6 ?? defaults.tabBarSelectedColor,
+    tabBarBackgroundColor: themeVars.filledOppo ?? defaults.tabBarBackgroundColor,
+  }
+}
+
+export const nativeThemeColorsByMode: Record<ThemeMode, NativeThemeColors> =
+  defaultNativeThemeColors
 
 export { darkThemeVars, lightThemeVars }

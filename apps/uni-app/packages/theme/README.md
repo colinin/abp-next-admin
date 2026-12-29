@@ -6,7 +6,8 @@
 
 ## 能力
 
-- `lightThemeVars` / `darkThemeVars` 与 `themeVarsByMode`：维护 Wot `ConfigProviderThemeVars`；
+- `lightThemeVars` / `darkThemeVars` 与 `themeVarsByMode`：维护 Wot `ConfigProviderThemeVars`，默认颜色采用 Wot UI 的浅色 / 深色主题调色板；
+- `provideAbpTheme({ light, dark })`：支持传入自定义浅色 / 深色变量，传入后整体替换对应模式的内置变量；
 - `ABP_THEME` 共享主题 store，持久化偏好到 `abp.theme`；
 - 主题偏好支持 `light`、`dark`、`system`；
 - `useTheme()`：应用级主题初始化、系统主题监听与原生导航栏 / tabBar 同步；
@@ -15,6 +16,29 @@
 - 原生同步使用 `uni.setNavigationBarColor()` 与 `uni.setTabBarStyle()`。
 
 ## 使用说明
+
+在宿主组合根注册主题时，可传入自定义浅色和深色变量：
+
+```ts
+import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
+import { darkThemeVars, lightThemeVars, provideAbpTheme } from '@abp/theme'
+
+createAbpApp(
+  provideAbpCore({ environment: readEnvironment() }),
+  provideAbpTheme({
+    light: {
+      ...lightThemeVars,
+      filledBottom: '#f5f7fa',
+    },
+    dark: {
+      ...darkThemeVars,
+      filledBottom: '#0b1220',
+    },
+  }),
+)
+```
+
+传入的 `light` / `dark` 对象会整体替换对应默认变量，未传入的模式继续使用内置变量。当前模式的原生导航栏和 tabBar 颜色会根据生效变量中的 `filledBottom`、`filledOppo`、`textAuxiliary` 与 `primary6` 计算。
 
 在应用根组件中调用一次 `useTheme()`：
 
