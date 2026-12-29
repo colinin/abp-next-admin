@@ -6,6 +6,13 @@ export {
   themeVarsByMode,
   type NativeThemeColors,
 } from './lib/styles'
+export {
+  DEFAULT_THEME_COLOR,
+  getThemeColorVars,
+  THEME_COLOR_PRESETS,
+  type AbpThemeColorPresetId,
+  type AbpThemeColorVars,
+} from './lib/styles/color'
 export { useTheme, useThemePreference, type UseThemeReturn } from './lib/composables/use-theme'
 export {
   DEFAULT_VIEWPORT_SCALE_MAX_SCALE,

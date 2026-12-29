@@ -1,9 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createThemeStore } from './theme-store'
 
-function stubUni(preference?: unknown) {
-  const getStorageSync = vi.fn<(key: string) => unknown>(() => preference)
+function stubUni(values?: string | Record<string, unknown>) {
+  const getStorageSync = vi.fn<(key: string) => unknown>((key) => {
+    if (typeof values === 'string') {
+      return key === 'abp.theme' ? values : undefined
+    }
+    return values?.[key]
+  })
   const setStorageSync = vi.fn<(key: string, value: unknown) => void>()
+  const removeStorageSync = vi.fn<(key: string) => void>()
   const getSystemInfoSync = vi.fn<() => { theme: 'light' | 'dark' }>(() => ({ theme: 'light' }))
   const onThemeChange = vi.fn<(callback: (result: { theme: 'light' | 'dark' }) => void) => void>()
   const setNavigationBarColor = vi.fn<(options: unknown) => void>()
@@ -11,6 +17,7 @@ function stubUni(preference?: unknown) {
   const uniStub = {
     getStorageSync,
     setStorageSync,
+    removeStorageSync,
     getSystemInfoSync,
     onThemeChange,
     setNavigationBarColor,
@@ -129,6 +136,66 @@ describe('createThemeStore', () => {
         selectedColor: '#4480FF',
         backgroundColor: '#000000',
       }),
+    )
+  })
+
+  it('loads, applies and clears a persisted theme color', () => {
+    const uniStub = stubUni({ 'abp.theme.color': '#12b886' })
+    const store = createThemeStore()
+
+    store.ensureThemeState()
+    expect(store.themeColor.value).toBe('#12B886')
+    expect(store.isDefaultThemeColor.value).toBe(false)
+    expect(store.themeVars.value).toMatchObject({
+      filledBottom: expect.not.stringMatching(/^#F7F8FA$/),
+      primary5: '#59CDAA',
+      primary6: '#12B886',
+    })
+
+    store.setThemePreference('dark')
+    expect(store.themeVars.value).toMatchObject({
+      filledBottom: expect.not.stringMatching(/^#1D1F29$/),
+      primary5: '#12B886',
+      primary6: '#59CDAA',
+    })
+
+    store.setThemeColor('#AE3EC9')
+    expect(store.themeColor.value).toBe('#AE3EC9')
+    expect(uniStub.setStorageSync).toHaveBeenLastCalledWith('abp.theme.color', '#AE3EC9')
+
+    store.setThemeColor(null)
+    expect(store.themeColor.value).toBe('#1C64FD')
+    expect(store.isDefaultThemeColor.value).toBe(true)
+    expect(uniStub.removeStorageSync).toHaveBeenLastCalledWith('abp.theme.color')
+  })
+
+  it('ignores stored or assigned colors that are not presets', () => {
+    const uniStub = stubUni({ 'abp.theme.color': '#123456' })
+    const store = createThemeStore()
+    store.ensureThemeState()
+
+    expect(store.isDefaultThemeColor.value).toBe(true)
+    expect(store.themeVars.value.filledBottom).toBe('#F7F8FA')
+
+    store.setThemeColor('#123456')
+    expect(store.isDefaultThemeColor.value).toBe(true)
+    expect(uniStub.setStorageSync).not.toHaveBeenCalledWith('abp.theme.color', '#123456')
+  })
+
+  it('syncs native tabBar colors when the theme color changes', () => {
+    const uniStub = stubUni()
+    const store = createThemeStore()
+    store.ensureThemeState()
+    store.ensureThemeEffect()
+
+    store.setThemeColor('#12b886')
+    expect(uniStub.setTabBarStyle).toHaveBeenLastCalledWith(
+      expect.objectContaining({ selectedColor: '#12B886' }),
+    )
+
+    store.setThemeColor('#1C64FD')
+    expect(uniStub.setTabBarStyle).toHaveBeenLastCalledWith(
+      expect.objectContaining({ selectedColor: '#1C64FD' }),
     )
   })
 })

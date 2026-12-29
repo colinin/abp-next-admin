@@ -8,9 +8,12 @@ import { ABP_THEME } from '../tokens/theme.token'
 
 export interface UseThemeReturn {
   readonly theme: ComputedRef<ThemeMode>
+  readonly themeColor: ComputedRef<string>
+  readonly isDefaultThemeColor: ComputedRef<boolean>
   readonly themeVars: ComputedRef<ConfigProviderThemeVars>
   readonly themePreference: Ref<ThemePreference>
   setThemePreference(preference: ThemePreference): void
+  setThemeColor(color: string | null): void
 }
 
 /** 只读取或修改共享主题状态，不注册任何应用级订阅；用于设置页等业务组件。 */
@@ -19,9 +22,12 @@ export function useThemePreference(): UseThemeReturn {
   store.ensureThemeState()
   return {
     theme: store.theme,
+    themeColor: store.themeColor,
+    isDefaultThemeColor: store.isDefaultThemeColor,
     themeVars: store.themeVars,
     themePreference: store.themePreference,
     setThemePreference: store.setThemePreference,
+    setThemeColor: store.setThemeColor,
   }
 }
 

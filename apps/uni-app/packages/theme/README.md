@@ -2,7 +2,7 @@
 
 ## 模块作用
 
-`@abp/theme` 为 uni-app 提供 Wot 主题变量、共享主题偏好、系统主题监听、原生导航栏与 tabBar 同步，以及视口缩放组合式函数。
+`@abp/theme` 为 uni-app 提供 Wot 主题变量、主题色、共享主题偏好、系统主题监听、原生导航栏与 tabBar 同步，以及视口缩放组合式函数。
 
 ## 能力
 
@@ -10,6 +10,7 @@
 - `provideAbpTheme({ light, dark })`：支持传入自定义浅色 / 深色变量，传入后整体替换对应模式的内置变量；
 - `ABP_THEME` 共享主题 store，持久化偏好到 `abp.theme`；
 - 主题偏好支持 `light`、`dark`、`system`；
+- 主题色提供默认配色和 6 个预设颜色，切换后生成整套主色与中性色变量，持久化到 `abp.theme.color`；
 - `useTheme()`：应用级主题初始化、系统主题监听与原生导航栏 / tabBar 同步；
 - `useThemePreference()`：业务组件读取或修改主题偏好；
 - `useViewportScale(options)`：根据窗口尺寸计算整体缩放，适配手机横屏和平板；
@@ -61,8 +62,9 @@ const { theme, themeVars } = useTheme()
 ```ts
 import { useThemePreference } from '@abp/theme'
 
-const { themePreference, setThemePreference } = useThemePreference()
+const { themeColor, themePreference, setThemeColor, setThemePreference } = useThemePreference()
 setThemePreference('dark')
+setThemeColor('#12B886')
 ```
 
 视口缩放：
