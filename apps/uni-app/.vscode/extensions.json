@@ -1,4 +1,4 @@
 {
-  "recommendations": ["Vue.volar"],
+  "recommendations": ["Vue.volar", "lokalise.i18n-ally"],
   "unwantedRecommendations": ["octref.vetur"]
 }

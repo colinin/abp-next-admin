@@ -13,6 +13,7 @@ coverage/
 native/
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
 *.tsbuildinfo
 *.local
 .DS_Store
