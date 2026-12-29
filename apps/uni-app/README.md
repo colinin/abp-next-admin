@@ -11,11 +11,11 @@
 - 路由拦截：未登录访问受限页面自动跳转登录页，HTTP 401 自动刷新 token 并重试；
 - 四个 tabBar 页面：首页、待办、消息、我的；
 - 个人中心与资料管理：资料编辑、头像裁剪上传、手机号与邮箱更换；
-- 消息中心：通知列表、已读/未读筛选、排序、分页、详情对话框、HTML/Markdown 富文本展示和点击标记已读；
+- 消息中心：通过 `uni.connectSocket` 接收 SignalR 即时通知并使用 `wd-dialog` 弹出提示；通知列表支持已读/未读筛选、排序、分页、详情对话框、HTML/Markdown 富文本展示和点击标记已读；
 - 消息订阅管理：按通知渠道与通知分组切换订阅；
 - 设置页：主题、语言、时区与通知入口；主题支持浅色、深色、跟随系统；
 - 关于与更新：版本检查、APK/WGT 下载与安装；
-- 组合 `@abp/core`、`@abp/account`、`@abp/oauth`、`@abp/platform`、`@abp/notifications`、`@abp/setting-management`、`@abp/theme`、`@abp/i18n`、`@abp/components` 九个子包。
+- 组合 `@abp/core`、`@abp/realtime`、`@abp/account`、`@abp/oauth`、`@abp/platform`、`@abp/notifications`、`@abp/setting-management`、`@abp/theme`、`@abp/i18n`、`@abp/components` 十个内置子包。
 
 ## 使用说明
 
@@ -28,6 +28,8 @@ pnpm dev:h5
 ```
 
 默认 H5 地址为 `http://localhost:5173/`。联调前启动 ABP 后端（默认 `http://localhost:30000`），并在 `.env` 配置 `VITE_API_DEFAULT_URL`、`VITE_OAUTH_ISSUER`、`VITE_OAUTH_CLIENT_ID`、`VITE_OAUTH_REDIRECT_URI` 等变量。
+
+即时通知默认从 `apis.Notifications` 读取服务地址并连接 `/signalr-hubs/notifications`，通过 `access_token` 查询参数认证；后端需在 `SignalR:MapPath` 中包含 `notifications`。
 
 开发命令：
 

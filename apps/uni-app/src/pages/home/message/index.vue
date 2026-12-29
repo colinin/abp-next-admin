@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { computed, nextTick, onUnmounted, ref } from 'vue'
+import { onHide, onShow } from '@dcloudio/uni-app'
 import { useDialog, useToast } from '@wot-ui/ui'
 import { ABP_TIME, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
@@ -8,6 +8,7 @@ import {
   AbpNotificationReadState,
   useMyNotifications,
   useNotificationContent,
+  useNotificationRealtime,
   type AbpResolvedUserNotification,
 } from '@abp/notifications'
 
@@ -33,6 +34,8 @@ const {
   setSorting,
   markAsRead,
 } = useMyNotifications()
+const realtime = useNotificationRealtime()
+let pageVisible = false
 
 const readStateOptions = computed(() => [
   { label: t('message.filter.unread'), value: AbpNotificationReadState.UnRead },
@@ -127,8 +130,22 @@ function handleNotificationClick(notification: AbpResolvedUserNotification): voi
   })
 }
 
+const stopRealtimeNotification = realtime.onNotification(() => {
+  if (pageVisible) {
+    reload()
+  }
+})
+
 onShow(() => {
+  pageVisible = true
   reload()
+})
+onHide(() => {
+  pageVisible = false
+})
+onUnmounted(() => {
+  pageVisible = false
+  stopRealtimeNotification()
 })
 </script>
 
