@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { enMessages } from './en'
-import { zhHansMessages } from './zh-Hans'
+import enMessages from './en.json'
+import zhHansMessages from './zh-Hans.json'
 
 describe('identity locale messages', () => {
   it('keeps the Chinese and English messages aligned', () => {

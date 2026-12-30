@@ -1,22 +1,15 @@
 import type { AbpI18nInstance } from '@abp/i18n'
-import { enMessages } from './en'
-import { zhHansMessages } from './zh-Hans'
 
-export { enMessages } from './en'
-export { zhHansMessages } from './zh-Hans'
-
-export const identityMessages = {
-  en: enMessages,
-  'zh-Hans': zhHansMessages,
-} as const
+import en from './en.json'
+import zhHans from './zh-Hans.json'
 
 function resolveIdentityMessages(locale: string): Record<string, string> | undefined {
   const normalized = locale.toLowerCase()
   if (normalized.startsWith('zh')) {
-    return zhHansMessages
+    return zhHans
   }
   if (normalized.startsWith('en')) {
-    return enMessages
+    return en
   }
   return undefined
 }

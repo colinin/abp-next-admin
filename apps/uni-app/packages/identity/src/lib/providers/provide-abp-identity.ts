@@ -1,7 +1,7 @@
 import { defineAbpModule } from '@abp/core'
 import type { AbpModule, AbpProvider } from '@abp/core'
 import type { AbpI18nInstance } from '@abp/i18n'
-import { registerIdentityI18nMessages } from '../locales'
+import { registerIdentityI18nMessages } from '../locale'
 import { AbpIdentityClaimTypeService } from '../services/claim-type.service'
 import { AbpIdentityOrganizationUnitService } from '../services/organization-unit.service'
 import { AbpIdentityRoleService } from '../services/role.service'
