@@ -25,7 +25,7 @@ const {
 
 <template>
   <view>
-    <AbpNavbar :title="t('about.title')" safe-area-inset-top />
+    <AbpNavbar :title="t('about.title')" left-arrow safe-area-inset-top />
     <wd-gap />
     <wd-card>
       <wd-row align="middle" justify="center">

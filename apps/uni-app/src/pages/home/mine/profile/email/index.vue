@@ -9,7 +9,7 @@ const { email, code, countdown, sendingCode, submitting, sendCode, submit } = us
 
 <template>
   <view>
-    <AbpNavbar :title="t('profile.emailChangeTitle')" safe-area-inset-top />
+    <AbpNavbar :title="t('profile.emailChangeTitle')" left-arrow safe-area-inset-top />
     <wd-cell-group border title-width="150">
       <wd-cell :title="t('profile.newEmail')" center>
         <wd-input

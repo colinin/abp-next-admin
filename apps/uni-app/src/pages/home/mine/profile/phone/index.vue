@@ -31,7 +31,7 @@ function goToVerify(): void {
 
 <template>
   <view>
-    <AbpNavbar :title="t('profile.phoneChangeTitle')" safe-area-inset-top />
+    <AbpNavbar :title="t('profile.phoneChangeTitle')" left-arrow safe-area-inset-top />
     <wd-cell-group border :title-width="120">
       <wd-cell
         :title="t('profile.countryRegion')"

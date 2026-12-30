@@ -23,7 +23,7 @@ function chooseCountry(country: CountryRegion): void {
 
 <template>
   <view style="display: flex; flex-direction: column; height: 100vh">
-    <AbpNavbar :title="t('profile.selectCountryRegionTitle')" safe-area-inset-top />
+    <AbpNavbar :title="t('profile.selectCountryRegionTitle')" left-arrow safe-area-inset-top />
     <view style="flex: 1; min-height: 0">
       <wd-index-bar sticky>
         <template v-for="group in groups" :key="group.index">

@@ -38,7 +38,7 @@ onLoad((options) => {
 
 <template>
   <view>
-    <AbpNavbar :title="t('profile.verifyPhoneTitle')" safe-area-inset-top />
+    <AbpNavbar :title="t('profile.verifyPhoneTitle')" left-arrow safe-area-inset-top />
     <wd-cell-group border title-width="150">
       <wd-cell :title="t('profile.phoneNumber')" center>
         <wd-input :model-value="state.phoneNumber" type="number" readonly compact>

@@ -53,7 +53,7 @@ onShow(() => {
 
 <template>
   <view>
-    <AbpNavbar :title="t('profile.title')" safe-area-inset-top>
+    <AbpNavbar :title="t('profile.title')" left-arrow safe-area-inset-top>
       <template #right>
         <wd-button
           v-if="!editing"
