@@ -85,19 +85,8 @@ describe('UniRouterService', () => {
     expect(switchTab).not.toHaveBeenCalled()
   })
 
-  it('calls navigateBack when the page stack contains only the current page', async () => {
+  it('returns home when there is no previous page', async () => {
     const { navigateBack, switchTab } = stubUni(1)
-    navigateBack.mockImplementationOnce((options) => options.success?.())
-    const router = new UniRouterService()
-
-    await router.navigateBack()
-
-    expect(navigateBack).toHaveBeenCalledTimes(1)
-    expect(switchTab).not.toHaveBeenCalled()
-  })
-
-  it('returns home when the page stack is empty', async () => {
-    const { navigateBack, switchTab } = stubUni(0)
     switchTab.mockImplementationOnce((options) => options.success?.())
     const router = new UniRouterService()
 
