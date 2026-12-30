@@ -1,6 +1,7 @@
 import type { AbpMenuDto } from '@abp/platform'
 import { describe, expect, it } from 'vitest'
 import { buildHomeMenuTabs, buildMenuTree } from './home-menu'
+import { HOME_MOCK_MENUS } from './mock-menus'
 
 function createMenu(id: string, title: string, parentId?: string, order?: number): AbpMenuDto {
   return {
@@ -73,5 +74,18 @@ describe('home menu', () => {
     ])
     expect(tabs[1]?.id).toBe('orphan')
     expect(tabs[1]?.sections[0]?.items[0]?.id).toBe('orphan')
+  })
+
+  it('provides an identity user management entry', () => {
+    const tabs = buildHomeMenuTabs(HOME_MOCK_MENUS)
+    const identityTab = tabs.find(({ title }) => title === '身份管理')
+    const entries = identityTab?.sections.flatMap(({ items }) => items) ?? []
+
+    expect(entries).toContainEqual(
+      expect.objectContaining({
+        path: '/sub-pages/identity/users/index',
+        title: '用户管理',
+      }),
+    )
   })
 })

@@ -160,4 +160,15 @@ export const HOME_MOCK_MENUS: readonly AbpMenuDto[] = [
     icon: 'info-circle',
     order: 4,
   }),
+  createMockMenu('mock-identity', '身份管理', { icon: 'user-group', order: 5 }),
+  createMockMenu('mock-identity-access', '用户与权限', {
+    parentId: 'mock-identity',
+    order: 1,
+  }),
+  createMockMenu('mock-identity-users', '用户管理', {
+    parentId: 'mock-identity-access',
+    path: '/sub-pages/identity/users/index',
+    icon: 'user',
+    order: 1,
+  }),
 ]

@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { posix } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import Uni from '@uni-helper/plugin-uni'
 import { isMpWeixin } from '@uni-helper/uni-env'
@@ -82,6 +83,12 @@ export default defineConfig(({ command }) => {
       UniPages({
         exclude: ['**/components/**/**.*'],
         dts: 'src/types/uni-pages.d.ts',
+        subPackages: [
+          {
+            dir: 'src/sub-pages',
+            root: (dir) => posix.relative('src', dir),
+          },
+        ],
       }),
       // bundle-optimizer 需要读取 UniPages 生成的 pages.json，所以放在它后面。
       UniOptimization({

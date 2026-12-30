@@ -3,7 +3,7 @@
 ## 模块作用
 
 `apps/uni-app` 是基于 uni-app Vue 3 的 ABP 跨端宿主应用，面向 H5、App 与微信小程序。
-它负责提供应用壳层、页面、路由与主题，并组合各 `@abp/*` 子包完成认证、账户、消息通知、平台能力与设置管理。
+它负责提供应用壳层、页面、路由与主题，并组合各 `@abp/*` 子包完成认证、账户、身份管理、消息通知、平台能力与设置管理。
 
 ## 能力
 
@@ -13,9 +13,12 @@
 - 个人中心与资料管理：资料编辑、头像裁剪上传、手机号与邮箱更换；
 - 消息中心：通过 `uni.connectSocket` 接收 SignalR 即时通知并使用 `wd-dialog` 弹出提示；通知列表支持已读/未读筛选、排序、分页、详情对话框、HTML/Markdown 富文本展示和点击标记已读；
 - 消息订阅管理：按通知渠道与通知分组切换订阅；
+- 身份管理 HTTP 代理：用户、角色、声明类型、会话、用户查找、用户集成与组织单元；
+- 用户管理页（H5/App，微信小程序暂不支持）：用户搜索、分页、新增编辑、启停、锁定/解锁、重置密码和删除；
+- 本地化：宿主 Ux 文案位于 `src/locale`，identity 用户管理文案由 `@abp/identity` 内置并由 `provideAbpIdentity(i18n)` 合并；
 - 设置页：主题与主题色、语言、时区与通知入口；主题支持浅色、深色、跟随系统；
 - 关于与更新：版本检查、APK/WGT 下载与安装；
-- 组合 `@abp/core`、`@abp/realtime`、`@abp/account`、`@abp/oauth`、`@abp/platform`、`@abp/notifications`、`@abp/setting-management`、`@abp/theme`、`@abp/i18n`、`@abp/components` 十个内置子包。
+- 组合 `@abp/core`、`@abp/realtime`、`@abp/account`、`@abp/identity`、`@abp/oauth`、`@abp/platform`、`@abp/notifications`、`@abp/setting-management`、`@abp/theme`、`@abp/i18n`、`@abp/components` 十一个内置子包。
 
 ## 使用说明
 
@@ -50,6 +53,7 @@ pnpm dev:mp-weixin
 | 个人资料 | `/pages/home/mine/profile/index`      |
 | 设置     | `/pages/settings/index`               |
 | 通知订阅 | `/pages/settings/notifications/index` |
+| 用户管理 | `/sub-pages/identity/users/index`     |
 | 登录     | `/pages/public/login/index`           |
 | 关于     | `/pages/public/about/index`           |
 

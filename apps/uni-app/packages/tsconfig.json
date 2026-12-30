@@ -5,6 +5,7 @@
     { "path": "./core" },
     { "path": "./oauth" },
     { "path": "./account" },
+    { "path": "./identity" },
     { "path": "./setting-management" },
     { "path": "./platform" },
     { "path": "./i18n" },

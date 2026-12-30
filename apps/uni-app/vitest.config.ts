@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 
 const moduleRequire = createRequire(import.meta.url)
@@ -14,6 +15,14 @@ const uniappAdapterEntry = moduleRequire.resolve(
 const oauthIntegration = process.env.ABP_OAUTH_INTEGRATION === '1'
 
 export default defineConfig({
+  plugins: [vue()],
+  css: {
+    preprocessorOptions: {
+      scss: {
+        silenceDeprecations: ['legacy-js-api'],
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

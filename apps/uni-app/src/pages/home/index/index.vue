@@ -58,7 +58,8 @@ function resolveMenuColor(menu: HomeMenuVisual, index: number): string {
   )
 }
 
-function showOpenError(): void {
+function showOpenError(result: any): void {
+  console.log(result)
   toast.error({ msg: t('home.openFailed') })
 }
 
@@ -69,7 +70,7 @@ function openPath(pathValue?: string, redirect?: string): void {
     return
   }
   if (/^https?:\/\//i.test(rawPath)) {
-    showOpenError()
+    showOpenError(null)
     return
   }
   const path = rawPath.startsWith('/') ? rawPath : `/${rawPath}`

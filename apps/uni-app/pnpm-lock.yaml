@@ -75,6 +75,9 @@ catalogs:
     '@unocss/preset-legacy-compat':
       specifier: 66.0.0
       version: 66.0.0
+    '@vitejs/plugin-vue':
+      specifier: 5.2.4
+      version: 5.2.4
     '@wot-ui/ui':
       specifier: 2.5.1
       version: 2.5.1
@@ -164,6 +167,9 @@ importers:
       '@abp/i18n':
         specifier: workspace:*
         version: link:packages/i18n
+      '@abp/identity':
+        specifier: workspace:*
+        version: link:packages/identity
       '@abp/notifications':
         specifier: workspace:*
         version: link:packages/notifications
@@ -252,6 +258,9 @@ importers:
       '@unocss/preset-legacy-compat':
         specifier: 'catalog:'
         version: 66.0.0
+      '@vitejs/plugin-vue':
+        specifier: 'catalog:'
+        version: 5.2.4(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@5.8.3))
       alova:
         specifier: 'catalog:'
         version: 3.5.5
@@ -355,6 +364,25 @@ importers:
       vue:
         specifier: 'catalog:'
         version: 3.4.21(typescript@6.0.3)
+      vue-i18n:
+        specifier: 'catalog:'
+        version: 9.1.9(vue@3.4.21(typescript@6.0.3))
+
+  packages/identity:
+    dependencies:
+      '@abp/core':
+        specifier: workspace:*
+        version: link:../core
+      '@abp/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@wot-ui/ui':
+        specifier: 'catalog:'
+        version: 2.5.1(vue@3.4.21(typescript@6.0.3))
+      vue:
+        specifier: 'catalog:'
+        version: 3.4.21(typescript@6.0.3)
+    devDependencies:
       vue-i18n:
         specifier: 'catalog:'
         version: 9.1.9(vue@3.4.21(typescript@6.0.3))
