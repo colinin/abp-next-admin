@@ -26,7 +26,7 @@ export class UniRouterService implements AbpRouterService {
 
   public navigateBack(delta?: number): Promise<void> {
     const pages = getCurrentPages()
-    if (pages.length > 1) {
+    if (pages.length > 0) {
       return new Promise((resolve, reject) => {
         uni.navigateBack({
           delta,
