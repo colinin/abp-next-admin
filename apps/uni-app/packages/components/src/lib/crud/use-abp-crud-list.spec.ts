@@ -36,7 +36,7 @@ describe('useAbpCrudList', () => {
 
     list.searchInput.value = '  a  '
     await list.search()
-    expect(list.emptyText.value).toBe('components.crud.emptyFiltered')
+    expect(list.emptyText.value).toBe('components.emptyFiltered')
     expect(fetchPage.mock.calls[0]?.[0]).toEqual({
       filter: 'a',
       skipCount: 0,
@@ -91,7 +91,7 @@ describe('useAbpCrudList', () => {
 
     expect(list.items.value).toEqual([{ id: '1' }])
     expect(list.loadFailed.value).toBe(false)
-    expect(onLoadError).toHaveBeenCalledWith('components.crud.loadFailed')
+    expect(onLoadError).toHaveBeenCalledWith('components.loadFailed')
   })
 
   it('marks the initial load as failed and falls back to the previous page', async () => {

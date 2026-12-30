@@ -39,8 +39,8 @@ describe('useAbpCrudActions', () => {
     expect(dialog.confirm).toHaveBeenCalledWith({
       title: 'Delete',
       msg: 'Delete this item?',
-      confirmButtonText: 'components.crud.confirm',
-      cancelButtonText: 'components.crud.cancel',
+      confirmButtonText: 'components.confirm',
+      cancelButtonText: 'components.cancel',
     })
     expect(action).toHaveBeenCalledTimes(1)
     expect(toast.success).toHaveBeenCalledWith({ msg: 'Deleted' })
@@ -68,7 +68,7 @@ describe('useAbpCrudActions', () => {
 
     await expect(actions.run(action)).resolves.toBe(false)
 
-    expect(toast.error).toHaveBeenCalledWith({ msg: 'components.crud.operationFailed' })
+    expect(toast.error).toHaveBeenCalledWith({ msg: 'components.operationFailed' })
     expect(reload).not.toHaveBeenCalled()
     expect(actions.operating.value).toBe(false)
   })

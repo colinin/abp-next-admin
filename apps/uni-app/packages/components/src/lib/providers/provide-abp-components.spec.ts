@@ -16,11 +16,11 @@ describe('provideAbpComponents', () => {
 
     provideAbpComponents(i18n)
 
-    expect(i18n.global.t('components.crud.previous')).toBe('Previous')
-    expect(i18n.global.t('components.crud.empty')).toBe('No data')
+    expect(i18n.global.t('components.previous')).toBe('Previous')
+    expect(i18n.global.t('components.empty')).toBe('No data')
     expect(i18n.global.t('host')).toBe('Host')
     i18n.global.locale.value = 'zh-Hans'
-    expect(i18n.global.t('components.crud.previous')).toBe('上一页')
+    expect(i18n.global.t('components.previous')).toBe('上一页')
     expect(i18n.global.t('host')).toBe('宿主')
   })
 })

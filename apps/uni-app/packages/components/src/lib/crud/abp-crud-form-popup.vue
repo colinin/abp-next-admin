@@ -125,7 +125,7 @@ async function handleSubmit(): Promise<void> {
           :disabled="props.saving"
           @click="handleSubmit"
         >
-          {{ t('components.crud.save') }}
+          {{ t('components.save') }}
         </wd-button>
         <view class="abp-crud-form__cancel">
           <wd-button
@@ -136,7 +136,7 @@ async function handleSubmit(): Promise<void> {
             :disabled="props.saving"
             @click="emit('close')"
           >
-            {{ t('components.crud.cancel') }}
+            {{ t('components.cancel') }}
           </wd-button>
         </view>
       </view>

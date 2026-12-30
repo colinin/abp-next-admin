@@ -1,0 +1,23 @@
+{
+  "components.create": "New",
+  "components.edit": "Edit",
+  "components.delete": "Delete",
+  "components.save": "Save",
+  "components.cancel": "Cancel",
+  "components.confirm": "Confirm",
+  "components.previous": "Previous",
+  "components.next": "Next",
+  "components.sort": "Sort",
+  "components.searchPlaceholder": "Search",
+  "components.loading": "Loading…",
+  "components.loadFailed": "Failed to load. Please try again later.",
+  "components.retry": "Retry",
+  "components.empty": "No data",
+  "components.emptyFiltered": "No matching results",
+  "components.noActions": "No actions are available",
+  "components.createSuccess": "Created",
+  "components.updateSuccess": "Updated",
+  "components.deleteSuccess": "Deleted",
+  "components.operationFailed": "Operation failed. Please try again later.",
+  "components.saveFailed": "Failed to save. Please try again later."
+}

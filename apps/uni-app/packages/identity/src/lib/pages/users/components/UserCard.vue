@@ -19,8 +19,8 @@ const locked = computed(() => isUserLocked(props.item))
 </script>
 
 <template>
-  <wd-card @click="emit('select', props.item)">
-    <view class="user-card">
+  <wd-card @click="emit('select', props.item)" type="rectangle">
+    <view class="user-card" @click="emit('select', props.item)">
       <view class="user-card__avatar">{{ initial }}</view>
       <view class="user-card__content">
         <view class="user-card__header">

@@ -49,7 +49,7 @@ function handleDirectionChange(value: AbpCrudSortDirection): void {
     <view class="abp-crud-sort-bar__action">
       <wd-sort-button
         :model-value="props.direction"
-        :title="props.title || t('components.crud.sort')"
+        :title="props.title || t('components.sort')"
         allow-reset
         @change="handleDirectionChange($event.value)"
       />
@@ -61,6 +61,7 @@ function handleDirectionChange(value: AbpCrudSortDirection): void {
 .abp-crud-sort-bar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   margin-top: 12rpx;
   background-color: var(--wot-filled-oppo);
 }
@@ -70,8 +71,18 @@ function handleDirectionChange(value: AbpCrudSortDirection): void {
   min-width: 0;
 }
 
+.abp-crud-sort-bar__field :deep(.wd-drop-menu__option) {
+  text-align: left;
+}
+
+.abp-crud-sort-bar__field :deep(.wd-drop-menu__option-title) {
+  justify-content: flex-start;
+  width: 100%;
+}
+
 .abp-crud-sort-bar__action {
   flex-shrink: 0;
+  margin-left: auto;
   padding-right: 24rpx;
 }
 </style>

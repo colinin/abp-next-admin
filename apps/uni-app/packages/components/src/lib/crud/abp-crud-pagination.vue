@@ -38,8 +38,8 @@ function handleChange(value: number): void {
       :total="props.total"
       :page-size="props.pageSize"
       :show-message="props.showMessage"
-      :prev-text="t('components.crud.previous')"
-      :next-text="t('components.crud.next')"
+      :prev-text="t('components.previous')"
+      :next-text="t('components.next')"
       @change="handleChange($event.value)"
     />
   </view>

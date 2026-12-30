@@ -186,25 +186,26 @@ function handlePageChange(page: number): void {
       <scroll-view scroll-y class="abp-crud-list-layout__scroll">
         <slot>
           <view v-if="props.loading && props.items.length === 0" class="abp-crud-list-layout__state">
-            <wd-loading :text="t('components.crud.loading')" />
+            <wd-loading :text="t('components.loading')" />
           </view>
           <view v-else-if="props.loadFailed" class="abp-crud-list-layout__state">
-            <wd-empty :tip="t('components.crud.loadFailed')">
+            <wd-empty :tip="t('components.loadFailed')">
               <template #bottom>
                 <wd-gap :height="20" />
                 <wd-button type="primary" size="small" variant="plain" @click="emit('retry')">
-                  {{ t('components.crud.retry') }}
+                  {{ t('components.retry') }}
                 </wd-button>
               </template>
             </wd-empty>
           </view>
           <view v-else-if="props.items.length === 0" class="abp-crud-list-layout__state">
-            <wd-empty :tip="props.emptyText || t('components.crud.empty')" />
+            <wd-empty :tip="props.emptyText || t('components.empty')" />
           </view>
           <template v-else-if="props.itemComponent">
             <component
               :is="props.itemComponent"
               v-for="(item, index) in props.items"
+              class="abp-crud-list-layout__component"
               :key="getItemKey(item, index)"
               :item="item"
               @select="handleItemSelect(item)"
@@ -214,6 +215,7 @@ function handlePageChange(page: number): void {
             <wd-card
               v-for="(item, index) in props.items"
               :key="getItemKey(item, index)"
+              class="abp-crud-list-layout__default-card"
               @click="handleItemSelect(item)"
             >
               <wd-text :text="getItemLabel(item, index)" />
@@ -282,5 +284,18 @@ function handlePageChange(page: number): void {
 
 .abp-crud-list-layout__state {
   padding-top: 120rpx;
+}
+
+.abp-crud-list-layout__component {
+  margin: 16rpx 16rpx 0;
+}
+
+.abp-crud-list-layout__default-card {
+  margin-top: 16rpx;
+}
+
+/* 卡片之间使用顶部间距，移除 Wot 卡片自带的底部 margin。 */
+.abp-crud-list-layout__scroll :deep(.wd-card) {
+  margin-bottom: 0;
 }
 </style>

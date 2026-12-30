@@ -1,0 +1,23 @@
+{
+  "components.create": "新增",
+  "components.edit": "编辑",
+  "components.delete": "删除",
+  "components.save": "保存",
+  "components.cancel": "取消",
+  "components.confirm": "确定",
+  "components.previous": "上一页",
+  "components.next": "下一页",
+  "components.sort": "排序",
+  "components.searchPlaceholder": "搜索",
+  "components.loading": "加载中…",
+  "components.loadFailed": "加载失败，请稍后重试",
+  "components.retry": "重试",
+  "components.empty": "暂无数据",
+  "components.emptyFiltered": "没有匹配的数据",
+  "components.noActions": "当前没有可用的操作",
+  "components.createSuccess": "创建成功",
+  "components.updateSuccess": "更新成功",
+  "components.deleteSuccess": "删除成功",
+  "components.operationFailed": "操作失败，请稍后重试",
+  "components.saveFailed": "保存失败，请稍后重试"
+}

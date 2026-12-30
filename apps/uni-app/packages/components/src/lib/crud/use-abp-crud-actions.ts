@@ -56,8 +56,8 @@ export function useAbpCrudActions(options: UseAbpCrudActionsOptions): UseAbpCrud
       const result = await options.dialog.confirm({
         title: confirmOptions.title,
         msg: confirmOptions.message,
-        confirmButtonText: confirmOptions.confirmText ?? t('components.crud.confirm'),
-        cancelButtonText: confirmOptions.cancelText ?? t('components.crud.cancel'),
+        confirmButtonText: confirmOptions.confirmText ?? t('components.confirm'),
+        cancelButtonText: confirmOptions.cancelText ?? t('components.cancel'),
       })
       return result.action === 'confirm'
     } catch {
@@ -84,7 +84,7 @@ export function useAbpCrudActions(options: UseAbpCrudActionsOptions): UseAbpCrud
       return true
     } catch {
       options.toast.error({
-        msg: runOptions.errorMessage ?? t('components.crud.operationFailed'),
+        msg: runOptions.errorMessage ?? t('components.operationFailed'),
       })
       return false
     } finally {

@@ -49,7 +49,7 @@ describe('useAbpCrudForm', () => {
     await crudForm.submitForm()
 
     expect(create).toHaveBeenCalledWith(form)
-    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.crud.createSuccess' })
+    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.createSuccess' })
     expect(crudForm.formVisible.value).toBe(false)
     expect(afterSubmit).toHaveBeenCalledTimes(1)
   })
@@ -65,7 +65,7 @@ describe('useAbpCrudForm', () => {
     await crudForm.submitForm()
 
     expect(update).toHaveBeenCalledWith(item, form)
-    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.crud.updateSuccess' })
+    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.updateSuccess' })
   })
 
   it('keeps the form open and reports the default failure on save error', async () => {
@@ -75,7 +75,7 @@ describe('useAbpCrudForm', () => {
     crudForm.openCreate()
     await crudForm.submitForm()
 
-    expect(toast.error).toHaveBeenCalledWith({ msg: 'components.crud.saveFailed' })
+    expect(toast.error).toHaveBeenCalledWith({ msg: 'components.saveFailed' })
     expect(crudForm.formVisible.value).toBe(true)
     expect(crudForm.saving.value).toBe(false)
     expect(afterSubmit).not.toHaveBeenCalled()

@@ -100,7 +100,7 @@ function handleActionSelect(event: { item: AbpCrudItemAction }): void {
       v-model="actionsVisible"
       :title="activeItemTitle"
       :actions="activeActions"
-      :cancel-text="t('components.crud.cancel')"
+      :cancel-text="t('components.cancel')"
       :z-index="90"
       @select="handleActionSelect"
     />

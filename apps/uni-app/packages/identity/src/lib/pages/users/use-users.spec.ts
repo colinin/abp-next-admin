@@ -306,7 +306,7 @@ describe('useUsers', () => {
     await users.submitForm()
 
     expect(createUserService).toHaveBeenCalledTimes(1)
-    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.crud.createSuccess' })
+    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.createSuccess' })
     expect(users.formVisible.value).toBe(false)
     expect(getList).toHaveBeenCalledTimes(2)
     expect(users.items.value.map(({ userName }) => userName)).toEqual(['new-user'])
@@ -326,7 +326,7 @@ describe('useUsers', () => {
 
     expect(dialog.confirm).toHaveBeenCalledTimes(1)
     expect(deleteUser).toHaveBeenCalledWith('1')
-    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.crud.deleteSuccess' })
+    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.deleteSuccess' })
     expect(getList).toHaveBeenCalledTimes(2)
     expect(users.items.value).toEqual([])
   })

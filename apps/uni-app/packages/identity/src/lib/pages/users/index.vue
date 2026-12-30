@@ -22,7 +22,7 @@ const [AbpCrudComponent, crudApi] = useAbpCrudComponent<
           icon="plus"
           size="small"
           variant="plain"
-          :text="t('components.crud.create')"
+          :text="t('components.create')"
           @click="crudApi.openCreate"
         />
       </template>

@@ -19,8 +19,6 @@ import {
   type AbpIdentityUserFormModel,
 } from './user-form'
 
-const USER_PAGE_SIZE = 5
-
 export type IdentityUserActionKey =
   | 'edit'
   | 'toggle-active'
@@ -121,7 +119,7 @@ export function useUsers(): UseUsersReturn {
         ),
       },
       () => userService.update(user.id, toIdentityUserUpdateInput(nextForm, user)),
-      { successMessage: t('components.crud.updateSuccess') },
+      { successMessage: t('components.updateSuccess') },
     )
   }
 
@@ -139,8 +137,8 @@ export function useUsers(): UseUsersReturn {
           modelValue: '15',
           placeholder: t('identity.users.lockMinutesPlaceholder'),
         },
-        confirmButtonText: t('components.crud.confirm'),
-        cancelButtonText: t('components.crud.cancel'),
+        confirmButtonText: t('components.confirm'),
+        cancelButtonText: t('components.cancel'),
       })
     } catch {
       return
@@ -187,8 +185,8 @@ export function useUsers(): UseUsersReturn {
           modelValue: '',
           placeholder: t('identity.users.newPasswordPlaceholder'),
         },
-        confirmButtonText: t('components.crud.confirm'),
-        cancelButtonText: t('components.crud.cancel'),
+        confirmButtonText: t('components.confirm'),
+        cancelButtonText: t('components.cancel'),
       })
     } catch {
       return
@@ -220,7 +218,7 @@ export function useUsers(): UseUsersReturn {
         message: t('identity.users.deleteMessage', user.userName),
       },
       () => userService.delete(user.id),
-      { successMessage: t('components.crud.deleteSuccess') },
+      { successMessage: t('components.deleteSuccess') },
     )
   }
 
@@ -263,7 +261,6 @@ export function useUsers(): UseUsersReturn {
         skipCount: query.skipCount,
         maxResultCount: query.maxResultCount,
       }),
-    pageSize: USER_PAGE_SIZE,
     sortFields: ['userName', 'name', 'creationTime'],
     defaultSortField: 'userName',
     sortOptions: () => [

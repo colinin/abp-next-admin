@@ -8,7 +8,7 @@ export interface UseAbpCrudListOptions<TItem, TSortField extends string = string
   /** 服务端分页查询；无排序时不要传入 sorting。 */
   fetchPage: (query: AbpCrudListQuery) => Promise<AbpCrudPageResult<TItem>>
   /** 每页条数。 */
-  pageSize: number
+  pageSize?: number
   /** 字段为后端 sorting 参数中使用的属性名。 */
   sortFields: readonly TSortField[]
   /** 默认排序字段。 */
@@ -68,6 +68,7 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
 ): UseAbpCrudListReturn<TItem, TSortField> {
   const { t } = useI18n()
   const items: Ref<TItem[]> = shallowRef<TItem[]>([])
+  const pageSize = options.pageSize ?? 10
   const totalCount = ref(0)
   const currentPage = ref(1)
   const searchInput = ref('')
@@ -79,7 +80,7 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
   let requestSequence = 0
 
   const emptyText = computed(() =>
-    queryFilter.value ? t('components.crud.emptyFiltered') : t('components.crud.empty'),
+    queryFilter.value ? t('components.emptyFiltered') : t('components.empty'),
   )
 
   function isSortField(value: string | number): value is TSortField {
@@ -89,8 +90,8 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
   function buildListInput(page: number): AbpCrudListQuery {
     const input = {
       filter: queryFilter.value || undefined,
-      skipCount: (page - 1) * options.pageSize,
-      maxResultCount: options.pageSize,
+      skipCount: (page - 1) * pageSize,
+      maxResultCount: pageSize,
     }
     if (sortDirection.value === 0) {
       return input
@@ -112,8 +113,8 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
         return
       }
       let received = result.items ?? []
-      let total = result.totalCount ?? (targetPage - 1) * options.pageSize + received.length
-      const totalPages = Math.max(1, Math.ceil(total / options.pageSize))
+      let total = result.totalCount ?? (targetPage - 1) * pageSize + received.length
+      const totalPages = Math.max(1, Math.ceil(total / pageSize))
       if (targetPage > totalPages) {
         targetPage = totalPages
         result = await options.fetchPage(buildListInput(targetPage))
@@ -121,7 +122,7 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
           return
         }
         received = result.items ?? []
-        total = result.totalCount ?? (targetPage - 1) * options.pageSize + received.length
+        total = result.totalCount ?? (targetPage - 1) * pageSize + received.length
       }
       currentPage.value = targetPage
       items.value = received
@@ -134,7 +135,7 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
         loadFailed.value = true
         totalCount.value = 0
       } else if (showError) {
-        options.onLoadError?.(t('components.crud.loadFailed'))
+        options.onLoadError?.(t('components.loadFailed'))
       }
     } finally {
       if (sequence === requestSequence) {
@@ -163,7 +164,7 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
     if (loading.value || !Number.isFinite(page)) {
       return
     }
-    const totalPages = Math.max(1, Math.ceil(totalCount.value / options.pageSize))
+    const totalPages = Math.max(1, Math.ceil(totalCount.value / pageSize))
     const nextPage = Math.min(Math.max(1, Math.floor(page)), totalPages)
     if (nextPage === currentPage.value) {
       return
@@ -201,7 +202,7 @@ export function useAbpCrudList<TItem, TSortField extends string = string>(
     items,
     totalCount,
     currentPage,
-    pageSize: options.pageSize,
+    pageSize,
     searchInput,
     queryFilter,
     loading,

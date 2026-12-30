@@ -97,7 +97,7 @@ describe('useAbpCrudComponent', () => {
     await api.submitForm()
     expect(create).toHaveBeenCalledTimes(1)
     expect(uiMocks.toast.success).toHaveBeenCalledWith({
-      msg: 'components.crud.createSuccess',
+      msg: 'components.createSuccess',
     })
     expect(api.formVisible.value).toBe(false)
   })

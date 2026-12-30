@@ -2,7 +2,7 @@
 
 ## 模块作用
 
-`@abp/components` 提供 ABP uni-app 宿主可复用的 Wot UI 组件、通用 CRUD 逻辑、弹层逻辑和公共文案。组件与逻辑按目录存放在 `src/navbar`、`src/section`、`src/icon-cell`、`src/crud` 和 `src/popup`，各目录通过 `index.ts` 导出并由 `src/public-api.ts` 汇总；通用 CRUD 文案位于 `src/locale`。
+`@abp/components` 提供 ABP uni-app 宿主可复用的 Wot UI 组件、通用 CRUD 逻辑、弹层逻辑和公共文案。组件与逻辑按目录存放在 `src/lib/navbar`、`src/lib/section`、`src/lib/icon-cell`、`src/lib/crud` 和 `src/lib/popup`，各目录通过 `index.ts` 导出并由 `src/public-api.ts` 汇总；通用 CRUD 文案位于 `src/lib/locale`。
 
 ## 能力
 
@@ -18,7 +18,7 @@
 - `useAbpCrudList`：搜索、服务端分页、排序、加载状态、越界页回退和空状态文案；默认不传 `sorting`，排序字段切换只在存在排序方向时重新加载，切换排序方向会回到第 1 页；
 - `useAbpCrudActions`：确认弹窗、操作防重、成功/失败提示和操作后刷新；
 - `useAbpCrudForm`：创建/编辑表单的打开、关闭、提交和提交后刷新；
-- `provideAbpComponents(i18n?)`：把 `components.crud.*` 中英文文案合并到宿主已注册的 `zh-*`、`en-*` 语言；
+- `provideAbpComponents(i18n?)`：把 `components.*` 中英文文案合并到宿主已注册的 `zh-*`、`en-*` 语言；
 - 将 `title`、`label`、`value`、`is-link` 等 Wot cell 属性及事件透传给 `wd-cell`；
 - 图标使用 Wot 的 `wd-cell__prefix` 类，间距遵循主题的 `cellIconSpacingRight`；
 - `icon-color` 支持 Wot 主题变量或自定义颜色。

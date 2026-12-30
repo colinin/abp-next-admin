@@ -274,12 +274,12 @@ export function useAbpCrudComponent<
   )
   const sortOptions = computed(() => toValue(options.sortOptions) ?? [])
   const searchPlaceholder = computed(
-    () => toValue(options.searchPlaceholder) ?? t('components.crud.searchPlaceholder'),
+    () => toValue(options.searchPlaceholder) ?? t('components.searchPlaceholder'),
   )
   const formTitle = computed(
     () =>
       options.form.title?.(formApi.editingItem.value) ??
-      t(formApi.editingItem.value ? 'components.crud.edit' : 'components.crud.create'),
+      t(formApi.editingItem.value ? 'components.edit' : 'components.create'),
   )
   const formFields = computed(() =>
     resolveFormFields(options.form.fields, formApi.editingItem.value),
@@ -294,7 +294,7 @@ export function useAbpCrudComponent<
     }
     activeItem.value = item
     if (activeActions.value.length === 0) {
-      toast.info({ msg: t('components.crud.noActions') })
+      toast.info({ msg: t('components.noActions') })
       return
     }
     actionsVisible.value = true

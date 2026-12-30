@@ -96,19 +96,19 @@ export function useAbpCrudForm<TItem, TForm extends object>(
       if (editing) {
         await options.update(editing, options.form)
         options.toast.success({
-          msg: options.messages?.updateSuccess ?? t('components.crud.updateSuccess'),
+          msg: options.messages?.updateSuccess ?? t('components.updateSuccess'),
         })
       } else {
         await options.create(options.form)
         options.toast.success({
-          msg: options.messages?.createSuccess ?? t('components.crud.createSuccess'),
+          msg: options.messages?.createSuccess ?? t('components.createSuccess'),
         })
       }
       formVisible.value = false
       await options.afterSubmit?.()
     } catch {
       options.toast.error({
-        msg: options.messages?.saveFailed ?? t('components.crud.saveFailed'),
+        msg: options.messages?.saveFailed ?? t('components.saveFailed'),
       })
     } finally {
       saving.value = false
