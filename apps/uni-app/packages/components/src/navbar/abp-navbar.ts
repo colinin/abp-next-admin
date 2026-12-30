@@ -2,6 +2,14 @@ import { ABP_ROUTER, container } from '@abp/core'
 import WdNavbar from '@wot-ui/ui/components/wd-navbar/wd-navbar.vue'
 import { defineComponent, h } from 'vue'
 
+/** 点击左侧返回按钮，交由主应用的路由服务处理返回。 */
+function handleClickLeft(): void {
+  void container
+    .resolve(ABP_ROUTER)
+    .navigateBack()
+    .catch(() => undefined)
+}
+
 /**
  * AbpNavbar
  * 基于 `wd-navbar` 封装的应用页面导航栏。
@@ -97,11 +105,6 @@ export const AbpNavbar = defineComponent({
     },
   },
   setup(props, { attrs, slots }) {
-    /** 点击左侧返回按钮，交由主应用的路由服务处理返回。 */
-    function handleClickLeft(): void {
-      container.resolve(ABP_ROUTER).navigateBack()
-    }
-
     return () =>
       h(
         WdNavbar,

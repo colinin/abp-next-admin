@@ -32,16 +32,19 @@ afterEach(() => {
 
 describe('UniRouterService', () => {
   it('navigates and redirects through the uni-app routing APIs', async () => {
-    const { navigateTo, redirectTo } = stubUni()
+    const { navigateBack, navigateTo, redirectTo } = stubUni()
     navigateTo.mockImplementationOnce((options) => options.success?.())
     redirectTo.mockImplementationOnce((options) => options.success?.())
+    navigateBack.mockImplementationOnce((options) => options.success?.())
     const router = new UniRouterService()
 
     await expect(router.navigateTo('/pages/demo/index')).resolves.toBeUndefined()
     await expect(router.redirectTo('/pages/login/index')).resolves.toBeUndefined()
+    await expect(router.navigateBack()).resolves.toBeUndefined()
 
     expect(navigateTo).toHaveBeenCalledWith(expect.objectContaining({ url: '/pages/demo/index' }))
     expect(redirectTo).toHaveBeenCalledWith(expect.objectContaining({ url: '/pages/login/index' }))
+    expect(navigateBack).toHaveBeenCalledWith(expect.objectContaining({ delta: undefined }))
   })
 
   it('switches to the home tab and falls back to reLaunch', async () => {
@@ -82,8 +85,19 @@ describe('UniRouterService', () => {
     expect(switchTab).not.toHaveBeenCalled()
   })
 
-  it('returns home when there is no previous page', async () => {
+  it('calls navigateBack when the page stack contains only the current page', async () => {
     const { navigateBack, switchTab } = stubUni(1)
+    navigateBack.mockImplementationOnce((options) => options.success?.())
+    const router = new UniRouterService()
+
+    await router.navigateBack()
+
+    expect(navigateBack).toHaveBeenCalledTimes(1)
+    expect(switchTab).not.toHaveBeenCalled()
+  })
+
+  it('returns home when the page stack is empty', async () => {
+    const { navigateBack, switchTab } = stubUni(0)
     switchTab.mockImplementationOnce((options) => options.success?.())
     const router = new UniRouterService()
 
