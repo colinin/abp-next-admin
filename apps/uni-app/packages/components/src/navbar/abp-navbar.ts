@@ -41,7 +41,7 @@ export const AbpNavbar = defineComponent({
     /** 是否显示左侧箭头 */
     leftArrow: {
       type: Boolean,
-      default: false,
+      default: true,
     },
     /** 左侧返回箭头后的文案。 */
     leftText: {
@@ -52,11 +52,6 @@ export const AbpNavbar = defineComponent({
     rightText: {
       type: String,
       default: '',
-    },
-    /** 是否启用返回行为；页面没有上级页面时仍会隐藏返回箭头。 */
-    back: {
-      type: Boolean,
-      default: true,
     },
     /** 是否显示导航栏底部边框。 */
     bordered: {

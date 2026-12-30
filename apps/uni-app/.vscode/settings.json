@@ -4,6 +4,7 @@
   "i18n-ally.enabledParsers": ["json"],
   "i18n-ally.pathMatcher": "{locale}.{ext}",
   "i18n-ally.keystyle": "flat",
+  "i18n-ally.annotationInPlace": false,
   "i18n-ally.sourceLanguage": "zh-Hans",
   "i18n-ally.displayLanguage": "zh-Hans"
 }
