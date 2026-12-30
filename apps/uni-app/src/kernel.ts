@@ -9,6 +9,7 @@ import type { AbpI18nInstance } from '@abp/i18n'
 import { provideAbpSettingManagement } from '@abp/setting-management'
 import { provideAbpTheme } from '@abp/theme'
 import { provideAuthHttpInterceptor } from './interceptors'
+import { provideUniRouter } from './router'
 
 /**
  * 宿主应用的组合根：在 createApp 启动时创建并初始化一次容器。
@@ -21,6 +22,7 @@ export function setupAbpKernel(i18n: AbpI18nInstance): void {
     provideAbpCore({
       environment: readEnvironment(),
     }),
+    provideUniRouter(),
     provideAbpI18n(i18n),
     provideAbpTheme(),
     provideAbpOAuth({

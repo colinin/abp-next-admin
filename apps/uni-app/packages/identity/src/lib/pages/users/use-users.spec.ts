@@ -1,6 +1,6 @@
 /* oxlint-disable typescript/no-unsafe-type-assertion -- Narrow injection-token test doubles are intentional in this spec. */
-import { ABP_PERMISSION, container } from '@abp/core'
-import type { AbpPermissionService, PagedResultDto } from '@abp/core'
+import { ABP_CONFIG_STATE, ABP_PERMISSION, container } from '@abp/core'
+import type { AbpConfigStateService, AbpPermissionService, PagedResultDto } from '@abp/core'
 import { computed } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AbpIdentityUserDto, AbpIdentityUserGetListInput } from '../../models'
@@ -36,8 +36,12 @@ function setup() {
   const permissionService = {
     getGrantedPolicy$: () => computed(() => true),
   } as unknown as AbpPermissionService
+  const configState = {
+    getOne$: () => computed(() => undefined),
+  } as unknown as AbpConfigStateService
   container.registerInstance(ABP_IDENTITY_USER, userService)
   container.registerInstance(ABP_PERMISSION, permissionService)
+  container.registerInstance(ABP_CONFIG_STATE, configState)
 
   const toast = {
     success: vi.fn<(options: { msg: string }) => void>(),

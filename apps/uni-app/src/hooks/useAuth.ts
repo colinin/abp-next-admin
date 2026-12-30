@@ -1,8 +1,8 @@
 import { ABP_CONFIG_STATE, ABP_SESSION_STATE, container } from '@abp/core'
 import { ABP_OAUTH } from '@abp/oauth'
+import { HOME_PAGE, LOGIN_PAGE } from '@/router/routes'
 
-export const LOGIN_PAGE = '/pages/public/login/index'
-export const HOME_PAGE = '/pages/home/index/index'
+export { HOME_PAGE, LOGIN_PAGE }
 
 let pendingOAuthCallbackUrl: string | null = null
 
