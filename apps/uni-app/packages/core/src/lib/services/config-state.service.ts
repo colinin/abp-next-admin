@@ -138,6 +138,14 @@ export class AbpConfigStateService {
     return this.store.select((state) => state.setting?.values?.[key])
   }
 
+  public getSettingIsTrue(key: string): boolean {
+    return this.store.state.setting?.values?.[key] === 'true'
+  }
+
+  public getSettingIsTrue$(key: string): ComputedRef<boolean> {
+    return this.store.select((state) => state.setting?.values?.[key] === 'true')
+  }
+
   public getSettings(keyword?: string): Record<string, string> {
     const values = this.store.state.setting?.values ?? {}
     if (!keyword) {

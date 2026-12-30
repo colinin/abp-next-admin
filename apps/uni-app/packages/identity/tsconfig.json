@@ -8,10 +8,6 @@
     "types": ["@dcloudio/types", "vite/client"]
   },
   "references": [{ "path": "../core" }],
-  "include": [
-    "src/**/*.json",
-    "src/**/*.ts",
-    "src/**/*.vue",
-  ],
+  "include": ["src/**/*.json", "src/**/*.ts", "src/**/*.vue"],
   "exclude": ["src/**/*.spec.ts"]
 }
