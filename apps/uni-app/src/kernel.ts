@@ -1,3 +1,4 @@
+import { provideAbpComponents } from '@abp/components'
 import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 import { provideAbpOAuth } from '@abp/oauth'
 import { provideAbpAccount } from '@abp/account'
@@ -8,6 +9,7 @@ import { provideAbpI18n } from '@abp/i18n'
 import type { AbpI18nInstance } from '@abp/i18n'
 import { provideAbpSettingManagement } from '@abp/setting-management'
 import { provideAbpTheme } from '@abp/theme'
+import { provideAbpValidation } from '@abp/validation'
 import { provideAuthHttpInterceptor } from './interceptors'
 import { provideUniRouter } from './router'
 
@@ -24,6 +26,8 @@ export function setupAbpKernel(i18n: AbpI18nInstance): void {
     }),
     provideUniRouter(),
     provideAbpI18n(i18n),
+    provideAbpComponents(i18n),
+    provideAbpValidation(i18n),
     provideAbpTheme(),
     provideAbpOAuth({
       settings: {

@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "lib": ["ES2020", "DOM"],
+    "resolveJsonModule": true,
+    "types": ["@dcloudio/types", "vite/client"]
+  },
+  "references": [{ "path": "../core" }, { "path": "../i18n" }],
+  "include": ["src/**/*.json", "src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

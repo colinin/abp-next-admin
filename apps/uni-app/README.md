@@ -3,7 +3,7 @@
 ## 模块作用
 
 `apps/uni-app` 是基于 uni-app Vue 3 的 ABP 跨端宿主应用，面向 H5、App 与微信小程序。
-它负责提供应用壳层、页面、路由与主题，并组合各 `@abp/*` 子包完成认证、账户、身份管理、消息通知、平台能力与设置管理。
+它负责提供应用壳层、页面、路由与主题，并组合各 `@abp/*` 子包完成认证、账户、身份管理、表单验证、消息通知、平台能力与设置管理。
 
 ## 能力
 
@@ -16,11 +16,12 @@
 - 消息中心：通过 `uni.connectSocket` 接收 SignalR 即时通知并使用 `wd-dialog` 弹出提示；通知列表支持已读/未读筛选、排序、分页、详情对话框、HTML/Markdown 富文本展示和点击标记已读；
 - 消息订阅管理：按通知渠道与通知分组切换订阅；
 - 身份管理 HTTP 代理：用户、角色、声明类型、会话、用户查找、用户集成与组织单元；
-- 用户管理页（H5/App，微信小程序暂不支持）：用户搜索、分页、新增编辑、启停、锁定/解锁、重置密码和删除；
-- 本地化：宿主 Ux 文案位于 `src/locale`，identity 用户管理文案由 `@abp/identity` 内置并由 `provideAbpIdentity(i18n)` 合并；
+- 用户管理页（H5/App，微信小程序暂不支持）：通过 `useAbpCrudComponent` 返回的 `[组件, crudApi]` 使用内置搜索、排序、列表、分页、表单弹窗和条目操作，支持用户搜索、分页、新增编辑、启停、锁定/解锁、重置密码和删除；
+- 表单验证：`@abp/validation` 提供 `ABP_VALIDATION` / `AbpValidationService`，集中创建必填、邮箱、正则、长度和自定义规则，并生成 Wot UI `wd-form` 使用的 schema；用户编辑弹窗通过该服务校验；
+- 本地化：宿主 Ux 文案位于 `src/locale`，components 通用 CRUD 文案由 `@abp/components` 内置并由 `provideAbpComponents(i18n)` 合并，identity 用户管理专属文案由 `@abp/identity` 内置并由 `provideAbpIdentity(i18n)` 合并，validation 校验文案由 `@abp/validation` 内置并由 `provideAbpValidation(i18n)` 合并；
 - 设置页：主题与主题色、语言、时区与通知入口；主题支持浅色、深色、跟随系统；
 - 关于与更新：版本检查、APK/WGT 下载与安装；
-- 组合 `@abp/core`、`@abp/realtime`、`@abp/account`、`@abp/identity`、`@abp/oauth`、`@abp/platform`、`@abp/notifications`、`@abp/setting-management`、`@abp/theme`、`@abp/i18n`、`@abp/components` 十一个内置子包。
+- 组合 `@abp/core`、`@abp/i18n`、`@abp/validation`、`@abp/components`、`@abp/realtime`、`@abp/account`、`@abp/identity`、`@abp/oauth`、`@abp/platform`、`@abp/notifications`、`@abp/setting-management`、`@abp/theme` 十二个内置子包。
 
 ## 使用说明
 

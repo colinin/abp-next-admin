@@ -1,4 +1,5 @@
 /* oxlint-disable typescript/no-unsafe-type-assertion -- Narrow injection-token test doubles are intentional in this spec. */
+import { useAbpCrudComponent } from '@abp/components'
 import { ABP_CONFIG_STATE, ABP_PERMISSION, container } from '@abp/core'
 import type { AbpConfigStateService, AbpPermissionService, PagedResultDto } from '@abp/core'
 import { computed } from 'vue'
@@ -6,10 +7,52 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AbpIdentityUserDto, AbpIdentityUserGetListInput } from '../../models'
 import type { AbpIdentityUserService } from '../../services'
 import { ABP_IDENTITY_USER } from '../../tokens'
-import { useUsers, type UsersDialogOptions, type UsersDialogResult } from './use-users'
+import { useUsers } from './use-users'
+import type { AbpIdentityUserFormModel } from './user-form'
 
 vi.mock('@abp/i18n', () => ({
   useI18n: () => ({ t: (key: string) => key }),
+}))
+
+const uiMocks = vi.hoisted(() => {
+  const toast = {
+    success: vi.fn<(options: { msg: string }) => void>(),
+    error: vi.fn<(options: { msg: string }) => void>(),
+    warning: vi.fn<(options: { msg: string }) => void>(),
+    info: vi.fn<(options: { msg: string }) => void>(),
+  }
+  const dialog = {
+    confirm:
+      vi.fn<
+        (...args: unknown[]) => Promise<{ action: 'confirm' | 'cancel'; value?: string | number }>
+      >(),
+    prompt:
+      vi.fn<
+        (...args: unknown[]) => Promise<{ action: 'confirm' | 'cancel'; value?: string | number }>
+      >(),
+  }
+  return {
+    toast,
+    dialog,
+    useToast: vi.fn<(selector?: string) => typeof toast>((_selector) => toast),
+    useDialog: vi.fn<(selector?: string) => typeof dialog>((_selector) => dialog),
+  }
+})
+
+vi.mock('@wot-ui/ui', () => ({
+  useToast: uiMocks.useToast,
+  useDialog: uiMocks.useDialog,
+}))
+
+const validationMocks = vi.hoisted(() => ({
+  fieldRequired: vi.fn<(...args: unknown[]) => unknown>(),
+  fieldDoNotValidEmailAddress: vi.fn<(...args: unknown[]) => unknown>(),
+  createFormSchema: vi.fn<(schema: Record<string, unknown>) => Record<string, unknown>>(),
+  validateValue: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+}))
+
+vi.mock('@abp/validation', () => ({
+  useValidation: () => validationMocks,
 }))
 
 function createUser(id: string, userName: string): AbpIdentityUserDto {
@@ -31,8 +74,15 @@ function createUser(id: string, userName: string): AbpIdentityUserDto {
 function setup() {
   const getList =
     vi.fn<(input?: AbpIdentityUserGetListInput) => Promise<PagedResultDto<AbpIdentityUserDto>>>()
+  const createUserService = vi.fn<(input: unknown) => Promise<unknown>>()
+  const updateUserService = vi.fn<(id: string, input: unknown) => Promise<unknown>>()
   const deleteUser = vi.fn<(id: string) => Promise<void>>()
-  const userService = { getList, delete: deleteUser } as unknown as AbpIdentityUserService
+  const userService = {
+    getList,
+    create: createUserService,
+    update: updateUserService,
+    delete: deleteUser,
+  } as unknown as AbpIdentityUserService
   const permissionService = {
     getGrantedPolicy$: () => computed(() => true),
   } as unknown as AbpPermissionService
@@ -43,27 +93,30 @@ function setup() {
   container.registerInstance(ABP_PERMISSION, permissionService)
   container.registerInstance(ABP_CONFIG_STATE, configState)
 
-  const toast = {
-    success: vi.fn<(options: { msg: string }) => void>(),
-    error: vi.fn<(options: { msg: string }) => void>(),
-    warning: vi.fn<(options: { msg: string }) => void>(),
-    info: vi.fn<(options: { msg: string }) => void>(),
-  }
-  const dialog = {
-    confirm: vi.fn<(options: UsersDialogOptions) => Promise<UsersDialogResult>>(),
-    prompt: vi.fn<(options: UsersDialogOptions) => Promise<UsersDialogResult>>(),
-  }
+  const { canCreate, options } = useUsers()
+  const [component, api] = useAbpCrudComponent<
+    AbpIdentityUserDto,
+    AbpIdentityUserFormModel
+  >(options)
+
   return {
-    users: useUsers({ toast, dialog }),
+    users: api,
+    component,
+    canCreate,
     getList,
+    createUserService,
+    updateUserService,
     deleteUser,
-    toast,
-    dialog,
+    toast: uiMocks.toast,
+    dialog: uiMocks.dialog,
+    useToast: uiMocks.useToast,
+    useDialog: uiMocks.useDialog,
   }
 }
 
 describe('useUsers', () => {
   beforeEach(() => {
+    vi.clearAllMocks()
     container.reset()
     vi.stubGlobal('getCurrentPages', () => [])
   })
@@ -73,58 +126,190 @@ describe('useUsers', () => {
     vi.unstubAllGlobals()
   })
 
-  it('loads filtered users and appends unique users when loading more', async () => {
+  it('returns the CRUD component and creates its own toast and dialog state', () => {
+    const { component, useToast, useDialog, canCreate } = setup()
+
+    expect(component).toBeDefined()
+    expect(canCreate.value).toBe(true)
+    expect(useToast).toHaveBeenCalledTimes(1)
+    expect(useDialog).toHaveBeenCalledTimes(1)
+  })
+
+  it('loads filtered users in pages of five and changes page', async () => {
     const { users, getList } = setup()
     getList
       .mockResolvedValueOnce({
-        totalCount: 3,
-        items: [createUser('1', 'admin'), createUser('2', 'alice')],
+        totalCount: 7,
+        items: [
+          createUser('1', 'admin'),
+          createUser('2', 'alice'),
+          createUser('3', 'bob'),
+          createUser('4', 'carol'),
+          createUser('5', 'dave'),
+        ],
       })
       .mockResolvedValueOnce({
-        totalCount: 3,
-        items: [createUser('2', 'alice'), createUser('3', 'bob')],
+        totalCount: 7,
+        items: [createUser('6', 'frank'), createUser('7', 'grace')],
       })
 
     users.searchInput.value = '  a  '
-    await users.handleSearch()
+    await users.search()
 
     expect(getList.mock.calls[0]?.[0]).toEqual({
       filter: 'a',
-      sorting: 'userName',
       skipCount: 0,
-      maxResultCount: 20,
+      maxResultCount: 5,
     })
-    expect(users.users.value.map(({ id }) => id)).toEqual(['1', '2'])
-    expect(users.totalCount.value).toBe(3)
-    expect(users.hasMore.value).toBe(true)
+    expect(getList.mock.calls[0]?.[0]).not.toHaveProperty('sorting')
+    expect(users.items.value.map(({ id }) => id)).toEqual(['1', '2', '3', '4', '5'])
+    expect(users.totalCount.value).toBe(7)
+    expect(users.currentPage.value).toBe(1)
+    expect(users.pageSize).toBe(5)
 
-    await users.handleLoadMore()
+    await users.changePage(2)
 
     expect(getList.mock.calls[1]?.[0]).toEqual({
       filter: 'a',
-      sorting: 'userName',
-      skipCount: 2,
-      maxResultCount: 20,
+      skipCount: 5,
+      maxResultCount: 5,
     })
-    expect(users.users.value.map(({ id }) => id)).toEqual(['1', '2', '3'])
-    expect(users.totalCount.value).toBe(3)
-    expect(users.hasMore.value).toBe(false)
+    expect(users.items.value.map(({ id }) => id)).toEqual(['6', '7'])
+    expect(users.currentPage.value).toBe(2)
+
+    await users.changePage(99)
+    expect(getList).toHaveBeenCalledTimes(2)
   })
 
-  it('lists the granted actions for the active user', () => {
+  it('does not sort by default and applies the selected field and direction', async () => {
+    const { users, getList } = setup()
+    getList.mockResolvedValue({
+      totalCount: 12,
+      items: [createUser('1', 'admin')],
+    })
+
+    await users.refresh()
+    expect(getList.mock.calls[0]?.[0]).not.toHaveProperty('sorting')
+    expect(users.sortField.value).toBe('userName')
+    expect(users.sortDirection.value).toBe(0)
+
+    await users.changePage(2)
+    expect(users.currentPage.value).toBe(2)
+    expect(getList.mock.calls[1]?.[0]).not.toHaveProperty('sorting')
+
+    await users.setSortField('name')
+    expect(getList).toHaveBeenCalledTimes(2)
+    expect(users.sortField.value).toBe('name')
+    expect(users.sortDirection.value).toBe(0)
+    expect(users.currentPage.value).toBe(2)
+
+    await users.setSortDirection(1)
+    expect(getList).toHaveBeenCalledTimes(3)
+    expect(getList.mock.calls[2]?.[0]).toMatchObject({
+      sorting: 'name asc',
+      skipCount: 0,
+      maxResultCount: 5,
+    })
+    expect(users.currentPage.value).toBe(1)
+    expect(users.sortDirection.value).toBe(1)
+
+    await users.setSortField('creationTime')
+    expect(getList.mock.calls[3]?.[0]).toMatchObject({
+      sorting: 'creationTime asc',
+      skipCount: 0,
+      maxResultCount: 5,
+    })
+
+    await users.setSortDirection(-1)
+    expect(getList.mock.calls[4]?.[0]).toMatchObject({
+      sorting: 'creationTime desc',
+      skipCount: 0,
+      maxResultCount: 5,
+    })
+
+    await users.setSortDirection(0)
+    expect(getList.mock.calls[5]?.[0]).not.toHaveProperty('sorting')
+    expect(getList.mock.calls[5]?.[0]).toMatchObject({
+      skipCount: 0,
+      maxResultCount: 5,
+    })
+  })
+
+  it('falls back to the previous page when the last page becomes empty', async () => {
+    const { users, getList } = setup()
+    const pageOne = [
+      createUser('1', 'admin'),
+      createUser('2', 'alice'),
+      createUser('3', 'bob'),
+      createUser('4', 'carol'),
+      createUser('5', 'dave'),
+    ]
+    getList
+      .mockResolvedValueOnce({ totalCount: 6, items: pageOne })
+      .mockResolvedValueOnce({ totalCount: 6, items: [createUser('6', 'frank')] })
+      .mockResolvedValueOnce({ totalCount: 5, items: [] })
+      .mockResolvedValueOnce({ totalCount: 5, items: pageOne })
+
+    await users.refresh()
+    await users.changePage(2)
+    expect(users.currentPage.value).toBe(2)
+
+    await users.refresh(false)
+
+    expect(users.currentPage.value).toBe(1)
+    expect(users.items.value).toEqual(pageOne)
+    expect(getList.mock.calls.map(([input]) => input?.skipCount)).toEqual([0, 5, 5, 0])
+  })
+
+  it('shows the granted actions for the active user', () => {
     const { users } = setup()
 
-    users.openUserActions(createUser('1', 'admin'))
+    users.openActions(createUser('1', 'admin'))
 
     expect(users.actionsVisible.value).toBe(true)
-    expect(users.activeUserTitle.value).toBe('admin')
-    expect(users.activeUserActions.value.map(({ key }) => key)).toEqual([
+    expect(users.activeItemTitle.value).toBe('admin')
+    expect(users.activeActions.value.map(({ key }) => key)).toEqual([
       'edit',
       'toggle-active',
       'lock',
       'reset-password',
       'delete',
     ])
+  })
+
+  it('shows the password field only when creating a user', () => {
+    const { users } = setup()
+
+    users.openCreate()
+    expect(users.formVisible.value).toBe(true)
+    expect(users.formFields.value.find(({ prop }) => prop === 'password')?.visible).toBe(true)
+    expect(users.formTitle.value).toBe('identity.users.createTitle')
+
+    users.openEdit(createUser('1', 'admin'))
+    expect(users.formVisible.value).toBe(true)
+    expect(users.editingItem.value?.id).toBe('1')
+    expect(users.formFields.value.find(({ prop }) => prop === 'password')?.visible).toBe(false)
+    expect(users.formTitle.value).toBe('identity.users.editTitle')
+  })
+
+  it('creates a user through the form API and refreshes the list', async () => {
+    const { users, getList, createUserService, toast } = setup()
+    getList
+      .mockResolvedValueOnce({ totalCount: 0, items: [] })
+      .mockResolvedValueOnce({ totalCount: 1, items: [createUser('1', 'new-user')] })
+    createUserService.mockResolvedValueOnce(undefined)
+
+    await users.refresh()
+    users.openCreate()
+    users.form.userName = 'new-user'
+    users.form.password = 'Passw0rd!'
+    await users.submitForm()
+
+    expect(createUserService).toHaveBeenCalledTimes(1)
+    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.crud.createSuccess' })
+    expect(users.formVisible.value).toBe(false)
+    expect(getList).toHaveBeenCalledTimes(2)
+    expect(users.items.value.map(({ userName }) => userName)).toEqual(['new-user'])
   })
 
   it('deletes a confirmed user and refreshes the list', async () => {
@@ -135,14 +320,14 @@ describe('useUsers', () => {
       .mockResolvedValueOnce({ totalCount: 0, items: [] })
     dialog.confirm.mockResolvedValueOnce({ action: 'confirm' })
 
-    await users.refreshUsers()
-    users.openUserActions(user)
-    await users.handleActionSelect({ item: { key: 'delete', name: 'delete' } })
+    await users.refresh()
+    users.openActions(user)
+    await users.handleAction({ key: 'delete', name: 'delete' })
 
     expect(dialog.confirm).toHaveBeenCalledTimes(1)
     expect(deleteUser).toHaveBeenCalledWith('1')
-    expect(toast.success).toHaveBeenCalledWith({ msg: 'identity.users.deleteSuccess' })
+    expect(toast.success).toHaveBeenCalledWith({ msg: 'components.crud.deleteSuccess' })
     expect(getList).toHaveBeenCalledTimes(2)
-    expect(users.users.value).toEqual([])
+    expect(users.items.value).toEqual([])
   })
 })

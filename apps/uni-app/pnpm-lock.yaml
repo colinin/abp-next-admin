@@ -188,6 +188,9 @@ importers:
       '@abp/theme':
         specifier: workspace:*
         version: link:packages/theme
+      '@abp/validation':
+        specifier: workspace:*
+        version: link:packages/validation
       '@dcloudio/uni-app':
         specifier: 'catalog:'
         version: 3.0.0-5020620260917001(@dcloudio/types@3.4.31)(postcss@8.5.35)(rollup@4.71.1)(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@5.8.3))
@@ -327,12 +330,22 @@ importers:
       '@abp/core':
         specifier: workspace:*
         version: link:../core
+      '@abp/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@abp/validation':
+        specifier: workspace:*
+        version: link:../validation
       '@wot-ui/ui':
         specifier: 'catalog:'
         version: 2.5.1(vue@3.4.21(typescript@6.0.3))
       vue:
         specifier: 'catalog:'
         version: 3.4.21(typescript@6.0.3)
+    devDependencies:
+      vue-i18n:
+        specifier: 'catalog:'
+        version: 9.1.9(vue@3.4.21(typescript@6.0.3))
 
   packages/core:
     dependencies:
@@ -382,6 +395,9 @@ importers:
       '@abp/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@abp/validation':
+        specifier: workspace:*
+        version: link:../validation
       '@wot-ui/ui':
         specifier: 'catalog:'
         version: 2.5.1(vue@3.4.21(typescript@6.0.3))
@@ -464,6 +480,19 @@ importers:
       vue:
         specifier: 'catalog:'
         version: 3.4.21(typescript@6.0.3)
+
+  packages/validation:
+    dependencies:
+      '@abp/core':
+        specifier: workspace:*
+        version: link:../core
+      '@abp/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+    devDependencies:
+      vue-i18n:
+        specifier: 'catalog:'
+        version: 9.1.9(vue@3.4.21(typescript@6.0.3))
 
 packages:
 

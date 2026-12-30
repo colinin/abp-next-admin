@@ -5,9 +5,13 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo",
     "lib": ["ES2020", "DOM"],
-    "types": ["@dcloudio/types", "vite/client"]
+    "resolveJsonModule": true,
+    "paths": {
+      "@wot-ui/ui": ["./src/types/wot-ui.d.ts"]
+    },
+    "types": ["@dcloudio/types", "vite/client", "@wot-ui/ui/global"]
   },
-  "references": [{ "path": "../core" }],
-  "include": ["src/**/*.ts"],
+  "references": [{ "path": "../core" }, { "path": "../i18n" }, { "path": "../validation" }],
+  "include": ["src/**/*.json", "src/**/*.ts", "src/**/*.vue"],
   "exclude": ["src/**/*.spec.ts"]
 }

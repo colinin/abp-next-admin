@@ -1,0 +1,23 @@
+{
+  "components.crud.create": "New",
+  "components.crud.edit": "Edit",
+  "components.crud.delete": "Delete",
+  "components.crud.save": "Save",
+  "components.crud.cancel": "Cancel",
+  "components.crud.confirm": "Confirm",
+  "components.crud.previous": "Previous",
+  "components.crud.next": "Next",
+  "components.crud.sort": "Sort",
+  "components.crud.searchPlaceholder": "Search",
+  "components.crud.loading": "Loading…",
+  "components.crud.loadFailed": "Failed to load. Please try again later.",
+  "components.crud.retry": "Retry",
+  "components.crud.empty": "No data",
+  "components.crud.emptyFiltered": "No matching results",
+  "components.crud.noActions": "No actions are available",
+  "components.crud.createSuccess": "Created",
+  "components.crud.updateSuccess": "Updated",
+  "components.crud.deleteSuccess": "Deleted",
+  "components.crud.operationFailed": "Operation failed. Please try again later.",
+  "components.crud.saveFailed": "Failed to save. Please try again later."
+}

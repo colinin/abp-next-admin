@@ -15,14 +15,6 @@ export interface AbpIdentityUserFormModel {
   lockoutEnabled: boolean
 }
 
-export type AbpIdentityUserFormError =
-  | 'identity.users.validation.userNameRequired'
-  | 'identity.users.validation.emailRequired'
-  | 'identity.users.validation.emailInvalid'
-  | 'identity.users.validation.passwordRequired'
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/
-
 export function createIdentityUserForm(user?: AbpIdentityUserDto): AbpIdentityUserFormModel {
   return {
     userName: user?.userName ?? '',
@@ -34,26 +26,6 @@ export function createIdentityUserForm(user?: AbpIdentityUserDto): AbpIdentityUs
     isActive: user?.isActive ?? true,
     lockoutEnabled: user?.lockoutEnabled ?? true,
   }
-}
-
-export function validateIdentityUserForm(
-  form: AbpIdentityUserFormModel,
-  editing: boolean,
-): AbpIdentityUserFormError | undefined {
-  if (!form.userName.trim()) {
-    return 'identity.users.validation.userNameRequired'
-  }
-  const email = form.email.trim()
-  if (!email) {
-    return 'identity.users.validation.emailRequired'
-  }
-  if (!EMAIL_PATTERN.test(email)) {
-    return 'identity.users.validation.emailInvalid'
-  }
-  if (!editing && !form.password) {
-    return 'identity.users.validation.passwordRequired'
-  }
-  return undefined
 }
 
 export function toIdentityUserCreateInput(

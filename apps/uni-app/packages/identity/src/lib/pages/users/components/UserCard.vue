@@ -5,7 +5,7 @@ import type { AbpIdentityUserDto } from '../../../models'
 import { isUserLocked, userFullName, userInitial } from '../user-display'
 
 const props = defineProps<{
-  user: AbpIdentityUserDto
+  item: AbpIdentityUserDto
 }>()
 
 const emit = defineEmits<{
@@ -13,26 +13,26 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const fullName = computed(() => userFullName(props.user))
-const initial = computed(() => userInitial(props.user))
-const locked = computed(() => isUserLocked(props.user))
+const fullName = computed(() => userFullName(props.item))
+const initial = computed(() => userInitial(props.item))
+const locked = computed(() => isUserLocked(props.item))
 </script>
 
 <template>
-  <wd-card @click="emit('select', props.user)">
+  <wd-card @click="emit('select', props.item)">
     <view class="user-card">
       <view class="user-card__avatar">{{ initial }}</view>
       <view class="user-card__content">
         <view class="user-card__header">
-          <text class="user-card__name">{{ props.user.userName }}</text>
+          <text class="user-card__name">{{ props.item.userName }}</text>
           <wd-icon name="more" size="20px" color="var(--wot-text-auxiliary)" />
         </view>
         <text v-if="fullName" class="user-card__fullname">{{ fullName }}</text>
         <view class="user-card__tags">
           <view class="user-card__tag">
-            <wd-tag :type="props.user.isActive ? 'success' : 'danger'" size="small" variant="light">
+            <wd-tag :type="props.item.isActive ? 'success' : 'danger'" size="small" variant="light">
               {{
-                props.user.isActive
+                props.item.isActive
                   ? t('identity.users.status.active')
                   : t('identity.users.status.inactive')
               }}
@@ -48,13 +48,13 @@ const locked = computed(() => isUserLocked(props.user))
           <view class="user-card__meta-icon">
             <wd-icon name="email" size="14px" color="var(--wot-text-auxiliary)" />
           </view>
-          <text class="user-card__meta-text">{{ props.user.email }}</text>
+          <text class="user-card__meta-text">{{ props.item.email }}</text>
         </view>
-        <view v-if="props.user.phoneNumber" class="user-card__meta">
+        <view v-if="props.item.phoneNumber" class="user-card__meta">
           <view class="user-card__meta-icon">
             <wd-icon name="mobile" size="14px" color="var(--wot-text-auxiliary)" />
           </view>
-          <text class="user-card__meta-text">{{ props.user.phoneNumber }}</text>
+          <text class="user-card__meta-text">{{ props.item.phoneNumber }}</text>
         </view>
       </view>
     </view>

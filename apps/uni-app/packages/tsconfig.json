@@ -11,6 +11,7 @@
     { "path": "./i18n" },
     { "path": "./theme" },
     { "path": "./realtime" },
-    { "path": "./notifications" }
+    { "path": "./notifications" },
+    { "path": "./validation" }
   ]
 }

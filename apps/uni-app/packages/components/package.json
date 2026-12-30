@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reusable Wot UI components for the ABP uni-app.",
+  "description": "Reusable Wot UI components, CRUD composables and localization for the ABP uni-app.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -37,7 +37,12 @@
   },
   "dependencies": {
     "@abp/core": "workspace:*",
+    "@abp/i18n": "workspace:*",
+    "@abp/validation": "workspace:*",
     "@wot-ui/ui": "catalog:",
     "vue": "catalog:"
+  },
+  "devDependencies": {
+    "vue-i18n": "catalog:"
   }
 }
