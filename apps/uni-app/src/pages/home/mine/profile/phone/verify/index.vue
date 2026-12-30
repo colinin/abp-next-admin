@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { onLoad } from '@dcloudio/uni-app'
+import { AbpNavbar } from '@abp/components'
 import { useI18n } from '@abp/i18n'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
 import { COUNTRY_REGIONS } from '../countries'
 import { usePhoneChange } from '../usePhoneChange'
 import { usePhoneVerification } from '../usePhoneVerification'
 
 const { t } = useI18n()
-const { canGoBack, goBack } = useNavbarBack()
 const { state, dialCode, selectCountry, setPhoneNumber } = usePhoneChange()
 const { code, countdown, sendingCode, submitting, sendCode, submit } = usePhoneVerification()
 
@@ -39,12 +38,7 @@ onLoad((options) => {
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('profile.verifyPhoneTitle')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    />
+    <AbpNavbar :title="t('profile.verifyPhoneTitle')" safe-area-inset-top />
     <wd-cell-group border title-width="150">
       <wd-cell :title="t('profile.phoneNumber')" center>
         <wd-input :model-value="state.phoneNumber" type="number" readonly compact>

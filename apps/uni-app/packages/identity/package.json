@@ -38,6 +38,7 @@
     "build": "tsc -b . && node ../../scripts/copy-package-assets.mjs"
   },
   "dependencies": {
+    "@abp/components": "workspace:*",
     "@abp/core": "workspace:*",
     "@abp/i18n": "workspace:*",
     "@wot-ui/ui": "catalog:",

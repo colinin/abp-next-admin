@@ -2,15 +2,14 @@
 import { onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
 import { useProfile } from '@abp/account'
+import { AbpNavbar } from '@abp/components'
 import { useI18n } from '@abp/i18n'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
 import defaultAvatar from '@img/default-avatar.png'
 import { useProfileAvatar } from './useProfileAvatar'
 import { useProfileEdit } from './useProfileEdit'
 
 const toast = useToast()
 const { t } = useI18n()
-const { canGoBack, goBack } = useNavbarBack()
 const { profile, loading, avatarUrl, loadProfile, handleAvatarError } = useProfile(defaultAvatar)
 const { editing, saving, form, canEditUserName, canEditEmail, startEdit, cancelEdit, saveEdit } =
   useProfileEdit()
@@ -54,12 +53,7 @@ onShow(() => {
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('profile.title')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    >
+    <AbpNavbar :title="t('profile.title')" safe-area-inset-top>
       <template #right>
         <wd-button
           v-if="!editing"
@@ -71,7 +65,7 @@ onShow(() => {
           @click="beginEdit"
         />
       </template>
-    </wd-navbar>
+    </AbpNavbar>
     <wd-cell-group border>
       <wd-cell
         :title="t('profile.avatar')"

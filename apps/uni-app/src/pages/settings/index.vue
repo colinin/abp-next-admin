@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from '@abp/i18n'
-import { AbpIconCell } from '@abp/components'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
+import { AbpIconCell, AbpNavbar } from '@abp/components'
 import { useSettingsLanguage } from './useSettingsLanguage'
 import { useSettingsTheme } from './useSettingsTheme'
 import { useSettingsThemeColor } from './useSettingsThemeColor'
@@ -16,7 +15,6 @@ const SETTINGS_ICON_COLORS = {
 } as const
 
 const { t } = useI18n()
-const { canGoBack, goBack } = useNavbarBack()
 const {
   themeOptions,
   themeLabel,
@@ -58,12 +56,7 @@ function goToPage(url: string): void {
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('settings.title')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    />
+    <AbpNavbar :title="t('settings.title')" safe-area-inset-top />
     <wd-cell-group border>
       <AbpIconCell
         icon="skin"

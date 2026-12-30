@@ -1,21 +1,15 @@
 <script setup lang="ts">
+import { AbpNavbar } from '@abp/components'
 import { useI18n } from '@abp/i18n'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
 import { useEmailChange } from './useEmailChange'
 
 const { t } = useI18n()
-const { canGoBack, goBack } = useNavbarBack()
 const { email, code, countdown, sendingCode, submitting, sendCode, submit } = useEmailChange()
 </script>
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('profile.emailChangeTitle')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    />
+    <AbpNavbar :title="t('profile.emailChangeTitle')" safe-area-inset-top />
     <wd-cell-group border title-width="150">
       <wd-cell :title="t('profile.newEmail')" center>
         <wd-input

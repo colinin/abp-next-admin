@@ -1,40 +1,54 @@
 import { computed, defineComponent, h, type PropType } from 'vue'
 import WdText from '@wot-ui/ui/components/wd-text/wd-text.vue'
 
+/** 分组标题左侧装饰的样式类型。 */
 export type AbpSectionDecoration = '' | 'circle' | 'line' | 'square'
 
 /**
- * Section 标题栏，提供与 uni-section 相近的标题、装饰线和内容插槽接口。
+ * AbpSection
+ * 分组标题栏，提供与 `uni-section` 相近的标题、装饰线和内容插槽接口。
+ *
+ * 插槽：
+ * - `right`：标题右侧操作区域；
+ * - `decoration`：`type` 为空时自定义标题装饰；
+ * - 默认插槽：分组内容。
  */
 export const AbpSection = defineComponent({
   name: 'AbpSection',
   inheritAttrs: false,
   props: {
+    /** 分组标题文字。 */
     title: {
       type: String,
       required: true,
     },
+    /** 标题装饰类型；留空时使用 `decoration` 插槽。 */
     type: {
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Vue runtime prop declarations require a constructor.
       type: String as PropType<AbpSectionDecoration>,
       default: 'line',
     },
+    /** 标题文字颜色，支持 Wot 主题变量。 */
     titleColor: {
       type: String,
       default: 'var(--wot-text-main)',
     },
+    /** 标题文字字号。 */
     titleFontSize: {
       type: String,
       default: '15px',
     },
+    /** 左侧装饰线或装饰点的颜色。 */
     decorationColor: {
       type: String,
       default: 'var(--wot-primary-6)',
     },
+    /** 标题栏内边距。 */
     headerPadding: {
       type: String,
       default: '12px 0',
     },
+    /** 内容区内边距；`true` 使用 10px，字符串按原值使用，其他值不设置内边距。 */
     padding: {
       type: [Boolean, String] as PropType<boolean | string>,
       default: false,

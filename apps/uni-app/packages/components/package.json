@@ -36,6 +36,7 @@
     "build": "tsc -b ."
   },
   "dependencies": {
+    "@abp/core": "workspace:*",
     "@wot-ui/ui": "catalog:",
     "vue": "catalog:"
   }

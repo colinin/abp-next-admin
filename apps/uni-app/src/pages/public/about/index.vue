@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { useI18n } from '@abp/i18n'
+import { AbpNavbar } from '@abp/components'
 import AbpBrandIcon from '@/components/AbpBrandIcon/AbpBrandIcon.vue'
 import AbpUpdatePrompt from '@/components/AbpUpdatePrompt/AbpUpdatePrompt.vue'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
 import { useAbout } from './useAbout'
 
 const updateRocketImage = '/static/images/update/rocket.png'
 
 const { t } = useI18n()
-const { canGoBack, goBack } = useNavbarBack()
 const {
   appVersion,
   checkingUpdate,
@@ -26,12 +25,7 @@ const {
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('about.title')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    />
+    <AbpNavbar :title="t('about.title')" safe-area-inset-top />
     <wd-gap />
     <wd-card>
       <wd-row align="middle" justify="center">

@@ -2,9 +2,9 @@
 import { computed, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { ABP_ENVIRONMENT, container } from '@abp/core'
+import { AbpNavbar } from '@abp/components'
 import { useI18n } from '@abp/i18n'
 import { useAuth } from '@/hooks/useAuth'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
 import AbpBrandIcon from '@/components/AbpBrandIcon/AbpBrandIcon.vue'
 
 type LoginPhase = 'checking' | 'idle' | 'redirecting' | 'callback' | 'success' | 'error'
@@ -18,7 +18,6 @@ const {
   takeOAuthCallbackUrl,
 } = useAuth()
 const { t } = useI18n()
-const { canGoBack, goBack } = useNavbarBack()
 const environment = container.resolve(ABP_ENVIRONMENT)
 const phase = ref<LoginPhase>('checking')
 const errorMessage = ref('')
@@ -98,12 +97,7 @@ function formatError(error: unknown): string {
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('login.title')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    />
+    <AbpNavbar :title="t('login.title')" safe-area-inset-top />
     <wd-card>
       <wd-row align="middle" justify="center">
         <abp-brand-icon :size="88" />

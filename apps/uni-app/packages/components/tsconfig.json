@@ -5,8 +5,9 @@
     "outDir": "dist",
     "tsBuildInfoFile": "dist/.tsbuildinfo",
     "lib": ["ES2020", "DOM"],
-    "types": ["vite/client"]
+    "types": ["@dcloudio/types", "vite/client"]
   },
+  "references": [{ "path": "../core" }],
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts"]
 }

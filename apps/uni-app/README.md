@@ -10,6 +10,7 @@
 - OIDC Authorization Code + PKCE 的 SSO 登录、会话恢复与登录回调；
 - 路由拦截：未登录访问受限页面自动跳转登录页，HTTP 401 自动刷新 token 并重试；
 - 路由服务：主应用实现并注册 `ABP_ROUTER`，封装 `navigateTo`、`redirectTo` 与 `goHome`；
+- 导航栏：除首页四个 tabBar 页面外，页面统一使用 `@abp/components` 的 `AbpNavbar`，通过 `ABP_ROUTER.navigateBack()` 处理返回；
 - 四个 tabBar 页面：首页、待办、消息、我的；首页包含平台横幅、常用菜单收藏和三级菜单入口；
 - 个人中心与资料管理：资料编辑、头像裁剪上传、手机号与邮箱更换；
 - 消息中心：通过 `uni.connectSocket` 接收 SignalR 即时通知并使用 `wd-dialog` 弹出提示；通知列表支持已读/未读筛选、排序、分页、详情对话框、HTML/Markdown 富文本展示和点击标记已读；

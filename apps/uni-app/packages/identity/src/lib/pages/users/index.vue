@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { AbpNavbar } from '@abp/components'
 import { useI18n } from '@abp/i18n'
 import { useDialog, useToast } from '@wot-ui/ui'
 import UserCard from './components/UserCard.vue'
@@ -14,13 +15,11 @@ const {
   activeUserActions,
   activeUserTitle,
   canCreate,
-  canGoBack,
   closeUserForm,
   editingUser,
   emptyText,
   form,
   formVisible,
-  goBack,
   handleActionSelect,
   handleLoadMore,
   handleSearch,
@@ -47,14 +46,7 @@ onMounted(() => {
 
 <template>
   <view class="user-page">
-    <wd-navbar
-      :title="t('identity.users.title')"
-      :left-arrow="canGoBack"
-      fixed
-      placeholder
-      safe-area-inset-top
-      @click-left="goBack"
-    >
+    <AbpNavbar :title="t('identity.users.title')" left-arrow fixed placeholder safe-area-inset-top>
       <template #right>
         <wd-button
           v-if="canCreate"
@@ -65,7 +57,7 @@ onMounted(() => {
           @click="openCreateUser"
         />
       </template>
-    </wd-navbar>
+    </AbpNavbar>
 
     <view class="user-search">
       <wd-search

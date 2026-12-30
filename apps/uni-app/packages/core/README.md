@@ -10,7 +10,7 @@
 - IoC：基于 tsyringe 的单例、瞬时、解析域和容器域生命周期，重导出 `container`、`inject`、`injectable` 等 API；
 - 环境与配置：`AbpEnvironmentService`、`readEnvironment()`、`AbpConfigStateService`、应用配置 / 本地化 / 租户 API 客户端；
 - 会话与权限：`AbpSessionStateService`、`AbpPermissionService`、`AbpMultiTenancyService`；
-- 路由契约：`AbpRouterService` / `ABP_ROUTER` 定义页面跳转、页面重定向和首页跳转，具体实现由主应用注册；
+- 路由契约：`AbpRouterService` / `ABP_ROUTER` 定义页面跳转、页面重定向、返回上一页和首页跳转，具体实现由主应用注册；
 - 本地化：`AbpLocalizationService`，支持资源继承、UI 文本覆盖、语言切换和参数插值；
 - 时间与网络：`AbpTimeService`、`AbpTimezoneService`、`AbpInternetConnectionService`、`AbpHtmlEncodingService`；
 - HTTP：`AlovaHttpService` 与 `ABP_HTTP`，统一封装请求、响应、错误上报和 `apiName` 地址解析；

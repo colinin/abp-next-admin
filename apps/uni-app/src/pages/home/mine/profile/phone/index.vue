@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useToast } from '@wot-ui/ui'
+import { AbpNavbar } from '@abp/components'
 import { useI18n } from '@abp/i18n'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
 import { getCountryRegionLabel } from './countries'
 import { usePhoneChange } from './usePhoneChange'
 
 const toast = useToast()
 const i18n = useI18n()
 const { t } = i18n
-const { canGoBack, goBack } = useNavbarBack()
 const { state, dialCode, phoneDigits, setPhoneNumber } = usePhoneChange()
 const currentLanguage = computed(() => i18n.currentLanguage)
 const countryLabel = computed(() => getCountryRegionLabel(state.country, currentLanguage.value))
@@ -32,12 +31,7 @@ function goToVerify(): void {
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('profile.phoneChangeTitle')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    />
+    <AbpNavbar :title="t('profile.phoneChangeTitle')" safe-area-inset-top />
     <wd-cell-group border :title-width="120">
       <wd-cell
         :title="t('profile.countryRegion')"

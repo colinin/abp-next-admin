@@ -3,12 +3,11 @@ import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui'
 import { useI18n } from '@abp/i18n'
+import { AbpNavbar } from '@abp/components'
 import { useMySubscriptions, type AbpNotificationSubscriptionItem } from '@abp/notifications'
-import { useNavbarBack } from '@/hooks/useNavbarBack'
 
 definePage({ type: 'home' })
 
-const { canGoBack, goBack } = useNavbarBack()
 const { t } = useI18n()
 const toast = useToast()
 const {
@@ -96,12 +95,7 @@ onShow(() => {
 
 <template>
   <view>
-    <wd-navbar
-      :title="t('settings.notifications')"
-      :left-arrow="canGoBack"
-      safe-area-inset-top
-      @click-left="goBack"
-    />
+    <AbpNavbar :title="t('settings.notifications')" safe-area-inset-top />
 
     <template v-if="loading">
       <wd-gap :height="120" />

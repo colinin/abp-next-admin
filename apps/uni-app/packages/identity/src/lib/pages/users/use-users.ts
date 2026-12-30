@@ -70,7 +70,6 @@ export interface UseUsersReturn {
   readonly canUpdate: ComputedRef<boolean>
   readonly canDelete: ComputedRef<boolean>
   readonly canResetPassword: ComputedRef<boolean>
-  readonly canGoBack: Ref<boolean>
   readonly users: Ref<AbpIdentityUserDto[]>
   readonly totalCount: Ref<number>
   readonly searchInput: Ref<string>
@@ -94,7 +93,6 @@ export interface UseUsersReturn {
   handleSearch(): Promise<void>
   retryLoad(): Promise<void>
   handleLoadMore(): Promise<void>
-  goBack(): void
   openUserActions(user: AbpIdentityUserDto): void
   handleActionSelect(event: { item: IdentityUserAction }): Promise<void>
   openCreateUser(): void
@@ -116,7 +114,6 @@ export function useUsers({ toast, dialog }: UseUsersUi): UseUsersReturn {
   const currentUser = configuState.getOne$('currentUser')
 
   const { t } = useI18n()
-  const canGoBack = ref(getCurrentPages().length > 1)
 
   const users = ref<AbpIdentityUserDto[]>([])
   const totalCount = ref(0)
@@ -264,12 +261,6 @@ export function useUsers({ toast, dialog }: UseUsersUi): UseUsersReturn {
 
   function handleLoadMore(): Promise<void> {
     return loadMoreUsers()
-  }
-
-  function goBack(): void {
-    if (canGoBack.value) {
-      void uni.navigateBack()
-    }
   }
 
   function openUserActions(user: AbpIdentityUserDto): void {
@@ -507,7 +498,6 @@ export function useUsers({ toast, dialog }: UseUsersUi): UseUsersReturn {
     canUpdate,
     canDelete,
     canResetPassword,
-    canGoBack,
     users,
     totalCount,
     searchInput,
@@ -531,7 +521,6 @@ export function useUsers({ toast, dialog }: UseUsersUi): UseUsersReturn {
     handleSearch,
     retryLoad,
     handleLoadMore,
-    goBack,
     openUserActions,
     handleActionSelect,
     openCreateUser,

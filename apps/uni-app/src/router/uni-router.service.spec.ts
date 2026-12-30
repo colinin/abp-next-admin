@@ -15,13 +15,14 @@ interface UniNavigateBackOptions {
   readonly fail?: (error: unknown) => void
 }
 
-function stubUni() {
+function stubUni(pageCount = 2) {
   const navigateTo = vi.fn<(options: UniNavigationOptions) => void>()
   const redirectTo = vi.fn<(options: UniNavigationOptions) => void>()
   const switchTab = vi.fn<(options: UniNavigationOptions) => void>()
   const reLaunch = vi.fn<(options: UniNavigationOptions) => void>()
   const navigateBack = vi.fn<(options: UniNavigateBackOptions) => void>()
   vi.stubGlobal('uni', { navigateBack, navigateTo, redirectTo, switchTab, reLaunch })
+  vi.stubGlobal('getCurrentPages', () => Array.from({ length: pageCount }, () => ({})))
   return { navigateBack, navigateTo, redirectTo, switchTab, reLaunch }
 }
 
@@ -68,6 +69,28 @@ describe('UniRouterService', () => {
     const router = new UniRouterService()
 
     await expect(router.navigateTo('/pages/demo/index')).rejects.toBe(failure)
+  })
+
+  it('navigates back with the requested delta when a previous page exists', async () => {
+    const { navigateBack, switchTab } = stubUni()
+    navigateBack.mockImplementationOnce((options) => options.success?.())
+    const router = new UniRouterService()
+
+    await router.navigateBack(2)
+
+    expect(navigateBack).toHaveBeenCalledWith(expect.objectContaining({ delta: 2 }))
+    expect(switchTab).not.toHaveBeenCalled()
+  })
+
+  it('returns home when there is no previous page', async () => {
+    const { navigateBack, switchTab } = stubUni(1)
+    switchTab.mockImplementationOnce((options) => options.success?.())
+    const router = new UniRouterService()
+
+    await router.navigateBack()
+
+    expect(navigateBack).not.toHaveBeenCalled()
+    expect(switchTab).toHaveBeenCalledWith(expect.objectContaining({ url: HOME_PAGE }))
   })
 
   it('rejects with the uni-app navigate back failure', async () => {
