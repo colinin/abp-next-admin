@@ -14,7 +14,7 @@ describe('provideAbpComponents', () => {
       },
     })
 
-    provideAbpComponents(i18n)
+    provideAbpComponents({ i18n })
 
     expect(i18n.global.t('components.previous')).toBe('Previous')
     expect(i18n.global.t('components.empty')).toBe('No data')

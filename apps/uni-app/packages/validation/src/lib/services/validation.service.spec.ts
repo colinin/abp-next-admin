@@ -28,8 +28,8 @@ function createValidationApp(locale = 'zh-CN') {
   })
   const app = createAbpApp(
     provideAbpCore({ environment }),
-    provideAbpI18n(vueI18n),
-    provideAbpValidation(vueI18n),
+    provideAbpI18n({ i18n: vueI18n }),
+    provideAbpValidation({ i18n: vueI18n }),
   )
   return { app, vueI18n }
 }

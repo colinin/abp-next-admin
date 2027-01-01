@@ -30,23 +30,29 @@ import {
   ABP_TENANT_BOX,
 } from '../tokens/account.token'
 
+/** provideAbpAccount() 的模块配置。 */
+export interface AbpAccountProviderOptions {
+  /** 宿主 i18n 实例；传入时合并 account.* 文案。 */
+  readonly i18n?: AbpI18nInstance
+  /** 传给 @abp/account 的账户模块配置。 */
+  readonly accountOptions?: AbpAccountOptions
+}
+
 /**
  * 启用 @abp/account：账户/资料/安全日志/关联账户/passkey HTTP 代理，
  * 以及 account-core 的 AuthWrapper、TenantBox 与 ManageProfileState 的无 DOM 实现。
  *
  * 用法：createAbpApp(provideAbpCore(...), provideAbpOAuth(...), provideAbpAccount())
  */
-export function provideAbpAccount(
-  options: AbpAccountOptions = {},
-  i18n?: AbpI18nInstance,
-): AbpModule {
+export function provideAbpAccount(options: AbpAccountProviderOptions = {}): AbpModule {
+  const { i18n, accountOptions = {} } = options
   i18n && registerAccountI18nMessages(i18n)
   const providers: AbpProvider[] = [
-    { provide: ABP_ACCOUNT_CONFIG_OPTIONS, useValue: options },
-    { provide: ABP_ACCOUNT_OPTIONS, useValue: accountConfigOptionsFactory(options) },
+    { provide: ABP_ACCOUNT_CONFIG_OPTIONS, useValue: accountOptions },
+    { provide: ABP_ACCOUNT_OPTIONS, useValue: accountConfigOptionsFactory(accountOptions) },
     {
       provide: ABP_RE_LOGIN_CONFIRMATION,
-      useValue: options.isPersonalSettingsChangedConfirmationActive ?? true,
+      useValue: accountOptions.isPersonalSettingsChangedConfirmationActive ?? true,
     },
 
     { provide: AbpAccountService, useClass: AbpAccountService },

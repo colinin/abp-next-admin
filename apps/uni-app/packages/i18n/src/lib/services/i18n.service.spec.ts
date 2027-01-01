@@ -43,7 +43,7 @@ function createI18nApp() {
     setLocale,
   })
   return {
-    app: createAbpApp(provideAbpCore({ environment }), provideAbpI18n(vueI18n)),
+    app: createAbpApp(provideAbpCore({ environment }), provideAbpI18n({ i18n: vueI18n })),
     setLocale,
     vueI18n,
   }

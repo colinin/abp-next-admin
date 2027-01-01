@@ -36,9 +36,9 @@ import { provideAbpI18n } from '@abp/i18n'
 
 const app = createAbpApp(
   provideAbpCore({ environment: readEnvironment() }),
-  provideAbpI18n(i18n),
+  provideAbpI18n({ i18n }),
   provideAbpOAuth({ settings: { loadUserInfo: true } }),
-  provideAbpAccount({ redirectUrl: '/' }, i18n),
+  provideAbpAccount({ i18n, accountOptions: { redirectUrl: '/' } }),
 )
 
 const profileService = app.resolve(ABP_PROFILE)

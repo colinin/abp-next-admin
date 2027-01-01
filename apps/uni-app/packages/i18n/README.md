@@ -6,7 +6,7 @@
 
 ## 能力
 
-- `provideAbpI18n(i18n)`：注册所提供的主应用 i18n 实例；
+- `provideAbpI18n({ i18n })`：通过 options 注册主应用的 i18n 实例；
 - `AbpI18nService`：监听 `AbpConfigStateService.localization`，同步当前语言并合并 ABP 资源；
 - `useI18n()`：返回 `t()`、`t$()`、`currentLanguage`、`currentLanguage$` 与 `setLanguage()`；
 - 支持以 `ResourceName::Key` 访问后端本地化文本，动态合并 `resources` 与旧版 `values`；
@@ -28,7 +28,7 @@ const i18n = createI18n({
   messages: {/* 宿主 Ux 资源 */},
 })
 
-createAbpApp(provideAbpCore({ environment: readEnvironment() }), provideAbpI18n(i18n))
+createAbpApp(provideAbpCore({ environment: readEnvironment() }), provideAbpI18n({ i18n }))
 ```
 
 页面中使用：

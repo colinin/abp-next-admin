@@ -19,14 +19,21 @@ import {
   ABP_IDENTITY_USER_LOOKUP,
 } from '../tokens/identity.token'
 
+/** provideAbpIdentity() 的模块配置。 */
+export interface AbpIdentityProviderOptions {
+  /** 宿主 i18n 实例；传入时合并 identity.* 文案。 */
+  readonly i18n?: AbpI18nInstance
+}
+
 /**
  * 启用 @abp/identity：用户、角色、声明类型、会话、组织单元、
  * 用户查找与用户集成 HTTP 代理，以及用户管理组件所需的内置文案。
  *
  * 传入宿主 i18n 时，会把 identity 文案合并到已注册的 zh-* 与 en-* 语言中。
- * 用法：createAbpApp(provideAbpCore(...), provideAbpI18n(i18n), provideAbpIdentity(i18n))
+ * 用法：createAbpApp(provideAbpCore(...), provideAbpI18n({ i18n }), provideAbpIdentity({ i18n }))
  */
-export function provideAbpIdentity(i18n?: AbpI18nInstance): AbpModule {
+export function provideAbpIdentity(options: AbpIdentityProviderOptions = {}): AbpModule {
+  const { i18n } = options
   i18n && registerIdentityI18nMessages(i18n)
   const providers: AbpProvider[] = [
     { provide: AbpIdentityUserService, useClass: AbpIdentityUserService },

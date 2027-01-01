@@ -6,7 +6,7 @@
 
 ## 能力
 
-- `provideAbpValidation(i18n?)`：注册 `AbpValidationService` 与 `ABP_VALIDATION`；传入宿主 i18n 时，把包内中文和英文文案合并到已注册的 `zh-*`、`en-*` 语言；
+- `provideAbpValidation({ i18n })`：注册 `AbpValidationService` 与 `ABP_VALIDATION`；传入宿主 i18n 时，把包内中文和英文文案合并到已注册的 `zh-*`、`en-*` 语言；
 - `useValidation()`：从容器解析验证服务；
 - `AbpValidationService`：提供必填、邮箱、手机号、信用卡号、URL、正则、范围、长度、文件扩展名、字段匹配和自定义异步校验器；
 - `createFormSchema({...})`：生成与 Wot UI `FormSchema` 兼容的 schema，包含 `validate(model)` 和 `isRequired(path)`，可直接传给 `wd-form`；
@@ -25,8 +25,8 @@ import { provideAbpValidation } from '@abp/validation'
 
 createAbpApp(
   provideAbpCore({ environment: readEnvironment() }),
-  provideAbpI18n(i18n),
-  provideAbpValidation(i18n),
+  provideAbpI18n({ i18n }),
+  provideAbpValidation({ i18n }),
 )
 ```
 

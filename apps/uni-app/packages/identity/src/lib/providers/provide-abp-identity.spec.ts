@@ -64,7 +64,7 @@ describe('provideAbpIdentity', () => {
       },
     })
 
-    provideAbpIdentity(i18n)
+    provideAbpIdentity({ i18n })
 
     expect(i18n.global.t('identity.users.title')).toBe('User Management')
     expect(i18n.global.t('host')).toBe('Host')

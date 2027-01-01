@@ -18,7 +18,7 @@
 - `useAbpCrudList`：搜索、服务端分页、排序、加载状态、越界页回退和空状态文案；默认不传 `sorting`，排序字段切换只在存在排序方向时重新加载，切换排序方向会回到第 1 页；
 - `useAbpCrudActions`：确认弹窗、操作防重、成功/失败提示和操作后刷新；
 - `useAbpCrudForm`：创建/编辑表单的打开、关闭、提交和提交后刷新；
-- `provideAbpComponents(i18n?)`：把 `components.*` 中英文文案合并到宿主已注册的 `zh-*`、`en-*` 语言；
+- `provideAbpComponents({ i18n })`：把 `components.*` 中英文文案合并到宿主已注册的 `zh-*`、`en-*` 语言；
 - 将 `title`、`label`、`value`、`is-link` 等 Wot cell 属性及事件透传给 `wd-cell`；
 - 图标使用 Wot 的 `wd-cell__prefix` 类，间距遵循主题的 `cellIconSpacingRight`；
 - `icon-color` 支持 Wot 主题变量或自定义颜色。
@@ -75,7 +75,7 @@ import { AbpSection } from '@abp/components'
 </template>
 ```
 
-在组合根注册通用 CRUD 文案（需在 `provideAbpI18n(i18n)` 之后）：
+在组合根注册通用 CRUD 文案（需在 `provideAbpI18n({ i18n })` 之后）：
 
 ```ts
 import { provideAbpComponents } from '@abp/components'
@@ -84,8 +84,8 @@ import { provideAbpI18n } from '@abp/i18n'
 
 createAbpApp(
   provideAbpCore({ environment: readEnvironment() }),
-  provideAbpI18n(i18n),
-  provideAbpComponents(i18n),
+  provideAbpI18n({ i18n }),
+  provideAbpComponents({ i18n }),
 )
 ```
 

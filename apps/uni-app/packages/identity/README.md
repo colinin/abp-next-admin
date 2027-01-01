@@ -14,7 +14,7 @@
 - 通过包根入口导出 `UsersPage` 用户管理组件，供主应用子包页面直接引用；
 - 用户管理组件（H5/App）：通过 `useAbpCrudComponent` 获取 `[AbpCrudComponent, crudApi]`，复用内置搜索、排序、列表、分页、表单弹窗和条目操作，提供搜索、分页、新增、编辑、角色管理（支持搜索角色）、启停、锁定/解锁、重置密码和删除；
 - 内置 `zh-Hans` 与 `en` 用户管理文案；传入宿主 i18n 时，将 `identity.users.*` 文案合并到宿主已有的 `zh-*` / `en-*` 语言；
-- 导出完整 DTO、权限常量、7 个服务 Token 和 `provideAbpIdentity(i18n?)`。
+- 导出完整 DTO、权限常量、7 个服务 Token 和 `provideAbpIdentity({ i18n })`。
 
 | 服务 / Token                                                            | 控制器                                    | Action 数 |
 | ----------------------------------------------------------------------- | ----------------------------------------- | --------- |
@@ -52,9 +52,9 @@ const i18n = createI18n({
 })
 const app = createAbpApp(
   provideAbpCore({ environment: readEnvironment() }),
-  provideAbpI18n(i18n),
-  provideAbpComponents(i18n),
-  provideAbpIdentity(i18n),
+  provideAbpI18n({ i18n }),
+  provideAbpComponents({ i18n }),
+  provideAbpIdentity({ i18n }),
 )
 
 const users = await app.resolve(ABP_IDENTITY_USER).getList({
@@ -66,7 +66,7 @@ const organizationUnits = await app.resolve(ABP_IDENTITY_ORGANIZATION_UNIT).getR
 console.log(users.items, organizationUnits.items, IdentityUserPermissions.Create)
 ```
 
-用户专属文案位于 `src/lib/locale`，通用 CRUD 文案位于 `@abp/components`。宿主在启动时把同一个 i18n 实例传给 `provideAbpComponents(i18n)` 与 `provideAbpIdentity(i18n)`，provider 会根据 `availableLocales` 自动合并文案；不传 i18n 时仅注册 HTTP 代理与组件。
+用户专属文案位于 `src/lib/locale`，通用 CRUD 文案位于 `@abp/components`。宿主在启动时把同一个 i18n 实例传给 `provideAbpComponents({ i18n })` 与 `provideAbpIdentity({ i18n })`，provider 会根据 `availableLocales` 自动合并文案；不传 i18n 时仅注册 HTTP 代理与组件。
 
 用户管理组件源码位于 `src/lib/pages/users`，由包根入口导出为 `UsersPage`，主应用页面 `app/src/sub-pages/identity/users/index.vue` 只负责注册路由并渲染组件；当前路由为 `/sub-pages/identity/users/index`，微信小程序暂不支持该组件页面。
 

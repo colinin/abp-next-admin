@@ -39,7 +39,7 @@ describe('provideAbpAccount', () => {
     })
     const app = createAbpApp(
       provideAbpCore({ environment }),
-      provideAbpAccount({ redirectUrl: '/dashboard' }),
+      provideAbpAccount({ accountOptions: { redirectUrl: '/dashboard' } }),
     )
     try {
       expect(app.modules).toEqual(['@abp/core', '@abp/account'])
@@ -75,7 +75,7 @@ describe('provideAbpAccount', () => {
       },
     })
 
-    provideAbpAccount({}, i18n)
+    provideAbpAccount({ i18n })
 
     expect(i18n.global.t('account.login.title')).toBe('Sign In')
     expect(i18n.global.t('host')).toBe('Host')
