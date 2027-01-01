@@ -12,6 +12,7 @@ using MyCSharp.HttpUserAgentParser.Providers;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using PhoneNumbers.Extensions;
 using System.Linq;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
@@ -361,7 +362,7 @@ namespace LINGYUN.Abp.Account.Web.Pages.Account
 
     public class PhonNumberLoginInputModel
     {
-        [Phone]
+        [PhoneNumber(Region = "CN")]
         [Required]
         [DynamicStringLength(typeof(IdentityUserConsts), nameof(IdentityUserConsts.MaxPhoneNumberLength))]
         public string PhoneNumber { get; set; } = default!;

@@ -1,0 +1,17 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./components" },
+    { "path": "./core" },
+    { "path": "./oauth" },
+    { "path": "./account" },
+    { "path": "./identity" },
+    { "path": "./setting-management" },
+    { "path": "./platform" },
+    { "path": "./i18n" },
+    { "path": "./theme" },
+    { "path": "./realtime" },
+    { "path": "./notifications" },
+    { "path": "./validation" }
+  ]
+}

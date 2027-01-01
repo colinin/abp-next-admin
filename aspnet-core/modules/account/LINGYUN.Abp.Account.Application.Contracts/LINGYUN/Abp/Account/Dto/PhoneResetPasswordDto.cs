@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using PhoneNumbers.Extensions;
 using Volo.Abp.Auditing;
 using Volo.Abp.Identity;
 using Volo.Abp.Validation;
@@ -8,7 +9,7 @@ namespace LINGYUN.Abp.Account;
 public class PhoneResetPasswordDto
 {
     [Required]
-    [Phone]
+    [PhoneNumber(Region = "CN")]
     [DynamicStringLength(typeof(IdentityUserConsts), nameof(IdentityUserConsts.MaxPhoneNumberLength))]
     // 如果Dto属性和本地化内容不一致,需要指定本地化名称如下
     // [Display(Name = "DisplayName:RequiredPhoneNumber")] //json本地化文件中必须有相同的格式: DisplayName:RequiredPhoneNumber

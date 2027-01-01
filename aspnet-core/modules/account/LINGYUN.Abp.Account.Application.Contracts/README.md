@@ -10,6 +10,7 @@ ABP账户模块的应用服务契约，提供账户管理相关的接口定义�
 * 微信小程序注册账户
 * 手机号重置密码
 * 手机验证码功能（注册、登录、重置密码）
+* 手机号 DTO 使用 `libphonenumber-csharp.extensions` 的 `PhoneNumberAttribute` 校验（`Region = CN`，兼容本地中文号码与国际 E.164 号码）
 * 邮箱验证码登录
 * 用户个人资料管理
 * 用户会话管理

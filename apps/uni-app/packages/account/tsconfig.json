@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
+    "lib": ["ES2020", "DOM"],
+    "resolveJsonModule": true,
+    "types": ["@dcloudio/types", "vite/client", "@wot-ui/ui/global"]
+  },
+  "references": [
+    { "path": "../core" },
+    { "path": "../i18n" },
+    { "path": "../validation" }
+  ],
+  "include": ["src/**/*.json", "src/**/*.ts", "src/**/*.vue"],
+  "exclude": ["src/**/*.spec.ts"]
+}

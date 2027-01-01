@@ -74,6 +74,18 @@ public interface IMyProfileAppService : IApplicationService
     /// </remarks>
     Task ChangePhoneNumberAsync(ChangePhoneNumberInput input);
     /// <summary>
+    /// 发送更换邮件地址验证码
+    /// </summary>
+    /// <param name="input"></param>
+    /// <returns></returns>
+    Task SendChangeEmailCodeAsync(SendChangeEmailCodeInput input);
+    /// <summary>
+    /// 更改邮件地址
+    /// </summary>
+    /// <param name="input"></param>
+    /// <returns></returns>
+    Task ChangeEmailAsync(ChangeEmailInput input);
+    /// <summary>
     /// 发送确认邮件链接
     /// </summary>
     /// <param name="input"></param>

@@ -70,6 +70,20 @@ public class MyProfileController : AbpControllerBase, IMyProfileAppService
     }
 
     [HttpPost]
+    [Route("send-email-change-code")]
+    public virtual Task SendChangeEmailCodeAsync(SendChangeEmailCodeInput input)
+    {
+        return MyProfileAppService.SendChangeEmailCodeAsync(input);
+    }
+
+    [HttpPut]
+    [Route("change-email")]
+    public virtual Task ChangeEmailAsync(ChangeEmailInput input)
+    {
+        return MyProfileAppService.ChangeEmailAsync(input);
+    }
+
+    [HttpPost]
     [Route("send-email-confirm-link")]
     public virtual Task SendEmailConfirmLinkAsync(SendEmailConfirmCodeDto input)
     {

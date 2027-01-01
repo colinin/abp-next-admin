@@ -1,0 +1,13 @@
+{
+  "pages": [
+    {
+      "path": "pages/home/index/index",
+      "style": {
+        "navigationBarTitleText": "Labp UX"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTitleText": "Labp UX"
+  }
+}

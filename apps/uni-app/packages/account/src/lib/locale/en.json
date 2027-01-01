@@ -1,0 +1,13 @@
+{
+  "account.login.title": "Sign In",
+  "account.login.userName": "Username",
+  "account.login.password": "Password",
+  "account.login.userNamePlaceholder": "Enter username",
+  "account.login.passwordPlaceholder": "Enter password",
+  "account.login.submit": "Sign In",
+  "account.login.submitting": "Signing in…",
+  "account.login.checking": "Checking sign-in status…",
+  "account.login.success": "Signed in. Entering the workspace…",
+  "account.login.retry": "Retry",
+  "account.login.failed": "Sign-in failed. Please try again later."
+}

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using PhoneNumbers.Extensions;
 using Volo.Abp.Auditing;
 using Volo.Abp.Identity;
 using Volo.Abp.Validation;
@@ -11,7 +12,7 @@ public class ChangePhoneNumberInput
     /// 新手机号
     /// </summary>
     [Required]
-    [Phone]
+    [PhoneNumber(Region = "CN")]
     [DynamicStringLength(typeof(IdentityUserConsts), nameof(IdentityUserConsts.MaxPhoneNumberLength))]
     [Display(Name = "PhoneNumber")]
     public string NewPhoneNumber { get; set; } = default!;

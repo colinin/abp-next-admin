@@ -13,6 +13,7 @@ public class AbpIdentityAspNetCoreModule : AbpModule
         {
             builder
                 .AddTokenProvider<AbpEmailAddressRegisterTokenProvider>(AbpEmailAddressRegisterTokenProvider.ProviderName)
+                .AddTokenProvider<AbpEmailAddressChangeTokenProvider>(AbpEmailAddressChangeTokenProvider.ProviderName)
                 .AddTokenProvider<AbpPhoneNumberRegisterTokenProvider>(AbpPhoneNumberRegisterTokenProvider.ProviderName)
                 .AddSignInManager<AbpSignInManager>();
         });

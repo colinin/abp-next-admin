@@ -23,6 +23,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Volo.Abp.Account.Application.Contracts" />
+		<PackageReference Include="libphonenumber-csharp.extensions" />
 	</ItemGroup>
 
 </Project>

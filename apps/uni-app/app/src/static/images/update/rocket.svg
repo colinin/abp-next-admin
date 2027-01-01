@@ -1,0 +1,96 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="512"
+  height="512"
+  viewBox="-16 70 430 430"
+  role="img"
+  aria-labelledby="abp-update-rocket-title abp-update-rocket-desc"
+>
+  <title id="abp-update-rocket-title">ABP update rocket</title>
+  <desc id="abp-update-rocket-desc">
+    A white and orange rocket climbing diagonally from the lower left toward the upper right.
+  </desc>
+  <defs>
+    <clipPath id="abp-rocket-body-clip">
+      <path
+        d="M 256 84 C 310 84 342 134 342 220 L 342 386 C 342 432 306 462 256 462 C 206 462 170 432 170 386 L 170 220 C 170 134 202 84 256 84 Z"
+      />
+    </clipPath>
+    <linearGradient id="abp-rocket-body" x1="218" y1="180" x2="306" y2="452" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" />
+      <stop offset="0.55" stop-color="#F8FBFF" />
+      <stop offset="1" stop-color="#E9F2FF" />
+    </linearGradient>
+    <linearGradient id="abp-rocket-nose" x1="196" y1="86" x2="330" y2="248" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD66A" />
+      <stop offset="0.52" stop-color="#FFB238" />
+      <stop offset="1" stop-color="#F79712" />
+    </linearGradient>
+    <linearGradient id="abp-rocket-fin" x1="92" y1="342" x2="424" y2="456" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFEAB0" />
+      <stop offset="0.58" stop-color="#FFD27A" />
+      <stop offset="1" stop-color="#FFC45A" />
+    </linearGradient>
+    <radialGradient id="abp-rocket-glass" cx="0" cy="0" r="1" gradientTransform="translate(246 292) rotate(54) scale(52)">
+      <stop stop-color="#77A9EF" />
+      <stop offset="0.56" stop-color="#4573BE" />
+      <stop offset="1" stop-color="#2A4D8A" />
+    </radialGradient>
+    <linearGradient id="abp-rocket-nozzle" x1="212" y1="440" x2="300" y2="470" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE29A" />
+      <stop offset="1" stop-color="#F3B44B" />
+    </linearGradient>
+  </defs>
+  <g transform="rotate(32 256 256) translate(256 256) scale(0.92) translate(-256 -256)">
+    <path
+      d="M 182 332 C 138 347 103 392 84 456 C 124 458 164 441 192 407 Z"
+      fill="url(#abp-rocket-fin)"
+    />
+    <path
+      d="M 330 332 C 374 347 409 392 428 456 C 388 458 348 441 320 407 Z"
+      fill="url(#abp-rocket-fin)"
+    />
+    <path
+      d="M 256 84 C 310 84 342 134 342 220 L 342 386 C 342 432 306 462 256 462 C 206 462 170 432 170 386 L 170 220 C 170 134 202 84 256 84 Z"
+      fill="url(#abp-rocket-body)"
+      stroke="#D9E5F7"
+      stroke-width="3"
+    />
+    <g clip-path="url(#abp-rocket-body-clip)">
+      <path
+        d="M 145 48 H 367 V 230 C 332 243 295 250 256 250 C 217 250 180 243 145 230 Z"
+        fill="url(#abp-rocket-nose)"
+      />
+      <path
+        d="M 232 142 C 212 180 207 220 209 270"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="13"
+        stroke-linecap="round"
+        opacity="0.55"
+      />
+      <path
+        d="M 300 248 C 320 292 326 348 318 394"
+        fill="none"
+        stroke="#C9DCF7"
+        stroke-width="12"
+        stroke-linecap="round"
+        opacity="0.55"
+      />
+    </g>
+    <circle cx="256" cy="306" r="57" fill="#F3F8FF" />
+    <circle cx="256" cy="306" r="47" fill="url(#abp-rocket-glass)" />
+    <circle
+      cx="256"
+      cy="306"
+      r="47"
+      fill="none"
+      stroke="#D9E8FC"
+      stroke-width="4"
+    />
+    <circle cx="242" cy="291" r="10" fill="#FFFFFF" opacity="0.58" />
+    <circle cx="272" cy="322" r="4" fill="#FFFFFF" opacity="0.32" />
+    <rect x="210" y="438" width="92" height="35" rx="17.5" fill="url(#abp-rocket-nozzle)" />
+    <rect x="222" y="454" width="68" height="12" rx="6" fill="#E9A536" opacity="0.68" />
+  </g>
+</svg>

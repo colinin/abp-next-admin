@@ -219,6 +219,58 @@ public class MyProfileAppService : AccountApplicationServiceBase, IMyProfileAppS
         });
     }
 
+    public async virtual Task SendChangeEmailCodeAsync(SendChangeEmailCodeInput input)
+    {
+        await CheckEmailUpdateEnabledAsync();
+
+        var newEmail = input.NewEmail.Trim();
+        var user = await GetCurrentUserAsync();
+
+        await CheckNewEmailNotBeUsedAsync(newEmail, user.Id);
+
+        var purpose = $"{UserTwoFactorTokenProviderConsts.EmailAddressChangePurpose}:{newEmail}";
+        var code = await UserManager.GenerateUserTokenAsync(
+            user,
+            UserTwoFactorTokenProviderConsts.EmailAddressChangeTokenProvider,
+            purpose);
+
+        await EmailSecurityCodeSender.SendLoginCodeAsync(code, user.UserName, newEmail);
+    }
+
+    public async virtual Task ChangeEmailAsync(ChangeEmailInput input)
+    {
+        await CheckEmailUpdateEnabledAsync();
+
+        var newEmail = input.NewEmail.Trim();
+        var user = await GetCurrentUserAsync();
+
+        await CheckNewEmailNotBeUsedAsync(newEmail, user.Id);
+
+        var purpose = $"{UserTwoFactorTokenProviderConsts.EmailAddressChangePurpose}:{newEmail}";
+        var verified = await UserManager.VerifyUserTokenAsync(
+            user,
+            UserTwoFactorTokenProviderConsts.EmailAddressChangeTokenProvider,
+            purpose,
+            input.Code);
+        if (!verified)
+        {
+            throw new UserFriendlyException(L["InvalidVerifyCode"]);
+        }
+
+        (await UserManager.SetEmailAsync(user, newEmail)).CheckErrors();
+        user.SetEmailConfirmed(true);
+        (await UserManager.UpdateAsync(user)).CheckErrors();
+
+        await CurrentUnitOfWork!.SaveChangesAsync();
+
+        await IdentitySecurityLogManager.SaveAsync(new IdentitySecurityLogContext
+        {
+            Identity = IdentitySecurityLogIdentityConsts.Identity,
+            Action = IdentitySecurityLogActionConsts.ChangeEmail,
+            UserName = user.UserName,
+        });
+    }
+
     public async virtual Task SendEmailConfirmLinkAsync(SendEmailConfirmCodeDto input)
     {
         var user = await UserManager.FindByEmailAsync(input.Email)
@@ -391,6 +443,24 @@ public class MyProfileAppService : AccountApplicationServiceBase, IMyProfileAppS
         {
             RecoveryCodes = recoveryCodes?.ToList(),
         };
+    }
+
+    protected async virtual Task CheckEmailUpdateEnabledAsync()
+    {
+        if (!await SettingProvider.IsTrueAsync(
+            Volo.Abp.Identity.Settings.IdentitySettingNames.User.IsEmailUpdateEnabled))
+        {
+            throw new BusinessException(Identity.IdentityErrorCodes.UsersCanNotChangeEmailAddress);
+        }
+    }
+
+    protected async virtual Task CheckNewEmailNotBeUsedAsync(string newEmail, Guid userId)
+    {
+        var existingUser = await UserRepository.FindByNormalizedEmailAsync(newEmail, includeDetails: false);
+        if (existingUser != null && existingUser.Id != userId)
+        {
+            throw new UserFriendlyException(L["DuplicateEmailAddress"]);
+        }
     }
 
     private static string? FormatKey(string? unformattedKey)

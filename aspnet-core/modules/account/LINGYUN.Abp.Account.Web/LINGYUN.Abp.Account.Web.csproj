@@ -38,6 +38,7 @@
 	<ItemGroup>
 		<PackageReference Include="Volo.Abp.Sms" />
 		<PackageReference Include="Volo.Abp.Account.Web" />
+		<PackageReference Include="libphonenumber-csharp.extensions" />
 	</ItemGroup>
 
 	<ItemGroup>

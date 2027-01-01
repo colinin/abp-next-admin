@@ -1,0 +1,51 @@
+{
+  "name": "@abp/identity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ABP Identity and LINGYUN Identity HTTP proxies and user management UI for the uni-app host.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/colinin/abp-next-admin.git",
+    "directory": "apps/uni-app/packages/identity"
+  },
+  "keywords": [
+    "abp",
+    "uni-app",
+    "identity",
+    "users",
+    "roles",
+    "http-proxy"
+  ],
+  "sideEffects": true,
+  "main": "./dist/public-api.js",
+  "module": "./dist/public-api.js",
+  "types": "./dist/public-api.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/public-api.d.ts",
+      "import": "./dist/public-api.js",
+      "default": "./dist/public-api.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -b . && node ../../scripts/copy-package-assets.mjs"
+  },
+  "dependencies": {
+    "@abp/components": "workspace:*",
+    "@abp/core": "workspace:*",
+    "@abp/i18n": "workspace:*",
+    "@abp/validation": "workspace:*",
+    "@wot-ui/ui": "catalog:",
+    "vue": "catalog:"
+  },
+  "devDependencies": {
+    "vue-i18n": "catalog:"
+  }
+}

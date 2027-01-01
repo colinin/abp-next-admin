@@ -1,0 +1,24 @@
+node_modules/
+packages/*/dist/
+dist/
+unpackage/
+app/src/types/
+app/src/pages.json
+app/src/manifest.json
+!pnpm-lock.yaml
+.hbuilderx/
+.idea/
+.tmp/
+coverage/
+native/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.tsbuildinfo
+*.local
+.DS_Store
+Thumbs.db
+npm-debug.log*
+pnpm-debug.log*
+# VS Code / Chromium crashpad may write debug.log into the directory of opened files.
+debug.log

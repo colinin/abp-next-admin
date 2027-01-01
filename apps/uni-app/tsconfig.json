@@ -1,0 +1,57 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@/*": ["./app/src/*"],
+      "@img/*": ["./app/src/static/images/*"]
+    },
+    "resolveJsonModule": true,
+    "types": [
+      "node",
+      "vite/client",
+      "@dcloudio/types",
+      "@uni-helper/uni-types",
+      "@uni-helper/vite-plugin-uni-pages/client",
+      "miniprogram-api-typings",
+      "@wot-ui/ui/global"
+    ],
+    "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "sourceMap": true,
+    "strict": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "noImplicitOverride": true,
+    "noImplicitThis": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true
+  },
+  "vueCompilerOptions": {
+    "plugins": ["@uni-helper/uni-types/volar-plugin"]
+  },
+  "include": [
+    "package.json",
+    "app/src/**/*.ts",
+    "app/src/**/*.js",
+    "app/src/**/*.d.ts",
+    "app/src/**/*.tsx",
+    "app/src/**/*.jsx",
+    "app/src/**/*.vue",
+    "app/src/**/*.json",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "uno.config.ts",
+    "pages.config.ts",
+    "manifest.config.ts",
+    "wot-ui-resolver.ts",
+    "oxfmt.config.ts",
+    "oxlint.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "packages"]
+}
