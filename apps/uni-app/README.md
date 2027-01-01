@@ -14,6 +14,7 @@
 - 导航栏：除首页四个 tabBar 页面外，页面统一使用 `@abp/components` 的 `AbpNavbar`，通过 `ABP_ROUTER.navigateBack()` 处理返回；
 - 四个 tabBar 页面：首页、待办、消息、我的；首页包含平台横幅、常用菜单收藏和三级菜单入口；
 - 个人中心与资料管理：资料编辑、头像裁剪上传、手机号与邮箱更换；
+- 登录页：直接使用 `@abp/account` 的 `AbpLogin`，根据 `VITE_OAUTH_RESPONSE_TYPE` 展示密码登录表单或跳转 SSO；
 - 消息中心：通过 `uni.connectSocket` 接收 SignalR 即时通知并使用 `wd-dialog` 弹出提示；通知列表支持已读/未读筛选、排序、分页、详情对话框、HTML/Markdown 富文本展示和点击标记已读；
 - 消息订阅管理：按通知渠道与通知分组切换订阅；
 - 身份管理 HTTP 代理：用户、角色、声明类型、会话、用户查找、用户集成与组织单元；

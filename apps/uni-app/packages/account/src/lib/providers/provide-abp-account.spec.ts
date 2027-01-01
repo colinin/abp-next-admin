@@ -1,4 +1,5 @@
 import { createAbpApp, provideAbpCore, type AbpEnvironment } from '@abp/core'
+import { createI18n } from 'vue-i18n'
 import { describe, expect, it, vi } from 'vitest'
 import {
   ABP_ACCOUNT,
@@ -61,5 +62,25 @@ describe('provideAbpAccount', () => {
       app.dispose()
       vi.unstubAllGlobals()
     }
+  })
+
+  it('merges login messages into matching host locales when i18n is provided', () => {
+    const i18n = createI18n({
+      legacy: false,
+      locale: 'en-US',
+      fallbackLocale: 'zh-Hans',
+      messages: {
+        'en-US': { host: 'Host' },
+        'zh-Hans': { host: '宿主' },
+      },
+    })
+
+    provideAbpAccount({}, i18n)
+
+    expect(i18n.global.t('account.login.title')).toBe('Sign In')
+    expect(i18n.global.t('host')).toBe('Host')
+    i18n.global.locale.value = 'zh-Hans'
+    expect(i18n.global.t('account.login.title')).toBe('登录')
+    expect(i18n.global.t('host')).toBe('宿主')
   })
 })

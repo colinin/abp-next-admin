@@ -1,20 +1,18 @@
 import { ABP_CONFIG_STATE, ABP_SESSION_STATE, container } from '@abp/core'
-import { ABP_OAUTH } from '@abp/oauth'
+import {
+  ABP_OAUTH,
+  clearOAuthQueryFromUrl,
+  rememberOAuthCallbackUrl,
+  takeOAuthCallbackUrl,
+} from '@abp/oauth'
 import { HOME_PAGE, LOGIN_PAGE } from '@/router/routes'
 
-export { HOME_PAGE, LOGIN_PAGE }
-
-let pendingOAuthCallbackUrl: string | null = null
-
-/** H5 的 hash 路由下，OIDC 回调参数位于 window.location.search。 */
-function readOAuthCallbackUrl(): string | null {
-  let callbackUrl: string | null = null
-  // #ifdef H5
-  if (/[?&](code|error)=/.test(window.location.search)) {
-    callbackUrl = window.location.href
-  }
-  // #endif
-  return callbackUrl
+export {
+  clearOAuthQueryFromUrl,
+  HOME_PAGE,
+  LOGIN_PAGE,
+  rememberOAuthCallbackUrl,
+  takeOAuthCallbackUrl,
 }
 
 export function goToHome(): void {
@@ -28,34 +26,6 @@ export function goToHome(): void {
 
 export function goToLogin(): void {
   uni.navigateTo({ url: LOGIN_PAGE })
-}
-
-/** 记住首次进入应用时的 OAuth 回调地址，跳到登录页后仍可处理。 */
-export function rememberOAuthCallbackUrl(): boolean {
-  const callbackUrl = readOAuthCallbackUrl()
-  if (!callbackUrl) {
-    return false
-  }
-  pendingOAuthCallbackUrl = callbackUrl
-  return true
-}
-
-export function takeOAuthCallbackUrl(): string | null {
-  const callbackUrl = readOAuthCallbackUrl() ?? pendingOAuthCallbackUrl
-  pendingOAuthCallbackUrl = null
-  return callbackUrl
-}
-
-export function clearOAuthQueryFromUrl(): void {
-  // #ifdef H5
-  if (window.location.search) {
-    window.history.replaceState(
-      {},
-      document.title,
-      `${window.location.pathname}${window.location.hash}`,
-    )
-  }
-  // #endif
 }
 
 /**

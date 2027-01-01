@@ -1,3 +1,4 @@
+import { ABP_AUTH_SERVICE } from '@abp/account'
 import {
   ABP_ENVIRONMENT,
   ABP_HTTP_INTERCEPTORS,
@@ -9,6 +10,7 @@ import { UserManager } from 'oidc-client-ts'
 import { AbpOAuthHttpInterceptor } from '../interceptors/oauth-http.interceptor'
 import type { AbpOAuthOptions } from '../models/oauth.models'
 import { AbpOAuthStateStorage, AbpOAuthUserStorage } from '../services/abp-oauth-storage.service'
+import { AbpOAuthAuthService } from '../services/auth.service'
 import { AbpOAuthService } from '../services/oauth.service'
 import {
   ABP_OAUTH,
@@ -45,6 +47,8 @@ export function provideAbpOAuth(options: AbpOAuthOptions = {}): AbpModule {
     { provide: UserManager, useExisting: ABP_OAUTH_USER_MANAGER },
     { provide: AbpOAuthService, useClass: AbpOAuthService },
     { provide: ABP_OAUTH, useExisting: AbpOAuthService },
+    { provide: AbpOAuthAuthService, useClass: AbpOAuthAuthService },
+    { provide: ABP_AUTH_SERVICE, useExisting: AbpOAuthAuthService },
     { provide: AbpOAuthHttpInterceptor, useClass: AbpOAuthHttpInterceptor },
   ]
 

@@ -1,5 +1,7 @@
 import { defineAbpModule } from '@abp/core'
 import type { AbpModule, AbpProvider } from '@abp/core'
+import type { AbpI18nInstance } from '@abp/i18n'
+import { registerAccountI18nMessages } from '../locale'
 import {
   accountConfigOptionsFactory,
   type AbpAccountOptions,
@@ -34,7 +36,11 @@ import {
  *
  * 用法：createAbpApp(provideAbpCore(...), provideAbpOAuth(...), provideAbpAccount())
  */
-export function provideAbpAccount(options: AbpAccountOptions = {}): AbpModule {
+export function provideAbpAccount(
+  options: AbpAccountOptions = {},
+  i18n?: AbpI18nInstance,
+): AbpModule {
+  i18n && registerAccountI18nMessages(i18n)
   const providers: AbpProvider[] = [
     { provide: ABP_ACCOUNT_CONFIG_OPTIONS, useValue: options },
     { provide: ABP_ACCOUNT_OPTIONS, useValue: accountConfigOptionsFactory(options) },

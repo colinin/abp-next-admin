@@ -327,9 +327,22 @@ importers:
       '@abp/core':
         specifier: workspace:*
         version: link:../core
+      '@abp/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@abp/validation':
+        specifier: workspace:*
+        version: link:../validation
+      '@wot-ui/ui':
+        specifier: 'catalog:'
+        version: 2.5.1(vue@3.4.21(typescript@6.0.3))
       vue:
         specifier: 'catalog:'
         version: 3.4.21(typescript@6.0.3)
+    devDependencies:
+      vue-i18n:
+        specifier: 'catalog:'
+        version: 9.1.9(vue@3.4.21(typescript@6.0.3))
 
   packages/components:
     dependencies:
@@ -436,6 +449,9 @@ importers:
 
   packages/oauth:
     dependencies:
+      '@abp/account':
+        specifier: workspace:*
+        version: link:../account
       '@abp/core':
         specifier: workspace:*
         version: link:../core

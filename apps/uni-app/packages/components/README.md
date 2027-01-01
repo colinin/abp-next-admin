@@ -2,7 +2,7 @@
 
 ## 模块作用
 
-`@abp/components` 提供 ABP uni-app 宿主可复用的 Wot UI 组件、通用 CRUD 逻辑、弹层逻辑和公共文案。组件与逻辑按目录存放在 `src/lib/navbar`、`src/lib/section`、`src/lib/icon-cell`、`src/lib/crud` 和 `src/lib/popup`，各目录通过 `index.ts` 导出并由 `src/public-api.ts` 汇总；通用 CRUD 文案位于 `src/lib/locale`。
+`@abp/components` 提供 ABP uni-app 宿主可复用的 Wot UI 组件、通用 CRUD 逻辑、弹层逻辑和公共文案。组件与逻辑按目录存放在 `src/lib/navbar`、`src/lib/section`、`src/lib/icon-cell`、`src/lib/crud` 和 `src/lib/popup`，各目录通过 `index.ts` 导出并由 `src/public-api.ts` 汇总；通用文案位于 `src/lib/locale`。
 
 ## 能力
 

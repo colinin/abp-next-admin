@@ -12,6 +12,8 @@
 - 账户关联用户、链接 token 生成与验证；
 - 我的声明、我的安全日志、Identity User Passkey 管理；
 - 无 DOM 服务：`AbpAuthWrapperService`、`AbpTenantBoxService`、`AbpManageProfileStateService`；
+- 认证契约：`AbpAuthService` / `ABP_AUTH_SERVICE`，提供初始化登录流程与用户名密码登录能力，由具体认证模块实现；
+- `AbpLogin`：通用登录组件，挂载时调用 `ABP_AUTH_SERVICE.init()`；密码模式显示用户名/密码表单，SSO 模式展示跳转状态；
 - 组合式函数：`useProfile()`，负责资料加载、头像缓存、默认头像与错误状态；
 - 账户配置选项、Token 与 DTO，包括显式以 `string` 作为主键的 `AbpIdentityUserDto`。
 
@@ -30,11 +32,13 @@
 import { createAbpApp, provideAbpCore, readEnvironment } from '@abp/core'
 import { provideAbpOAuth } from '@abp/oauth'
 import { ABP_PROFILE, provideAbpAccount } from '@abp/account'
+import { provideAbpI18n } from '@abp/i18n'
 
 const app = createAbpApp(
   provideAbpCore({ environment: readEnvironment() }),
+  provideAbpI18n(i18n),
   provideAbpOAuth({ settings: { loadUserInfo: true } }),
-  provideAbpAccount({ redirectUrl: '/' }),
+  provideAbpAccount({ redirectUrl: '/' }, i18n),
 )
 
 const profileService = app.resolve(ABP_PROFILE)

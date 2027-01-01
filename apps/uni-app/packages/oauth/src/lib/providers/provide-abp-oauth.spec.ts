@@ -1,3 +1,4 @@
+import { ABP_AUTH_SERVICE } from '@abp/account'
 import {
   ABP_HTTP_INTERCEPTORS,
   AbpRemoteErrorInterceptor,
@@ -15,6 +16,7 @@ import {
   ABP_OAUTH_STATE_STORE,
   ABP_OAUTH_USER_MANAGER,
   ABP_OAUTH_USER_STORE,
+  AbpOAuthAuthService,
   AbpOAuthHttpInterceptor,
   AbpOAuthService,
   AbpOAuthStorage,
@@ -70,6 +72,9 @@ describe('provideAbpOAuth', () => {
       const oauth = app.resolve(ABP_OAUTH)
       expect(oauth).toBeInstanceOf(AbpOAuthService)
       expect(app.resolve(AbpOAuthService)).toBe(oauth)
+      const authService = app.resolve(ABP_AUTH_SERVICE)
+      expect(authService).toBeInstanceOf(AbpOAuthAuthService)
+      expect(app.resolve(AbpOAuthAuthService)).toBe(authService)
 
       const manager = app.resolve(ABP_OAUTH_USER_MANAGER)
       expect(manager).toBeInstanceOf(UserManager)

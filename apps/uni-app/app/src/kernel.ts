@@ -34,7 +34,7 @@ export function setupAbpKernel(i18n: AbpI18nInstance): void {
         loadUserInfo: true,
       },
     }),
-    provideAbpAccount(),
+    provideAbpAccount({}, i18n),
     provideAbpIdentity(i18n),
     provideAbpPlatform(),
     provideAbpNotifications(),

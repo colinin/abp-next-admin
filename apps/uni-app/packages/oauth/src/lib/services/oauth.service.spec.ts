@@ -173,6 +173,21 @@ describe('AbpOAuthService', () => {
     expect(service.isAuthenticated).toBe(true)
   })
 
+  it('signs in with resource owner password credentials and syncs the user', async () => {
+    const { service, manager } = setup()
+    const passwordUser = createUser({ accessToken: 'password-token', sub: 'password-user' })
+    const signin = vi
+      .spyOn(manager, 'signinResourceOwnerCredentials')
+      .mockResolvedValue(passwordUser)
+
+    await expect(service.loginWithPassword('admin', 'secret')).resolves.toBe(passwordUser)
+
+    expect(signin).toHaveBeenCalledWith({ username: 'admin', password: 'secret' })
+    expect(service.getAccessToken()).toBe('password-token')
+    expect(service.user?.profile.sub).toBe('password-user')
+    expect(service.isAuthenticated).toBe(true)
+  })
+
   it('delegates logout, signout callback and removeUser while clearing state', async () => {
     const { service, manager, storage } = setup()
     await manager.storeUser(createUser())

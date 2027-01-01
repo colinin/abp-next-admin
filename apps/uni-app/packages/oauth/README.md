@@ -8,6 +8,8 @@
 
 - `provideAbpOAuth(options?)`：注册独立的 `@abp/oauth` 模块；
 - `AbpOAuthService` / `ABP_OAUTH`：封装登录、回调、初始化、刷新、登出、access token 与过期时间；
+- `AbpOAuthAuthService` / `ABP_AUTH_SERVICE`：实现 `@abp/account` 的认证契约；`password` 模式使用 OIDC Resource Owner Password Credentials 登录，`code` 模式发起 SSO 跳转；
+- OAuth 回调辅助函数：`rememberOAuthCallbackUrl`、`takeOAuthCallbackUrl`、`clearOAuthQueryFromUrl`；
 - 响应式状态：`user$`、`isAuthenticated$`、`accessToken$`、`expiresAt$`、`state$` 与 `onChange()`；
 - 基于 `AbpStorage` 的 `StateStore` 实现：`AbpOAuthUserStorage`、`AbpOAuthStateStorage`；
 - Token：`ABP_OAUTH_OPTIONS`、`ABP_OAUTH_USER_MANAGER`、`ABP_OAUTH_USER_STORE`、`ABP_OAUTH_STATE_STORE`；
@@ -55,6 +57,11 @@ await oauth.logout()
 ```
 
 `provideAbpOAuth({ attachAccessToken: false })` 可关闭默认 Bearer 拦截器；`userStorePrefix` 与 `stateStorePrefix` 可自定义 `AbpStorage` key 前缀。
+
+登录方式由 `VITE_OAUTH_RESPONSE_TYPE` 控制：
+
+- `code`：登录页组件调用 `AuthService.init()` 后直接跳转到 SSO；
+- `password`：显示用户名和密码登录组件，通过 OIDC 密码模式调用 token 端点。
 
 ## 测试方法
 

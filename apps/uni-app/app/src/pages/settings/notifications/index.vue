@@ -6,8 +6,6 @@ import { useI18n } from '@abp/i18n'
 import { AbpNavbar } from '@abp/components'
 import { useMySubscriptions, type AbpNotificationSubscriptionItem } from '@abp/notifications'
 
-definePage({ type: 'home' })
-
 const { t } = useI18n()
 const toast = useToast()
 const {

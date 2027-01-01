@@ -6,6 +6,7 @@ import type { AbpIdentityUserPasskeyService } from '../proxies/identity-user-pas
 import type { AbpMyClaimService } from '../proxies/my-claim.service'
 import type { AbpMySecurityLogService } from '../proxies/my-security-log.service'
 import type { AbpProfileService } from '../proxies/profile.service'
+import type { AbpAuthService } from '../services/auth.service'
 import type { AbpAuthWrapperService } from '../services/auth-wrapper.service'
 import type { AbpManageProfileStateService } from '../services/manage-profile-state.service'
 import type { AbpTenantBoxService } from '../services/tenant-box.service'
@@ -28,4 +29,5 @@ export const ABP_MANAGE_PROFILE_STATE = createToken<AbpManageProfileStateService
   'account.manage-profile-state',
 )
 export const ABP_AUTH_WRAPPER = createToken<AbpAuthWrapperService>('account.auth-wrapper')
+export const ABP_AUTH_SERVICE = createToken<AbpAuthService>('account.auth')
 export const ABP_TENANT_BOX = createToken<AbpTenantBoxService>('account.tenant-box')

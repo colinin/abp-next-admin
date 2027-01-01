@@ -132,6 +132,16 @@ export class AbpOAuthService {
     return this.userManager.signinRedirect(args)
   }
 
+  /** 使用 OIDC Resource Owner Password Credentials 方式登录并保存用户。 */
+  public async loginWithPassword(userName: string, password: string): Promise<User> {
+    const user = await this.userManager.signinResourceOwnerCredentials({
+      username: userName,
+      password,
+    })
+    this.syncUser(user)
+    return user
+  }
+
   /** 处理授权回调 URL，同步用户并返回 User；无匹配请求时返回 undefined。 */
   public async handleLoginCallback(url?: string): Promise<User | undefined> {
     const user = await this.userManager.signinCallback(url)
