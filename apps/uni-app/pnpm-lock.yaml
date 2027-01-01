@@ -81,6 +81,9 @@ catalogs:
     '@wot-ui/ui':
       specifier: 2.5.1
       version: 2.5.1
+    adm-zip:
+      specifier: 0.5.18
+      version: 0.5.18
     alova:
       specifier: 3.5.5
       version: 3.5.5
@@ -264,6 +267,9 @@ importers:
       '@vitejs/plugin-vue':
         specifier: 'catalog:'
         version: 5.2.4(vite@5.2.8(@types/node@22.20.8)(sass@1.98.0)(terser@5.51.4))(vue@3.4.21(typescript@5.8.3))
+      adm-zip:
+        specifier: 'catalog:'
+        version: 0.5.18
       alova:
         specifier: 'catalog:'
         version: 3.5.5

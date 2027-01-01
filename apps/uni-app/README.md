@@ -86,3 +86,11 @@ pnpm build
 ```
 
 `pnpm build` 依次构建 H5、App 与微信小程序；产物分别输出到 `dist/h5`、`dist/app`、`dist/mp-weixin`。
+
+生成 App 热更新 WGT 包：
+
+```powershell
+pnpm build:wgt
+```
+
+脚本会先构建 `dist/app`，再把其中的文件按根目录结构压缩为 `dist/wgt/{appid}.wgt`。WGT 用于已有 App 的资源热更新，不是独立的 APK/IPA。

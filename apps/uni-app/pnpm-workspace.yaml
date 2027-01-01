@@ -61,6 +61,7 @@ catalog:
 
   # 构建、检查与测试
   '@types/node': 22.20.8
+  adm-zip: 0.5.18
   concurrently: 9.2.1
   cross-env: 10.1.0
   typescript: 5.8.3
