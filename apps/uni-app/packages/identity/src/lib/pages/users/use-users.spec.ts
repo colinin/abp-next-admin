@@ -135,22 +135,27 @@ describe('useUsers', () => {
     expect(useDialog).toHaveBeenCalledTimes(1)
   })
 
-  it('loads filtered users in pages of five and changes page', async () => {
+  it('loads filtered users in pages of ten and changes page', async () => {
     const { users, getList } = setup()
     getList
       .mockResolvedValueOnce({
-        totalCount: 7,
+        totalCount: 12,
         items: [
           createUser('1', 'admin'),
           createUser('2', 'alice'),
           createUser('3', 'bob'),
           createUser('4', 'carol'),
           createUser('5', 'dave'),
+          createUser('6', 'erin'),
+          createUser('7', 'frank'),
+          createUser('8', 'grace'),
+          createUser('9', 'heidi'),
+          createUser('10', 'ivan'),
         ],
       })
       .mockResolvedValueOnce({
-        totalCount: 7,
-        items: [createUser('6', 'frank'), createUser('7', 'grace')],
+        totalCount: 12,
+        items: [createUser('11', 'judy'), createUser('12', 'kate')],
       })
 
     users.searchInput.value = '  a  '
@@ -159,22 +164,33 @@ describe('useUsers', () => {
     expect(getList.mock.calls[0]?.[0]).toEqual({
       filter: 'a',
       skipCount: 0,
-      maxResultCount: 5,
+      maxResultCount: 10,
     })
     expect(getList.mock.calls[0]?.[0]).not.toHaveProperty('sorting')
-    expect(users.items.value.map(({ id }) => id)).toEqual(['1', '2', '3', '4', '5'])
-    expect(users.totalCount.value).toBe(7)
+    expect(users.items.value.map(({ id }) => id)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+    ])
+    expect(users.totalCount.value).toBe(12)
     expect(users.currentPage.value).toBe(1)
-    expect(users.pageSize).toBe(5)
+    expect(users.pageSize).toBe(10)
 
     await users.changePage(2)
 
     expect(getList.mock.calls[1]?.[0]).toEqual({
       filter: 'a',
-      skipCount: 5,
-      maxResultCount: 5,
+      skipCount: 10,
+      maxResultCount: 10,
     })
-    expect(users.items.value.map(({ id }) => id)).toEqual(['6', '7'])
+    expect(users.items.value.map(({ id }) => id)).toEqual(['11', '12'])
     expect(users.currentPage.value).toBe(2)
 
     await users.changePage(99)
@@ -208,7 +224,7 @@ describe('useUsers', () => {
     expect(getList.mock.calls[2]?.[0]).toMatchObject({
       sorting: 'name asc',
       skipCount: 0,
-      maxResultCount: 5,
+      maxResultCount: 10,
     })
     expect(users.currentPage.value).toBe(1)
     expect(users.sortDirection.value).toBe(1)
@@ -217,21 +233,21 @@ describe('useUsers', () => {
     expect(getList.mock.calls[3]?.[0]).toMatchObject({
       sorting: 'creationTime asc',
       skipCount: 0,
-      maxResultCount: 5,
+      maxResultCount: 10,
     })
 
     await users.setSortDirection(-1)
     expect(getList.mock.calls[4]?.[0]).toMatchObject({
       sorting: 'creationTime desc',
       skipCount: 0,
-      maxResultCount: 5,
+      maxResultCount: 10,
     })
 
     await users.setSortDirection(0)
     expect(getList.mock.calls[5]?.[0]).not.toHaveProperty('sorting')
     expect(getList.mock.calls[5]?.[0]).toMatchObject({
       skipCount: 0,
-      maxResultCount: 5,
+      maxResultCount: 10,
     })
   })
 
@@ -243,12 +259,17 @@ describe('useUsers', () => {
       createUser('3', 'bob'),
       createUser('4', 'carol'),
       createUser('5', 'dave'),
+      createUser('6', 'erin'),
+      createUser('7', 'frank'),
+      createUser('8', 'grace'),
+      createUser('9', 'heidi'),
+      createUser('10', 'ivan'),
     ]
     getList
-      .mockResolvedValueOnce({ totalCount: 6, items: pageOne })
-      .mockResolvedValueOnce({ totalCount: 6, items: [createUser('6', 'frank')] })
-      .mockResolvedValueOnce({ totalCount: 5, items: [] })
-      .mockResolvedValueOnce({ totalCount: 5, items: pageOne })
+      .mockResolvedValueOnce({ totalCount: 11, items: pageOne })
+      .mockResolvedValueOnce({ totalCount: 11, items: [createUser('11', 'judy')] })
+      .mockResolvedValueOnce({ totalCount: 10, items: [] })
+      .mockResolvedValueOnce({ totalCount: 10, items: pageOne })
 
     await users.refresh()
     await users.changePage(2)
@@ -258,7 +279,7 @@ describe('useUsers', () => {
 
     expect(users.currentPage.value).toBe(1)
     expect(users.items.value).toEqual(pageOne)
-    expect(getList.mock.calls.map(([input]) => input?.skipCount)).toEqual([0, 5, 5, 0])
+    expect(getList.mock.calls.map(([input]) => input?.skipCount)).toEqual([0, 10, 10, 0])
   })
 
   it('shows the granted actions for the active user', () => {

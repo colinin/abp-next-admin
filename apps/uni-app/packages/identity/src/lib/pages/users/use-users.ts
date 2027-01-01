@@ -19,8 +19,6 @@ import {
   type AbpIdentityUserFormModel,
 } from './user-form'
 
-const USER_PAGE_SIZE = 5
-
 export type IdentityUserActionKey =
   | 'edit'
   | 'toggle-active'
@@ -263,7 +261,6 @@ export function useUsers(): UseUsersReturn {
         skipCount: query.skipCount,
         maxResultCount: query.maxResultCount,
       }),
-    pageSize: USER_PAGE_SIZE,
     sortFields: ['userName', 'name', 'creationTime'],
     defaultSortField: 'userName',
     sortOptions: () => [
