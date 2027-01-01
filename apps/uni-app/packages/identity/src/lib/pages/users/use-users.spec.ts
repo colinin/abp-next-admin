@@ -15,7 +15,7 @@ import type {
   AbpIdentityUserGetListInput,
   AbpIdentityUserUpdateRolesDto,
 } from '../../models'
-import type { AbpIdentityUserService } from '../../services'
+import type { AbpIdentityUserService } from '../../proxies'
 import { ABP_IDENTITY_USER } from '../../tokens'
 import { useUsers } from './use-users'
 import type { AbpIdentityUserFormModel } from './user-form'

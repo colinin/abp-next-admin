@@ -1,6 +1,6 @@
 import { inject, injectable } from 'tsyringe'
 import type { ComputedRef } from 'vue'
-import { AbpTenantService } from '../clients/abp-tenant.service'
+import { AbpTenantService } from '../proxies/abp-tenant.service'
 import type { AbpCurrentTenant, AbpFindTenantResult } from '../models/configuration.models'
 import { ABP_CONFIG_STATE } from '../tokens/config-state.token'
 import { ABP_SESSION_STATE } from '../tokens/session-state.token'

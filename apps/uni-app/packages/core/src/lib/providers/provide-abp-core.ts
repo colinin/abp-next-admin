@@ -4,7 +4,7 @@ import {
   AbpApplicationConfigurationService,
   AbpApplicationLocalizationService,
   AbpTenantService,
-} from '../clients'
+} from '../proxies'
 import { buildInterceptorProviders } from '../interceptors'
 import { AlovaHttpService } from '../services/alova-http.service'
 import { AbpConfigStateService } from '../services/config-state.service'

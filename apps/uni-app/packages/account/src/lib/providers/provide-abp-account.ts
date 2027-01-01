@@ -4,14 +4,14 @@ import {
   accountConfigOptionsFactory,
   type AbpAccountOptions,
 } from '../models/account-options.models'
-import { AbpAccountService } from '../services/account.service'
+import { AbpAccountService } from '../proxies/account.service'
+import { AbpIdentityLinkUserService } from '../proxies/identity-link-user.service'
+import { AbpIdentityUserPasskeyService } from '../proxies/identity-user-passkey.service'
+import { AbpMyClaimService } from '../proxies/my-claim.service'
+import { AbpMySecurityLogService } from '../proxies/my-security-log.service'
+import { AbpProfileService } from '../proxies/profile.service'
 import { AbpAuthWrapperService } from '../services/auth-wrapper.service'
-import { AbpIdentityLinkUserService } from '../services/identity-link-user.service'
-import { AbpIdentityUserPasskeyService } from '../services/identity-user-passkey.service'
 import { AbpManageProfileStateService } from '../services/manage-profile-state.service'
-import { AbpMyClaimService } from '../services/my-claim.service'
-import { AbpMySecurityLogService } from '../services/my-security-log.service'
-import { AbpProfileService } from '../services/profile.service'
 import { AbpTenantBoxService } from '../services/tenant-box.service'
 import {
   ABP_ACCOUNT,

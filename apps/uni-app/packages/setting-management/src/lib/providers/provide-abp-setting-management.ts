@@ -1,6 +1,6 @@
 import { defineAbpModule } from '@abp/core'
 import type { AbpModule, AbpProvider } from '@abp/core'
-import { AbpTimezoneSettingService } from '../services/timezone-setting.service'
+import { AbpTimezoneSettingService } from '../proxies/timezone-setting.service'
 import { ABP_TIMEZONE_SETTING } from '../tokens/timezone-setting.token'
 
 /**

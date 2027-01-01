@@ -1,12 +1,12 @@
 import { defineAbpModule } from '@abp/core'
 import type { AbpModule, AbpProvider } from '@abp/core'
-import { AbpMyNotificationService } from '../services/my-notification.service'
-import { AbpMySubscriptionService } from '../services/my-subscription.service'
-import { AbpNotificationDefinitionService } from '../services/notification-definition.service'
-import { AbpNotificationGroupDefinitionService } from '../services/notification-group-definition.service'
+import { AbpMyNotificationService } from '../proxies/my-notification.service'
+import { AbpMySubscriptionService } from '../proxies/my-subscription.service'
+import { AbpNotificationDefinitionService } from '../proxies/notification-definition.service'
+import { AbpNotificationGroupDefinitionService } from '../proxies/notification-group-definition.service'
+import { AbpNotificationSendRecordService } from '../proxies/notification-send-record.service'
+import { AbpNotificationService } from '../proxies/notification.service'
 import { AbpNotificationRealtimeService } from '../services/notification-realtime.service'
-import { AbpNotificationSendRecordService } from '../services/notification-send-record.service'
-import { AbpNotificationService } from '../services/notification.service'
 import {
   ABP_MY_NOTIFICATION,
   ABP_MY_SUBSCRIPTION,

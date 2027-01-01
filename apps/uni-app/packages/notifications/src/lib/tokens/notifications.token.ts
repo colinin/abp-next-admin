@@ -1,11 +1,11 @@
 import { createToken } from '@abp/core'
-import type { AbpMyNotificationService } from '../services/my-notification.service'
-import type { AbpMySubscriptionService } from '../services/my-subscription.service'
-import type { AbpNotificationDefinitionService } from '../services/notification-definition.service'
-import type { AbpNotificationGroupDefinitionService } from '../services/notification-group-definition.service'
+import type { AbpMyNotificationService } from '../proxies/my-notification.service'
+import type { AbpMySubscriptionService } from '../proxies/my-subscription.service'
+import type { AbpNotificationDefinitionService } from '../proxies/notification-definition.service'
+import type { AbpNotificationGroupDefinitionService } from '../proxies/notification-group-definition.service'
+import type { AbpNotificationSendRecordService } from '../proxies/notification-send-record.service'
+import type { AbpNotificationService } from '../proxies/notification.service'
 import type { AbpNotificationRealtimeService } from '../services/notification-realtime.service'
-import type { AbpNotificationSendRecordService } from '../services/notification-send-record.service'
-import type { AbpNotificationService } from '../services/notification.service'
 
 export const ABP_NOTIFICATION = createToken<AbpNotificationService>('notifications.notification')
 export const ABP_MY_NOTIFICATION = createToken<AbpMyNotificationService>(
