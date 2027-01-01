@@ -1,12 +1,15 @@
 import { ABP_AUTH_SERVICE } from '@abp/account'
 import {
   ABP_HTTP_INTERCEPTORS,
+  ABP_ROUTER,
   AbpRemoteErrorInterceptor,
   AbpResultInterceptor,
   container,
   createAbpApp,
+  defineAbpModule,
   provideAbpCore,
   type AbpEnvironment,
+  type AbpRouterService,
 } from '@abp/core'
 import { UserManager } from 'oidc-client-ts'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -66,9 +69,22 @@ afterEach(() => {
 describe('provideAbpOAuth', () => {
   it('registers an independent @abp/oauth module backed by core AbpStorage', async () => {
     const values = stubUniStorage()
-    const app = createAbpApp(provideAbpCore({ environment: ENVIRONMENT }), provideAbpOAuth())
+    const router: AbpRouterService = {
+      navigateTo: async () => undefined,
+      redirectTo: async () => undefined,
+      navigateBack: async () => undefined,
+      goHome: async () => undefined,
+    }
+    const app = createAbpApp(
+      provideAbpCore({ environment: ENVIRONMENT }),
+      provideAbpOAuth(),
+      defineAbpModule({
+        name: 'test.router',
+        providers: [{ provide: ABP_ROUTER, useValue: router }],
+      }),
+    )
     try {
-      expect(app.modules).toEqual(['@abp/core', '@abp/oauth'])
+      expect(app.modules).toEqual(['@abp/core', '@abp/oauth', 'test.router'])
       const oauth = app.resolve(ABP_OAUTH)
       expect(oauth).toBeInstanceOf(AbpOAuthService)
       expect(app.resolve(AbpOAuthService)).toBe(oauth)

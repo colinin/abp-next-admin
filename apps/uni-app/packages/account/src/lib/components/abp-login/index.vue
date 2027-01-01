@@ -9,9 +9,9 @@ interface LoginFormInstance {
   validate(): Promise<{ valid: boolean }>
 }
 
-type LoginPhase = 'checking' | 'idle' | 'submitting' | 'redirecting' | 'success' | 'error'
+type LoginPhase = 'checking' | 'idle' | 'submitting' | 'success' | 'error'
 
-/** 通用登录组件，按 AuthService 返回的模式展示密码表单或等待 SSO 跳转。 */
+/** 通用登录组件，挂载时初始化认证流程，随后展示密码登录表单。 */
 const props = withDefaults(
   defineProps<{
     /** 品牌图片。 */
@@ -57,13 +57,8 @@ async function initialize(): Promise<void> {
   phase.value = 'checking'
   errorMessage.value = ''
   try {
-    const mode = await authService.init()
-    if (mode === 'authenticated') {
-      phase.value = 'success'
-      await router.goHome()
-      return
-    }
-    phase.value = mode === 'password' ? 'idle' : 'redirecting'
+    await authService.init()
+    phase.value = 'idle'
   } catch (error) {
     phase.value = 'error'
     errorMessage.value = formatError(error)
@@ -133,9 +128,6 @@ onMounted(() => {
     <wd-card custom-class="abp-login__form-card">
       <view v-if="phase === 'checking'">
         <wd-loading :text="t('account.login.checking')" direction="horizontal" />
-      </view>
-      <view v-else-if="phase === 'redirecting'">
-        <wd-loading :text="t('account.login.redirecting')" direction="horizontal" />
       </view>
       <view v-else-if="phase === 'success'">
         <wd-loading :text="t('account.login.success')" direction="horizontal" />
