@@ -6,7 +6,8 @@ import type {
 import { ABP_CONFIG_STATE, ABP_PERMISSION, container } from '@abp/core'
 import { useI18n } from '@abp/i18n'
 import { useValidation } from '@abp/validation'
-import type { ComputedRef } from 'vue'
+import { computed, ref } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 import type { AbpIdentityUserDto } from '../../models'
 import { IdentityUserPermissions } from '../../permissions'
 import { ABP_IDENTITY_USER } from '../../tokens'
@@ -21,6 +22,7 @@ import {
 
 export type IdentityUserActionKey =
   | 'edit'
+  | 'roles'
   | 'toggle-active'
   | 'lock'
   | 'unlock'
@@ -35,15 +37,35 @@ export interface IdentityUserAction {
 
 export type IdentityUserSortField = 'userName' | 'name' | 'creationTime'
 
+export interface IdentityUserRoleOption {
+  label: string
+  value: string
+  disabled?: boolean
+}
+
 export interface UseUsersReturn {
   /** 新增用户权限。 */
   readonly canCreate: ComputedRef<boolean>
+  /** 角色选择器是否显示。 */
+  readonly roleVisible: Ref<boolean>
+  /** 角色是否正在加载。 */
+  readonly roleLoading: Ref<boolean>
+  /** 角色选择器选项。 */
+  readonly roleColumns: Ref<IdentityUserRoleOption[]>
+  /** 当前选中的角色名称。 */
+  readonly roleNames: Ref<string[]>
+  /** 角色选择器弹层标题。 */
+  readonly roleTitle: ComputedRef<string>
+  /** 每次打开时重新挂载角色选择器，重置搜索词。 */
+  readonly rolePickerKey: Ref<number>
   /** 传给 useAbpCrudComponent 的 options。 */
   readonly options: UseAbpCrudComponentOptions<
     AbpIdentityUserDto,
     AbpIdentityUserFormModel,
     IdentityUserSortField
   >
+  /** 保存角色选择。 */
+  readonly submitUserRoles: () => Promise<void>
 }
 
 /**
@@ -57,6 +79,7 @@ export function useUsers(): UseUsersReturn {
   const canCreate = permissionService.getGrantedPolicy$(IdentityUserPermissions.Create)
   const canUpdate = permissionService.getGrantedPolicy$(IdentityUserPermissions.Update)
   const canDelete = permissionService.getGrantedPolicy$(IdentityUserPermissions.Delete)
+  const canManageRoles = permissionService.getGrantedPolicy$(IdentityUserPermissions.ManageRoles)
   const canResetPassword = permissionService.getGrantedPolicy$(
     IdentityUserPermissions.ResetPassword,
   )
@@ -65,12 +88,32 @@ export function useUsers(): UseUsersReturn {
   const { t } = useI18n()
   const validation = useValidation()
 
+  const roleVisible = ref(false)
+  const roleLoading = ref(false)
+  const roleColumns = ref<IdentityUserRoleOption[]>([])
+  const roleNames = ref<string[]>([])
+  const rolePickerKey = ref(0)
+  const roleTarget = ref<AbpIdentityUserDto>()
+  let roleActionContext: AbpCrudActionContext<AbpIdentityUserDto> | undefined
+  let roleRequestSequence = 0
+
+  const roleTitle = computed(() =>
+    roleTarget.value
+      ? `${t('identity.users.roleTitle')} · ${roleTarget.value.userName}`
+      : t('identity.users.roleTitle'),
+  )
+
   /** 根据权限和当前用户生成可见的用户操作。 */
   function createUserActions(user: AbpIdentityUserDto): IdentityUserAction[] {
     const isCurrentUser = currentUser.value?.id === user.id
     const actions: IdentityUserAction[] = []
     if (!isCurrentUser && canUpdate.value) {
       actions.push({ key: 'edit', name: t('identity.users.actions.edit') })
+    }
+    if (!isCurrentUser && canManageRoles.value) {
+      actions.push({ key: 'roles', name: t('identity.users.actions.roles') })
+    }
+    if (!isCurrentUser && canUpdate.value) {
       actions.push({
         key: 'toggle-active',
         name: user.isActive
@@ -222,6 +265,66 @@ export function useUsers(): UseUsersReturn {
     )
   }
 
+  async function openUserRoles(
+    user: AbpIdentityUserDto,
+    context: AbpCrudActionContext<AbpIdentityUserDto>,
+  ): Promise<void> {
+    const sequence = ++roleRequestSequence
+    roleActionContext = context
+    roleTarget.value = user
+    roleColumns.value = []
+    roleNames.value = []
+    roleLoading.value = true
+    roleVisible.value = true
+    rolePickerKey.value += 1
+    try {
+      const [assignedRoles, assignableRoles] = await Promise.all([
+        userService.getRoles(user.id),
+        userService.getAssignableRoles(),
+      ])
+      if (sequence !== roleRequestSequence) {
+        return
+      }
+      const options = new Map<string, IdentityUserRoleOption>()
+      for (const role of assignableRoles.items ?? []) {
+        options.set(role.name, { label: role.name, value: role.name })
+      }
+      for (const role of assignedRoles.items ?? []) {
+        if (!options.has(role.name)) {
+          options.set(role.name, { label: role.name, value: role.name, disabled: true })
+        }
+      }
+      roleColumns.value = [...options.values()]
+      roleNames.value = (assignedRoles.items ?? []).map((role) => role.name)
+    } catch {
+      if (sequence !== roleRequestSequence) {
+        return
+      }
+      roleVisible.value = false
+      roleTarget.value = undefined
+      context.toast.error({ msg: t('identity.users.roleLoadFailed') })
+    } finally {
+      if (sequence === roleRequestSequence) {
+        roleLoading.value = false
+      }
+    }
+  }
+
+  async function submitUserRoles(): Promise<void> {
+    const user = roleTarget.value
+    const context = roleActionContext
+    if (!user || !context) {
+      return
+    }
+    await context.run(
+      () => userService.updateRoles(user.id, { roleNames: roleNames.value }),
+      {
+        successMessage: t('identity.users.roleSuccess'),
+        errorMessage: t('identity.users.roleSaveFailed'),
+      },
+    )
+  }
+
   async function handleUserAction(
     action: AbpCrudItemAction,
     user: AbpIdentityUserDto,
@@ -230,6 +333,9 @@ export function useUsers(): UseUsersReturn {
     switch (action.key) {
       case 'edit':
         context.openEdit(user)
+        break
+      case 'roles':
+        await openUserRoles(user, context)
         break
       case 'toggle-active':
         await toggleUserActive(user, context)
@@ -350,5 +456,15 @@ export function useUsers(): UseUsersReturn {
     },
   }
 
-  return { canCreate, options }
+  return {
+    canCreate,
+    options,
+    roleVisible,
+    roleLoading,
+    roleColumns,
+    roleNames,
+    roleTitle,
+    rolePickerKey,
+    submitUserRoles,
+  }
 }

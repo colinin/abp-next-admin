@@ -6,7 +6,17 @@ import { useUsers } from './use-users'
 import type { AbpIdentityUserFormModel } from './user-form'
 
 const { t } = useI18n()
-const { canCreate, options } = useUsers()
+const {
+  canCreate,
+  options,
+  roleColumns,
+  roleLoading,
+  roleNames,
+  rolePickerKey,
+  roleTitle,
+  roleVisible,
+  submitUserRoles,
+} = useUsers()
 const [AbpCrudComponent, crudApi] = useAbpCrudComponent<
   AbpIdentityUserDto,
   AbpIdentityUserFormModel
@@ -29,6 +39,21 @@ const [AbpCrudComponent, crudApi] = useAbpCrudComponent<
     </AbpNavbar>
 
     <AbpCrudComponent />
+
+    <wd-select-picker
+      :key="rolePickerKey"
+      v-model="roleNames"
+      v-model:visible="roleVisible"
+      :columns="roleColumns"
+      :loading="roleLoading"
+      :title="roleTitle"
+      :filter-placeholder="t('identity.users.roleSearchPlaceholder')"
+      :confirm-button-text="t('components.save')"
+      :z-index="90"
+      type="checkbox"
+      filterable
+      @confirm="submitUserRoles"
+    />
   </view>
 </template>
 

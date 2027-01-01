@@ -1,10 +1,20 @@
 /* oxlint-disable typescript/no-unsafe-type-assertion -- Narrow injection-token test doubles are intentional in this spec. */
 import { useAbpCrudComponent } from '@abp/components'
 import { ABP_CONFIG_STATE, ABP_PERMISSION, container } from '@abp/core'
-import type { AbpConfigStateService, AbpPermissionService, PagedResultDto } from '@abp/core'
+import type {
+  AbpConfigStateService,
+  AbpPermissionService,
+  ListResultDto,
+  PagedResultDto,
+} from '@abp/core'
 import { computed } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AbpIdentityUserDto, AbpIdentityUserGetListInput } from '../../models'
+import type {
+  AbpIdentityRoleDto,
+  AbpIdentityUserDto,
+  AbpIdentityUserGetListInput,
+  AbpIdentityUserUpdateRolesDto,
+} from '../../models'
 import type { AbpIdentityUserService } from '../../services'
 import { ABP_IDENTITY_USER } from '../../tokens'
 import { useUsers } from './use-users'
@@ -71,17 +81,36 @@ function createUser(id: string, userName: string): AbpIdentityUserDto {
   }
 }
 
+function createRole(name: string): AbpIdentityRoleDto {
+  return {
+    id: `role-${name}`,
+    name,
+    isDefault: false,
+    isStatic: false,
+    isPublic: true,
+    concurrencyStamp: `stamp-${name}`,
+    creationTime: '2026-01-01T00:00:00Z',
+  }
+}
+
 function setup() {
   const getList =
     vi.fn<(input?: AbpIdentityUserGetListInput) => Promise<PagedResultDto<AbpIdentityUserDto>>>()
   const createUserService = vi.fn<(input: unknown) => Promise<unknown>>()
   const updateUserService = vi.fn<(id: string, input: unknown) => Promise<unknown>>()
   const deleteUser = vi.fn<(id: string) => Promise<void>>()
+  const getRoles = vi.fn<(id: string) => Promise<ListResultDto<AbpIdentityRoleDto>>>()
+  const getAssignableRoles = vi.fn<() => Promise<ListResultDto<AbpIdentityRoleDto>>>()
+  const updateRoles =
+    vi.fn<(id: string, input: AbpIdentityUserUpdateRolesDto) => Promise<void>>()
   const userService = {
     getList,
     create: createUserService,
     update: updateUserService,
     delete: deleteUser,
+    getRoles,
+    getAssignableRoles,
+    updateRoles,
   } as unknown as AbpIdentityUserService
   const permissionService = {
     getGrantedPolicy$: () => computed(() => true),
@@ -93,7 +122,17 @@ function setup() {
   container.registerInstance(ABP_PERMISSION, permissionService)
   container.registerInstance(ABP_CONFIG_STATE, configState)
 
-  const { canCreate, options } = useUsers()
+  const {
+    canCreate,
+    options,
+    roleVisible,
+    roleLoading,
+    roleColumns,
+    roleNames,
+    roleTitle,
+    rolePickerKey,
+    submitUserRoles,
+  } = useUsers()
   const [component, api] = useAbpCrudComponent<
     AbpIdentityUserDto,
     AbpIdentityUserFormModel
@@ -107,6 +146,18 @@ function setup() {
     createUserService,
     updateUserService,
     deleteUser,
+    getRoles,
+    getAssignableRoles,
+    updateRoles,
+    roles: {
+      visible: roleVisible,
+      loading: roleLoading,
+      columns: roleColumns,
+      names: roleNames,
+      title: roleTitle,
+      pickerKey: rolePickerKey,
+      submit: submitUserRoles,
+    },
     toast: uiMocks.toast,
     dialog: uiMocks.dialog,
     useToast: uiMocks.useToast,
@@ -291,11 +342,73 @@ describe('useUsers', () => {
     expect(users.activeItemTitle.value).toBe('admin')
     expect(users.activeActions.value.map(({ key }) => key)).toEqual([
       'edit',
+      'roles',
       'toggle-active',
       'lock',
       'reset-password',
       'delete',
     ])
+  })
+
+  it('loads assignable roles and preserves assigned roles that cannot be assigned', async () => {
+    const { users, roles, getRoles, getAssignableRoles } = setup()
+    const user = createUser('1', 'admin')
+    getRoles.mockResolvedValue({
+      items: [createRole('admin'), createRole('legacy')],
+    })
+    getAssignableRoles.mockResolvedValue({
+      items: [createRole('admin'), createRole('editor')],
+    })
+
+    users.openActions(user)
+    await users.handleAction({ key: 'roles', name: 'roles' })
+
+    expect(getRoles).toHaveBeenCalledWith('1')
+    expect(getAssignableRoles).toHaveBeenCalledTimes(1)
+    expect(roles.visible.value).toBe(true)
+    expect(roles.loading.value).toBe(false)
+    expect(roles.title.value).toBe('identity.users.roleTitle · admin')
+    expect(roles.columns.value).toEqual([
+      { label: 'admin', value: 'admin' },
+      { label: 'editor', value: 'editor' },
+      { label: 'legacy', value: 'legacy', disabled: true },
+    ])
+    expect(roles.names.value).toEqual(['admin', 'legacy'])
+  })
+
+  it('updates the selected roles and refreshes the user list', async () => {
+    const { users, roles, getList, getRoles, getAssignableRoles, updateRoles, toast } = setup()
+    const user = createUser('1', 'admin')
+    getRoles.mockResolvedValue({ items: [createRole('admin')] })
+    getAssignableRoles.mockResolvedValue({
+      items: [createRole('admin'), createRole('editor')],
+    })
+    getList.mockResolvedValue({ totalCount: 0, items: [] })
+    updateRoles.mockResolvedValue(undefined)
+
+    users.openActions(user)
+    await users.handleAction({ key: 'roles', name: 'roles' })
+    roles.names.value = ['admin', 'editor']
+    await roles.submit()
+
+    expect(updateRoles).toHaveBeenCalledWith('1', {
+      roleNames: ['admin', 'editor'],
+    })
+    expect(toast.success).toHaveBeenCalledWith({ msg: 'identity.users.roleSuccess' })
+    expect(getList).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes the role picker and reports a role load failure', async () => {
+    const { users, roles, getRoles, getAssignableRoles, toast } = setup()
+    const user = createUser('1', 'admin')
+    getRoles.mockRejectedValue(new Error('load failed'))
+    getAssignableRoles.mockResolvedValue({ items: [] })
+
+    users.openActions(user)
+    await users.handleAction({ key: 'roles', name: 'roles' })
+
+    expect(roles.visible.value).toBe(false)
+    expect(toast.error).toHaveBeenCalledWith({ msg: 'identity.users.roleLoadFailed' })
   })
 
   it('shows the password field only when creating a user', () => {

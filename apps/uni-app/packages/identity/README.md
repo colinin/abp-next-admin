@@ -12,7 +12,7 @@
 - 组织单元：CRUD、树查询、移动、角色与用户成员及未加入列表；
 - 声明类型、用户会话、用户查找与用户集成接口；
 - 通过包根入口导出 `UsersPage` 用户管理组件，供主应用子包页面直接引用；
-- 用户管理组件（H5/App）：通过 `useAbpCrudComponent` 获取 `[AbpCrudComponent, crudApi]`，复用内置搜索、排序、列表、分页、表单弹窗和条目操作，提供搜索、分页、新增、编辑、启停、锁定/解锁、重置密码和删除；
+- 用户管理组件（H5/App）：通过 `useAbpCrudComponent` 获取 `[AbpCrudComponent, crudApi]`，复用内置搜索、排序、列表、分页、表单弹窗和条目操作，提供搜索、分页、新增、编辑、角色管理（支持搜索角色）、启停、锁定/解锁、重置密码和删除；
 - 内置 `zh-Hans` 与 `en` 用户管理文案；传入宿主 i18n 时，将 `identity.users.*` 文案合并到宿主已有的 `zh-*` / `en-*` 语言；
 - 导出完整 DTO、权限常量、7 个服务 Token 和 `provideAbpIdentity(i18n?)`。
 
