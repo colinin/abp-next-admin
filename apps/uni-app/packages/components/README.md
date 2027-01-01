@@ -59,7 +59,7 @@ import { AbpIconCell } from '@abp/components'
 </template>
 ```
 
-宿主页面按组件名分目录使用，例如 `src/pages/settings/index.vue`。
+宿主页面按组件名分目录使用，例如 `app/src/pages/settings/index.vue`。
 
 分组标题：
 

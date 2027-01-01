@@ -77,23 +77,26 @@ export default defineConfig(({ command }) => {
         extensions: ['vue'],
         deep: true,
         directoryAsNamespace: false,
-        dts: 'src/types/components.d.ts',
+        dirs: 'app/src/components',
+        dts: 'app/src/types/components.d.ts',
         resolvers: [WotResolver()],
       }),
       UniPages({
         exclude: ['**/components/**/**.*'],
-        dts: 'src/types/uni-pages.d.ts',
+        dir: 'app/src/pages',
+        outDir: 'app/src',
+        dts: 'app/src/types/uni-pages.d.ts',
         subPackages: [
           {
-            dir: 'src/sub-pages',
-            root: (dir) => posix.relative('src', dir),
+            dir: 'app/src/sub-pages',
+            root: (dir) => posix.relative('app/src', dir),
           },
         ],
       }),
       // bundle-optimizer 需要读取 UniPages 生成的 pages.json，所以放在它后面。
       UniOptimization({
         enable: isMpWeixin,
-        dts: { base: 'src/types' },
+        dts: { base: 'app/src/types' },
         logger: false,
       }),
       // 放在所有可能修改 pages.json 的插件之后，由 App.ku.vue 包裹页面。
@@ -104,7 +107,7 @@ export default defineConfig(({ command }) => {
       UnoCSS(),
       AutoImport({
         imports: ['vue', 'uni-app'],
-        dts: 'src/types/auto-import.d.ts',
+        dts: 'app/src/types/auto-import.d.ts',
         vueTemplate: true,
       }),
     ],
@@ -118,10 +121,10 @@ export default defineConfig(({ command }) => {
         // 子包中的组件与宿主共享同一份 Wot 源码，避免从子包局部 node_modules 解析后
         // 在微信小程序分包优化时生成非法的相对路径 chunkFileNames。
         { find: /^@wot-ui\/ui\/(.+)$/, replacement: `${wotUiDirectory}$1` },
-        { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+        { find: '@', replacement: fileURLToPath(new URL('./app/src', import.meta.url)) },
         {
           find: '@img',
-          replacement: fileURLToPath(new URL('./src/static/images', import.meta.url)),
+          replacement: fileURLToPath(new URL('./app/src/static/images', import.meta.url)),
         },
       ],
     },

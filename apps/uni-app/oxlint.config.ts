@@ -7,9 +7,9 @@ const ignoredPaths = [
   '**/unpackage/**',
   '**/coverage/**',
   'pnpm-lock.yaml',
-  'src/pages.json',
-  'src/manifest.json',
-  'src/types/**',
+  'app/src/pages.json',
+  'app/src/manifest.json',
+  'app/src/types/**',
 ]
 
 export default defineConfig({

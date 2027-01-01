@@ -11,7 +11,7 @@
 - `useI18n()`：返回 `t()`、`t$()`、`currentLanguage`、`currentLanguage$` 与 `setLanguage()`；
 - 支持以 `ResourceName::Key` 访问后端本地化文本，动态合并 `resources` 与旧版 `values`；
 - `setLanguage()` 同时更新 `vue-i18n`、core 会话语言与 `uni.setLocale()`；
-- 主应用的 `Ux` 文案由宿主 `src/locale/zh-Hans.json` 与 `src/locale/en.json` 维护。
+- 主应用的 `Ux` 文案由宿主 `app/src/locale/zh-Hans.json` 与 `app/src/locale/en.json` 维护。
 
 ## 使用说明
 

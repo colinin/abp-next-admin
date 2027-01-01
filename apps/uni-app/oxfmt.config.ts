@@ -6,10 +6,10 @@ const generatedOutputs = [
   'packages/*/dist',
   'unpackage',
   'coverage',
-  'src/types',
-  'src/pages.json',
-  'src/manifest.json',
-  'src/static/**',
+  'app/src/types',
+  'app/src/pages.json',
+  'app/src/manifest.json',
+  'app/src/static/**',
   'pnpm-lock.yaml',
 ]
 

@@ -68,7 +68,7 @@ console.log(users.items, organizationUnits.items, IdentityUserPermissions.Create
 
 用户专属文案位于 `src/lib/locale`，通用 CRUD 文案位于 `@abp/components`。宿主在启动时把同一个 i18n 实例传给 `provideAbpComponents(i18n)` 与 `provideAbpIdentity(i18n)`，provider 会根据 `availableLocales` 自动合并文案；不传 i18n 时仅注册 HTTP 代理与组件。
 
-用户管理组件源码位于 `src/lib/pages/users`，由包根入口导出为 `UsersPage`，主应用页面 `src/sub-pages/identity/users/index.vue` 只负责注册路由并渲染组件；当前路由为 `/sub-pages/identity/users/index`，微信小程序暂不支持该组件页面。
+用户管理组件源码位于 `src/lib/pages/users`，由包根入口导出为 `UsersPage`，主应用页面 `app/src/sub-pages/identity/users/index.vue` 只负责注册路由并渲染组件；当前路由为 `/sub-pages/identity/users/index`，微信小程序暂不支持该组件页面。
 
 ## 测试方法
 

@@ -1,5 +1,5 @@
 # 工作区子包统一放在 packages/*，按独立包的方式组织与构建；
-# 根目录本身是 uni-app 宿主，packages/core 以 @abp/core 被依赖。
+# 宿主源码位于 app/src，packages/core 以 @abp/core 被依赖。
 packages:
   - packages/*
 

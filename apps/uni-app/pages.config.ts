@@ -1,5 +1,5 @@
 import { defineUniPages } from '@uni-helper/vite-plugin-uni-pages'
-import { abpTabBar } from './src/tabbar/config'
+import { abpTabBar } from './app/src/tabbar/config'
 
 export default defineUniPages({
   globalStyle: {

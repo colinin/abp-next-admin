@@ -25,7 +25,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@': fileURLToPath(new URL('./app/src', import.meta.url)),
       tsyringe: tsyringeEntry,
       '@alova/adapter-uniapp': uniappAdapterEntry,
     },
@@ -38,6 +38,6 @@ export default defineConfig({
           testTimeout: 60_000,
           hookTimeout: 30_000,
         }
-      : { include: ['packages/*/src/**/*.spec.ts', 'src/**/*.spec.ts'] }),
+      : { include: ['packages/*/src/**/*.spec.ts', 'app/src/**/*.spec.ts'] }),
   },
 })

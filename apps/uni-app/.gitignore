@@ -2,9 +2,9 @@ node_modules/
 packages/*/dist/
 dist/
 unpackage/
-src/types/
-src/pages.json
-src/manifest.json
+app/src/types/
+app/src/pages.json
+app/src/manifest.json
 !pnpm-lock.yaml
 .hbuilderx/
 .idea/

@@ -5,8 +5,8 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
-      "@/*": ["./src/*"],
-      "@img/*": ["./src/static/images/*"]
+      "@/*": ["./app/src/*"],
+      "@img/*": ["./app/src/static/images/*"]
     },
     "resolveJsonModule": true,
     "types": [
@@ -37,13 +37,13 @@
   },
   "include": [
     "package.json",
-    "src/**/*.ts",
-    "src/**/*.js",
-    "src/**/*.d.ts",
-    "src/**/*.tsx",
-    "src/**/*.jsx",
-    "src/**/*.vue",
-    "src/**/*.json",
+    "app/src/**/*.ts",
+    "app/src/**/*.js",
+    "app/src/**/*.d.ts",
+    "app/src/**/*.tsx",
+    "app/src/**/*.jsx",
+    "app/src/**/*.vue",
+    "app/src/**/*.json",
     "vite.config.ts",
     "vitest.config.ts",
     "uno.config.ts",

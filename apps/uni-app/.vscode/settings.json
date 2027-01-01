@@ -1,6 +1,6 @@
 {
   "i18n-ally.enabledFrameworks": ["vue"],
-  "i18n-ally.localesPaths": ["src/locale", "packages/*/src/lib/locale"],
+  "i18n-ally.localesPaths": ["app/src/locale", "packages/*/src/lib/locale"],
   "i18n-ally.enabledParsers": ["json"],
   "i18n-ally.pathMatcher": "{locale}.{ext}",
   "i18n-ally.keystyle": "flat",

@@ -21,8 +21,8 @@ export default defineConfig({
         'vertical-align': 'middle',
       },
       collections: {
-        // src/static/abp-icons/*.svg -> class="i-abp-icons-<filename>"
-        'abp-icons': FileSystemIconLoader('./src/static/abp-icons', normalizeIcon),
+        // app/src/static/abp-icons/*.svg -> class="i-abp-icons-<filename>"
+        'abp-icons': FileSystemIconLoader('./app/src/static/abp-icons', normalizeIcon),
       },
     }),
     // 低版本 Android WebView 不识别 oklch，也不兼容空格分隔的 rgb() 通道。

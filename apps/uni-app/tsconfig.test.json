@@ -9,7 +9,7 @@
     "packages/*/src/**/*.spec.ts",
     "packages/*/src/**/*.d.ts",
     "packages/*/integration/**/*.ts",
-    "src/**/*.spec.ts"
+    "app/src/**/*.spec.ts"
   ],
   "exclude": ["node_modules", "dist"]
 }
